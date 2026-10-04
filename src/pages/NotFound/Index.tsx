@@ -1,23 +1,76 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { motion } from "motion/react";
+import { useTranslation } from "react-i18next";
 import StarField from "../../components/StarField";
+import Display from "../../components/Display";
+import SectionTitle from "../../components/SectionTitle";
+import Text from "../../components/Text";
+import Cta from "../../components/Cta";
+import System from "../../components/System";
+import LanguageSelector from "../../sections/Header/components/LanguageSelector";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+
+const fadeIn = (delay: number) => ({
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.7, delay, ease: "easeOut" as const },
+});
 
 const NotFound: React.FC = () => {
+  const { t } = useTranslation();
+  useDocumentTitle(t("meta.notFoundTitle"), { noIndex: true });
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen universe-radial p-4">
+    <div className="relative min-h-screen universe-radial overflow-hidden">
       <StarField />
-      <h1 className="font-piazzolla-regular text-[67px] text-white tracking-[0.05em] leading-tight">
-        404 - Page Not Found
-      </h1>
-      <p className="font-smoochSans-regular text-[38px] text-white tracking-[0.08em] mt-4 max-w-3xl text-center leading-snug">
-        Oops! The page you are looking for does not exist.
-      </p>
-      <Link
-        to="/"
-        className="mt-6 px-4 py-2 bg-primary text-secondary rounded hover:bg-primary-dark transition"
-      >
-        Go Back Home
-      </Link>
+      <div className="absolute top-[16px] right-[16px] sm-md:top-[24px] sm-md:right-[32px] z-20">
+        <LanguageSelector syncUrl={false} />
+      </div>
+      <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-[16px] py-[48px] text-center">
+        <motion.div {...fadeIn(0)}>
+          <Display as="p" content="404" variant="tertiary" />
+        </motion.div>
+
+        <motion.div {...fadeIn(0.15)} className="mt-[24px] 4xl:mt-[36px]">
+          <SectionTitle
+            as="h1"
+            whitePart={t("notFound.titleWhite")}
+            coloredPart={t("notFound.titleColored")}
+            variant="main"
+            colorItalic="text-amber-400"
+          />
+        </motion.div>
+
+        <motion.div
+          {...fadeIn(0.3)}
+          className="mt-[48px] 2xl:mt-[100px] 4xl:mt-[130px]"
+        >
+          <Text
+            variant="body1"
+            color="text-white"
+            className="max-w-[300px] sm-md:max-w-none tracking-[0.02em]"
+          >
+            {t("notFound.text")}
+          </Text>
+        </motion.div>
+
+        <motion.div
+          {...fadeIn(0.45)}
+          className="mt-[48px] 2xl:mt-[100px] 4xl:mt-[130px]"
+        >
+          <Cta to="/" label={t("notFound.cta")} />
+        </motion.div>
+
+        <motion.div
+          {...fadeIn(0.6)}
+          className="mt-[64px] 2xl:mt-[110px] 4xl:mt-[140px]"
+        >
+          <System
+            label={t("epilogue.system")}
+            className="w-[120px] 2xl:w-[170px] 4xl:w-[230px] 5xl:w-[300px]"
+          />
+        </motion.div>
+      </main>
     </div>
   );
 };

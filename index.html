@@ -2,12 +2,328 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/assets/svg/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Einstein Tribute</title>
+    <!-- SEO -->
+    <title>Albert Einstein — A Tribute | Life, Theories &amp; Legacy</title>
+    <meta
+      name="description"
+      content="A tribute to Albert Einstein (1879–1955): his biography, the theory of relativity, the Nobel Prize and an animated timeline of the milestones that reshaped modern physics."
+    />
+    <meta name="author" content="Pedro Teixeira" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="%VITE_SITE_URL%/en" />
+    <!-- One URL per language (Google picks the right one for each visitor) -->
+    <link rel="alternate" hreflang="en" href="%VITE_SITE_URL%/en" />
+    <link rel="alternate" hreflang="es" href="%VITE_SITE_URL%/es" />
+    <link rel="alternate" hreflang="pt" href="%VITE_SITE_URL%/pt" />
+    <link rel="alternate" hreflang="fr" href="%VITE_SITE_URL%/fr" />
+    <link rel="alternate" hreflang="de" href="%VITE_SITE_URL%/de" />
+    <link rel="alternate" hreflang="it" href="%VITE_SITE_URL%/it" />
+    <link rel="alternate" hreflang="x-default" href="%VITE_SITE_URL%/en" />
+    <meta name="theme-color" content="#02030f" />
+
+    <!-- Social sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Einstein Tribute" />
+    <meta property="og:url" content="%VITE_SITE_URL%/en" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content="Albert Einstein — A Tribute" />
+    <meta
+      property="og:description"
+      content="Explore Einstein's life, theories and legacy through a cosmic, scroll-animated journey from 1879 to 1955."
+    />
+    <meta property="og:image" content="%VITE_SITE_URL%/icons/icon-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Einstein Tribute logo" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Albert Einstein — A Tribute" />
+    <meta
+      name="twitter:description"
+      content="Explore Einstein's life, theories and legacy through a cosmic, scroll-animated journey from 1879 to 1955."
+    />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/icons/icon-512.png" />
+
+    <!-- Icons & PWA -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/icons/icon-192.png"
+      sizes="192x192"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Einstein" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
+
+    <!-- Critical assets: hero portrait (LCP, 300px on phones / 500px on large screens) and fonts -->
+    <link
+      rel="preload"
+      as="image"
+      imagesrcset="/assets/images/Einstein-Avatar-300.webp 300w, /assets/images/Einstein-Avatar.webp 500w"
+      imagesizes="(min-width: 1024px) 250px, 160px"
+      type="image/webp"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="font"
+      href="/assets/fonts/ClashDisplay-Semibold.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Paint the dark universe + loader immediately (before any JS/CSS bundle loads) -->
+    <style>
+      html {
+        background-color: #02030f;
+      }
+
+      #preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        background: radial-gradient(ellipse at center, #0a0f2a 0%, #02030f 70%);
+        transition:
+          opacity 0.7s ease,
+          visibility 0.7s ease;
+      }
+
+      #preloader.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .pl-atom {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 220px;
+        height: 220px;
+      }
+
+      /* Einstein portrait at the center of the atom (also the mobile LCP image) */
+      .pl-portrait {
+        width: 150px;
+        height: 150px;
+        padding: 3px;
+        border-radius: 50%;
+        background: linear-gradient(
+          180deg,
+          #8b5cf6,
+          #c997f9 20%,
+          #3b82f6 40%,
+          #60a5fa 65%,
+          #f59e0b
+        );
+        box-shadow:
+          0 0 24px 4px rgb(139 92 246 / 35%),
+          0 0 60px 12px rgb(59 130 246 / 15%);
+      }
+
+      .pl-portrait img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        filter: brightness(0.85);
+      }
+
+      .pl-orbit {
+        position: absolute;
+        inset: 0;
+      }
+
+      .pl-orbit-1 {
+        --pl-color: #c997f9;
+        --pl-speed: 1.6s;
+      }
+
+      .pl-orbit-2 {
+        --pl-color: #60a5fa;
+        --pl-speed: 2.1s;
+
+        transform: rotate(60deg);
+      }
+
+      .pl-orbit-3 {
+        --pl-color: #f59e0b;
+        --pl-speed: 2.6s;
+
+        transform: rotate(120deg);
+      }
+
+      .pl-ellipse {
+        position: absolute;
+        inset: 0;
+        border: 1.5px solid var(--pl-color);
+        border-radius: 50%;
+        transform: scaleY(0.36);
+        opacity: 0.85;
+      }
+
+      /* Electron travelling along its elliptical orbit */
+      .pl-electron {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--pl-color);
+        box-shadow: 0 0 10px 2px var(--pl-color);
+        offset-path: ellipse(110px 39.6px at 110px 110px);
+        offset-rotate: 0deg;
+        animation: pl-electron var(--pl-speed) linear infinite;
+      }
+
+      .pl-formula {
+        margin: 0;
+        font:
+          italic 600 22px/1 Georgia,
+          serif;
+        letter-spacing: 0.08em;
+        background: linear-gradient(
+          90deg,
+          #8b5cf6,
+          #c997f9,
+          #3b82f6,
+          #60a5fa,
+          #f59e0b
+        );
+        background-clip: text;
+        color: transparent;
+      }
+
+      .pl-label {
+        margin: -14px 0 0;
+        font:
+          500 12px/1.4 system-ui,
+          sans-serif;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #bbbbcb;
+      }
+
+      .pl-bar {
+        position: relative;
+        width: 140px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: rgb(255 255 255 / 10%);
+      }
+
+      .pl-bar span {
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          #c997f9,
+          #60a5fa,
+          transparent
+        );
+        animation: pl-bar 1.4s ease-in-out infinite;
+      }
+
+      @keyframes pl-electron {
+        from {
+          offset-distance: 0%;
+        }
+
+        to {
+          offset-distance: 100%;
+        }
+      }
+
+      @keyframes pl-bar {
+        from {
+          transform: translateX(-100%);
+        }
+
+        to {
+          transform: translateX(350%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pl-electron,
+        .pl-bar span {
+          animation: none;
+        }
+      }
+    </style>
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Albert Einstein — A Tribute",
+        "url": "%VITE_SITE_URL%/en",
+        "image": "%VITE_SITE_URL%/icons/icon-512.png",
+        "inLanguage": ["en", "es", "pt", "fr", "de", "it"],
+        "author": { "@type": "Person", "name": "Pedro Teixeira" },
+        "about": {
+          "@type": "Person",
+          "name": "Albert Einstein",
+          "birthDate": "1879-03-14",
+          "deathDate": "1955-04-18",
+          "birthPlace": "Ulm, Germany",
+          "jobTitle": "Theoretical Physicist",
+          "award": "Nobel Prize in Physics (1921)",
+          "sameAs": ["https://en.wikipedia.org/wiki/Albert_Einstein"]
+        }
+      }
+    </script>
   </head>
   <body>
+    <!-- Loader: atom with three orbits (removed by src/components/Preloader.tsx) -->
+    <div id="preloader" role="status" aria-label="Loading">
+      <div class="pl-atom">
+        <span class="pl-orbit pl-orbit-1">
+          <span class="pl-ellipse"></span><span class="pl-electron"></span>
+        </span>
+        <span class="pl-orbit pl-orbit-2">
+          <span class="pl-ellipse"></span><span class="pl-electron"></span>
+        </span>
+        <span class="pl-orbit pl-orbit-3">
+          <span class="pl-ellipse"></span><span class="pl-electron"></span>
+        </span>
+        <div class="pl-portrait">
+          <img
+            src="/assets/images/Einstein-Avatar-300.webp"
+            srcset="
+              /assets/images/Einstein-Avatar-300.webp 300w,
+              /assets/images/Einstein-Avatar.webp     500w
+            "
+            sizes="150px"
+            alt="Albert Einstein"
+            width="150"
+            height="150"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+      <p class="pl-formula">E = mc²</p>
+      <p id="preloader-label" class="pl-label">Bending space-time…</p>
+      <div class="pl-bar" aria-hidden="true"><span></span></div>
+    </div>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

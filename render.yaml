@@ -1,0 +1,42 @@
+# Render Blueprint (static site) - https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: einstein-tribute-page
+    runtime: static
+    branch: master
+    # Deploys are triggered by GitHub Actions (.github/workflows/deploy.yml) after CI passes
+    autoDeploy: false
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.0
+    headers:
+      # Service worker + manifest must never be cached (PWA updates reach users)
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /registerSW.js
+        name: Cache-Control
+        value: no-cache
+      - path: /manifest.webmanifest
+        name: Cache-Control
+        value: no-cache
+      # Hashed bundles never change
+      - path: /assets/*.js
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /assets/*.css
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    routes:
+      # SPA fallback: /en, /es, /pt, /fr, /de, /it and the 404 page are handled by the app
+      - type: rewrite
+        source: /*
+        destination: /index.html

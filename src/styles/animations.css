@@ -1,39 +1,4 @@
-/* Global Animations */
-
-/* Twinkle animation for stars */
-@keyframes twinkle {
-  0% {
-    opacity: 0.15;
-  }
-
-  8% {
-    opacity: 0.8;
-  }
-
-  18% {
-    opacity: 1;
-  }
-
-  35% {
-    opacity: 0.7;
-  }
-
-  50% {
-    opacity: 0.4;
-  }
-
-  75% {
-    opacity: 0.25;
-  }
-
-  95% {
-    opacity: 0.1;
-  }
-
-  100% {
-    opacity: 0.15;
-  }
-}
+/* Global Animations (looping effects run in CSS, on the compositor thread) */
 
 /* Scroll indicator bounce animation */
 @keyframes bounce-scroll {
@@ -67,12 +32,50 @@
   }
 }
 
-/* Star styling with animation support */
-.star {
-  position: absolute;
-  border-radius: 50%;
-  animation: twinkle var(--animation-duration) infinite;
-  pointer-events: none;
+/* Orbit - rotates an atom around the center (Epilogue system, loader, timeline nodes) */
+@keyframes orbit {
+  from {
+    transform: rotate(var(--start-angle, 0deg));
+  }
+
+  to {
+    transform: rotate(calc(var(--start-angle, 0deg) + 360deg));
+  }
+}
+
+/* Sun glow pulse (Epilogue system) */
+@keyframes sun-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 16px 5px rgb(255 255 255 / 55%);
+  }
+
+  50% {
+    box-shadow: 0 0 26px 9px rgb(255 255 255 / 75%);
+  }
+}
+
+/* Avatar entrance (CSS only, no opacity: the portrait is the LCP element) */
+@keyframes avatar-in {
+  0% {
+    transform: scale(0.92);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Avatar halo - slow breathing */
+@keyframes halo-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 /* Scroll indicator container animation */
@@ -84,4 +87,88 @@
 /* Inner circle scroll animation */
 .scroll-indicator-circle {
   animation: scroll-circle-movement 2s ease-in-out infinite;
+}
+
+/* Avatar (Hero): one soft static glow - violet top, amber bottom, blue left (Figma) */
+.avatar-glow {
+  box-shadow:
+    0 -6px 16px 2px rgb(139 92 246 / 30%),
+    0 6px 14px 1px rgb(245 158 11 / 22%),
+    -6px 0 16px 2px rgb(59 130 246 / 25%);
+}
+
+.avatar-in {
+  animation: avatar-in 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.avatar-halo {
+  background: radial-gradient(
+    circle,
+    rgb(59 130 246 / 22%) 0%,
+    rgb(139 92 246 / 8%) 45%,
+    transparent 70%
+  );
+  animation: halo-breathe 6s ease-in-out infinite;
+}
+
+/* Orbit track: rotates its atom around the center */
+.orbit {
+  animation: orbit var(--orbit-duration) linear infinite;
+}
+
+.sun {
+  animation: sun-pulse 3.5s ease-in-out infinite;
+}
+
+/* Horizontal strips that scroll without a visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* While rotating the universe: no text selection, "grabbing" hand */
+.cosmos-dragging,
+.cosmos-dragging * {
+  user-select: none;
+}
+
+/* Over the sky the custom cursor (360° / zoom) replaces the native one */
+.cosmos-cursor-none,
+.cosmos-cursor-none * {
+  cursor: none !important;
+}
+
+/* Explore mode (zoomed into an object): the page steps aside, the universe takes over */
+header,
+main,
+footer,
+.cosmos-vignette {
+  transition: opacity 0.8s ease;
+}
+
+.cosmos-explore {
+  overflow: hidden;
+}
+
+.cosmos-explore header,
+.cosmos-explore main,
+.cosmos-explore footer,
+.cosmos-explore .cosmos-vignette {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .avatar-in,
+  .avatar-halo,
+  .orbit,
+  .sun,
+  .scroll-indicator-container,
+  .scroll-indicator-circle {
+    animation: none;
+  }
 }

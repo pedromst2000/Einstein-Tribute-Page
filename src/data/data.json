@@ -3,79 +3,89 @@
     {
       "id": 1,
       "image": "/assets/images/timeline/1879.webp",
-      "year": 1879,
-      "title": "Born in Ulm, Germany",
-      "description": "A child is born who will one day reshape our understanding of the universe."
+      "year": 1879
     },
     {
       "id": 2,
       "image": "/assets/images/timeline/1896.webp",
-      "year": 1896,
-      "title": "Swiss Polytechnic",
-      "description": "He enrols at the Zürich Polytechnic, renouncing German citizenship and pursuing physics and mathematics."
+      "year": 1896
     },
     {
       "id": 3,
       "image": "/assets/images/timeline/1902.webp",
-      "year": 1902,
-      "title": "Quiet Beginnings",
-      "description": "Working in Bern’s Patent Office, Einstein develops ideas that challenge classical physics."
+      "year": 1902
     },
     {
       "id": 4,
       "image": "/assets/images/timeline/1905.webp",
-      "year": 1905,
-      "title": "The Miracle Year",
-      "description": "In a single year, he publishes four papers introducing special relativity and E = mc²."
+      "year": 1905
     },
     {
       "id": 5,
       "image": "/assets/images/timeline/1915.webp",
-      "year": 1915,
-      "title": "General Relativity",
-      "description": "Einstein presents the General Theory of Relativity, redefining gravity as curved spacetime."
+      "year": 1915
     },
     {
       "id": 6,
       "image": "/assets/images/timeline/1919.webp",
-      "year": 1919,
-      "title": "Light Bends, Fame Rises",
-      "description": "A solar eclipse confirms his theory, and his name echoes across the globe."
+      "year": 1919
     },
     {
       "id": 7,
       "image": "/assets/images/timeline/1921.webp",
-      "year": 1921,
-      "title": "Nobel Prize",
-      "description": "Honoured for the photoelectric effect, his brilliance receives global acclaim."
+      "year": 1921
     },
     {
       "id": 8,
       "image": "/assets/images/timeline/1933.webp",
-      "year": 1933,
-      "title": "New Life in America",
-      "description": "Fleeing Nazi Germany, Einstein settles in Princeton and continues his research in exile."
+      "year": 1933
     },
     {
       "id": 9,
       "image": "/assets/images/timeline/1939.webp",
-      "year": 1939,
-      "title": "Letter to Roosevelt",
-      "description": "He warns the U.S. government about atomic research, influencing early nuclear development."
+      "year": 1939
     },
     {
       "id": 10,
       "image": "/assets/images/timeline/1940.webp",
-      "year": 1940,
-      "title": "A New Citizenship",
-      "description": "Einstein becomes an American citizen, beginning a new chapter far from home."
+      "year": 1940
     },
     {
       "id": 11,
       "image": "/assets/images/timeline/1955.webp",
-      "year": 1955,
-      "title": "Final Chapter",
-      "description": "He dies in Princeton, leaving behind a legacy that reshaped physics and human thought."
+      "year": 1955
+    }
+  ],
+  "documentaries": [
+    {
+      "id": "nova",
+      "youtubeId": "7CZyDPELXs4",
+      "title": "Inside Einstein's Mind",
+      "channel": "NOVA · PBS"
+    },
+    {
+      "id": "universe",
+      "youtubeId": "UgudCmLobxw",
+      "title": "Einstein's Universe: Understand the Theory of General Relativity",
+      "channel": "Best Documentary"
+    },
+    {
+      "id": "genius",
+      "youtubeId": "0a-NPYySJbw",
+      "title": "Inside the Mind of Genius: The Life of Albert Einstein",
+      "channel": "Progress · Science Documentaries"
+    },
+    {
+      "id": "story",
+      "youtubeId": "qWKr4e7ym0g",
+      "title": "Who Was Albert Einstein",
+      "channel": "Science Heroes"
+    },
+    {
+      "id": "relativity",
+      "youtubeId": "qf6sU76f1n4",
+      "title": "Einstein's General Theory of Relativity Explained",
+      "channel": "AH Documentary"
     }
   ]
 }

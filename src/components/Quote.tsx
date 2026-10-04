@@ -1,49 +1,57 @@
-import React, { useRef, useEffect } from "react";
-import gsap from "gsap";
+import React, { useRef } from "react";
+import { motion, useInView } from "motion/react";
 import Typewriter from "typewriter-effect";
 import type { QuoteProps } from "../types/quote";
-import { variantResponsiveStyles } from "../types/quote";
+import { variantResponsiveStyles, variantWidthStyles } from "../types/quote";
+import { useAppReady } from "../hooks/useAppReady";
 
 interface TypewriterInstance {
   typeString(str: string): TypewriterInstance;
-  start(): void;
+  start(): TypewriterInstance;
 }
 
 const Quote: React.FC<QuoteProps> = ({ content, variant }) => {
   const responsiveClasses: string = variantResponsiveStyles[variant];
-  const contentWithQuotes: string = `" ${content} "`;
-  const containerRef = useRef<HTMLDivElement>(null);
+  const widthClasses: string = variantWidthStyles[variant];
+  const contentWithQuotes: string = `“ ${content} ”`;
 
-  useEffect(() => {
-    // GSAP fade-in animation for the quote container entrance
-    gsap.fromTo(
-      containerRef.current,
-      { opacity: 0, y: 20 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: "power2.out",
-      },
-    );
-  }, []);
+  const containerRef = useRef<HTMLDivElement>(null);
+  // Not "once": leaving the viewport resets the quote, coming back types it again
+  const isInView = useInView(containerRef, { amount: 0.6 });
+  const isAppReady = useAppReady();
+  // Wait for the loader to fade out before typing
+  const shouldType = isInView && isAppReady;
 
   return (
-    <div
+    <motion.div
       ref={containerRef}
-      className={`${responsiveClasses} font-cormorant-garamond-light-italic text-white text-center w-[140px] xs:w-[200px] sm:w-[220px] md-sm:w-[261px] sm-lg:w-[280px] sm-md:w-[310px] md-lg:w-[340px] lg:w-[420px] xl:w-[450px] 2xl:w-[526px] 3xl:w-[526px] 4xl:w-[760px] 4xl-5xl:w-[930px] 5xl:w-[1100px]`}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 20 }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
+      className={`${responsiveClasses} ${widthClasses} relative font-cormorant-garamond-light-italic text-white text-center capitalize`}
     >
-      <Typewriter
-        onInit={(typewriter: TypewriterInstance) => {
-          typewriter.typeString(contentWithQuotes).start();
-        }}
-        options={{
-          delay: 75,
-          cursor: "|",
-          autoStart: true,
-        }}
-      />
-    </div>
+      {/* Full text: reserves the final height (no layout shift) and is read by screen readers / crawlers */}
+      <p className="invisible" aria-hidden="true">
+        {contentWithQuotes}
+      </p>
+      <span className="sr-only">{contentWithQuotes}</span>
+
+      <div className="absolute inset-0" aria-hidden="true">
+        {/* Remounting (key) restarts the typing on every entry and on language change */}
+        <Typewriter
+          key={`${contentWithQuotes}-${shouldType}`}
+          onInit={(typewriter: TypewriterInstance) => {
+            typewriter.typeString(contentWithQuotes);
+            if (shouldType) typewriter.start();
+          }}
+          options={{
+            delay: 60,
+            cursor: "|",
+            autoStart: false,
+          }}
+        />
+      </div>
+    </motion.div>
   );
 };
 

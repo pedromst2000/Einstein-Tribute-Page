@@ -1,14 +1,12 @@
   <div align="center" id="top">
     <img src="./docs/images/Einstein.png" width="350" height="160" alt="einstein-image">
 
-  <h1>Albert Einstein</h1>
-  <p>
-    "
-    "Life is like riding a bicycle. To keep your balance you must keep moving."
-
+  <h1>Albert Einstein — A Tribute</h1>
   </p>
+  <p><em>"Life is like riding a bicycle. To keep your balance you must keep moving."</em></p>
   
   <p>
+    <a href="https://www.behance.net/gallery/236041993/Einstein-Tribute-Landing-Page">Design</a>
     <a href="https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=bug&template=bug_report.md">Report Bug</a>
     ·
     <a href="https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=enhancement&template=feature_request.md">Request Feature</a>
@@ -16,6 +14,8 @@
 </div>
 
 ## Table of Contents
+
+- [:star2: Features](#star2-features)
 
 - [:bulb: About](#bulb-about)
 - [:sparkles: UI Preview](#sparkles-ui-preview)
@@ -48,9 +48,28 @@ A modern, responsive **tribute landing page** dedicated to **Albert Einstein**, 
 
 - 📱 Fully responsive design optimized for mobile, tablet, and desktop
 - ⚡ Fast, performant single-page application with client-side routing
-- ✨ Animated scroll effects and interaction animations powered by Framer Motion
+- ✨ Animated scroll effects and interaction animations
 - ♿ Accessibility-focused UI for an inclusive user experience
 - 🎯 Three distinct sections: Hero with iconic quote, detailed Biography, and chronological Timeline
+
+<br>
+
+<br>
+
+## :star2: Features
+
+### 3D Universe & Scroll Animations
+
+- 🌌 **Milky Way** — Rendered from inside with realistic galactic core, dust lanes, star-forming regions
+- 🌀 **Spiral Galaxies** — Andromeda, Triangulum, Whirlpool, Sombrero with logarithmic arms and GPU rotation
+- 🕳️ **Raytraced Black Holes** — Schwarzschild lensing, Doppler-beamed accretion disks
+- ☄️ **Comets & Gravitational Waves** — Black hole mergers and spacetime ripples
+- ✨ **Hyperspace Scroll Effect** — Stars stream in scroll direction
+- 🌀 **Black Hole Content Reveal** — Content fades in on scroll; sucked in on scroll-up
+- ☄️ **Timeline Comet** — Comet lights up milestones; reversible on scroll-up
+- 📲 **Installable PWA** — Works offline on Android, iOS, and Chromium
+- 🌍 **Six Languages** — English, Spanish, Portuguese, French, German, Italian
+- ⚡ **Adaptive Quality** — Auto-adjusts 3D resolution on slow GPUs
 
 <br>
 
@@ -78,17 +97,49 @@ A modern, responsive **tribute landing page** dedicated to **Albert Einstein**, 
 - [TypeScript](https://www.typescriptlang.org/) - Type-safe JavaScript
 - [Vite 7](https://vitejs.dev/) - Next-generation build tool
 
-### Styling & UI
+### 3D Universe & Graphics
 
-- [Tailwind CSS v4](https://tailwindcss.com/) - Utility-first CSS framework
-- [GSAP 3](https://gsap.com/) - Professional animation library for complex scroll and interactive animations
-- [typewriter-effect](https://www.npmjs.com/package/typewriter-effect) - React component for elegant text reveal animations
+- [three.js v0.186](https://threejs.org/) — WebGL 3D graphics engine
+  - [Galaxy Simulation](https://threejsroadmap.com/blog/galaxy-simulation-webgpu-compute-shaders) — GPU-computed differential rotation, logarithmic arms, dust lanes
+  - [Black Hole Raytracing](https://threejsroadmap.com/blog/raytracing-a-black-hole-with-webgpu) — Schwarzschild lensing, Doppler-beamed accretion disks
 
-### Routing
+### Internationalisation
+
+- [i18next v26](https://www.i18next.com/) — Translation framework
+- [react-i18next v17](https://react.i18next.com/) — React bindings for i18next
+- [country-flag-icons](https://github.com/lipis/flag-icons-css) — Language selector flags
+
+### Animation & Interaction
+
+- [Motion (Framer Motion) v14](https://motion.dev/) — Smooth scroll, gesture, and spring animations
 
 - [React Router v7](https://reactrouter.com/) - Client-side routing
 
 ### Code Quality
+
+### UI & Styling
+
+- [Tailwind CSS v4](https://tailwindcss.com/) — Utility-first CSS framework
+- [Lucide React](https://lucide.dev/) — Icon library
+- [React Icons](https://react-icons.github.io/react-icons/) — Icon sets
+- [typewriter-effect](https://www.npmjs.com/package/typewriter-effect) — Text reveal animations
+
+### Routing & State
+
+- [React Router v7](https://reactrouter.com/) — Client-side routing
+
+### Testing & Quality
+
+- [Vitest v4](https://vitest.dev/) — Unit testing framework
+- [React Testing Library](https://testing-library.com/) — Component testing
+- [ESLint 9](https://eslint.org/) — JavaScript linting
+- [Prettier](https://prettier.io/) — Code formatter
+- [Stylelint](https://stylelint.io/) — CSS linter
+
+### PWA & Deployment
+
+- [vite-plugin-pwa v2](https://vite-pwa-org.netlify.app/) — Progressive Web App (Workbox)
+- [Vite](https://vitejs.dev/) — Build tool with HMR
 
 - [ESLint 9](https://eslint.org/) - JavaScript/TypeScript linter
 - [Prettier](https://prettier.io/) - Code formatter
@@ -212,6 +263,18 @@ npm run dev
 
 ---
 
+---
+
+### :key: Environment Variables
+
+The `.env` file sets the production URL for canonical links and SEO:
+
+| Variable        | Default                                      | Purpose                   |
+| --------------- | -------------------------------------------- | ------------------------- |
+| `VITE_SITE_URL` | `https://einstein-tribute-page.onrender.com` | Production domain for SEO |
+
+**Update if deploying to a custom domain.**
+
 ### :arrow_forward: Available Commands
 
 | Command                  | Purpose                    | Details                                                  |
@@ -234,6 +297,35 @@ npm run dev
 > 💡 **Quick Formatting Tip:** In VS Code, press **`Alt + Shift + F`** to auto-format the current file!
 
  <br>
+
+<br>
+
+## :gear: CI / CD Pipeline
+
+```text
+push to master ──► CI (lint, tests, build) ──► Deploy to Render ──► production
+pull request   ──► CI on changed files only (never deployed)
+```
+
+**CI Workflow** (`.github/workflows/code-quality.yml`)
+
+- Runs Prettier, ESLint, linters, tests, and build
+- **PRs:** Checks changed files only (faster)
+- **Push to master:** Full project scan before deployment
+
+**Deploy Workflow** (`.github/workflows/deploy.yml`)
+
+- Automatically triggers Render after CI passes on `master`
+- PRs are validated but never deployed
+
+**Render** (`render.yaml`): Static site published from `dist/`; SPA fallback configured
+
+### One-Time Render Setup
+
+1. Create **Blueprint** in Render → select repository
+2. Copy deploy hook URL from Service → Settings
+3. Add `RENDER_DEPLOY_HOOK_URL` secret in GitHub
+4. Update `VITE_SITE_URL` in `.env` if using custom domain
 
 ## :handshake: Contributing
 
