@@ -15,6 +15,8 @@ export type SectionTitleProps = {
   coloredPart: string;
   variant: SectionTitleVariant;
   colorItalic?: string;
+  /** Heading level (defaults to h2) */
+  as?: "h1" | "h2";
 };
 
 /**

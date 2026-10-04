@@ -1,36 +1,97 @@
-import React, { useMemo } from "react";
-import { generateStars } from "../utils/starGenerator";
+import React, { useEffect, useRef, useState } from "react";
+import { useAppReady } from "../hooks/useAppReady";
+import { useIsTouchDevice } from "../hooks/useIsTouchDevice";
+import CosmosCursor from "./CosmosCursor";
+import CosmosHint from "./CosmosHint";
+import CosmosExplore from "./CosmosExplore";
+import CosmosWaveToast from "./CosmosWaveToast";
 
+const supportsWebGL = (): boolean => {
+  try {
+    const probe = document.createElement("canvas");
+    return Boolean(probe.getContext("webgl2") ?? probe.getContext("webgl"));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * StarField Component - the living universe behind every page.
+ * The dark universe gradient (CSS) paints instantly; the 3D WebGL scene (three.js)
+ * is downloaded only after the page is ready, so it never delays the first render,
+ * and fades in smoothly. Visitors can drag (or swipe) the sky to look around 360°.
+ */
 const StarField: React.FC = () => {
-  /**
-   * Generate stars using the generateStars function and memoize the result to prevent unnecessary re-renders. The useMemo hook ensures that the stars are only generated once when the component mounts, improving performance by avoiding regeneration on every render.
-   */
-  const stars: ReturnType<typeof generateStars> = useMemo(
-    () => generateStars(),
-    [],
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isAppReady = useAppReady();
+  const [isVisible, setIsVisible] = useState(false);
+  const isTouch = useIsTouchDevice();
+  const [isInteractive] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+
+  useEffect(() => {
+    if (!isAppReady || !canvasRef.current || !supportsWebGL()) return;
+
+    const canvas = canvasRef.current;
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const isDesktop = window.matchMedia(
+      "(min-width: 1024px) and (pointer: fine)",
+    ).matches;
+
+    // three.js lives in its own chunk, loaded when the browser is idle
+    const load = (): void => {
+      import("../utils/cosmosScene").then(({ createCosmosScene }) => {
+        if (cancelled) return;
+        cleanup = createCosmosScene(canvas, {
+          animate: !prefersReducedMotion,
+          lowPower: !isDesktop,
+        });
+        setIsVisible(true);
+      });
+    };
+    const hasIdleCallback = "requestIdleCallback" in window;
+    const idleId = hasIdleCallback
+      ? window.requestIdleCallback(load, { timeout: 1500 })
+      : window.setTimeout(load, 300);
+
+    return () => {
+      cancelled = true;
+      if (hasIdleCallback) window.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+      cleanup?.();
+    };
+  }, [isAppReady]);
 
   return (
     <>
-      <div className="fixed inset-0 w-full h-full overflow-hidden">
-        {stars.map((star) => (
-          <div
-            key={star.id}
-            className="star"
-            style={
-              {
-                left: `${star.x}%`,
-                top: `${star.y}%`,
-                width: `${star.size}px`,
-                height: `${star.size}px`,
-                backgroundColor: star.color,
-                animationDelay: star.animationDelay,
-                //"--animation-duration": star.animationDuration,
-              } as React.CSSProperties
-            }
-          />
-        ))}
+      <div
+        aria-hidden="true"
+        className="universe-radial fixed inset-0 w-full h-full overflow-hidden pointer-events-none"
+      >
+        <canvas
+          ref={canvasRef}
+          className={`absolute inset-0 w-full h-full transition-opacity duration-[1500ms] ${
+            isVisible ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        {/* Darkens the middle behind the content: keeps text readable over a rich sky */}
+        <div className="cosmos-vignette absolute inset-0" />
       </div>
+      {/* 360° look-around affordances (only once the 3D universe is running) */}
+      {isVisible && isInteractive && (
+        <>
+          {!isTouch && <CosmosCursor />}
+          <CosmosHint />
+          <CosmosExplore />
+          <CosmosWaveToast />
+        </>
+      )}
     </>
   );
 };
