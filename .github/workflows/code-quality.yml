@@ -18,16 +18,16 @@ jobs:
           # Full history needed to compute changed files against the base branch
           fetch-depth: 0
 
-      # Determine whether to run checks globally (push to master) or per-changed-files (PRs)
+      # Determine whether to run checks globally (push to main) or per-changed-files (PRs)
       - name: Determine run mode
         id: run_mode
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/master" ]; then
+          if [ "${{ github.event_name }}" = "push" ] && { [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.ref }}" = "refs/heads/master" ]; }; then
             echo "run_globally=true" >> $GITHUB_OUTPUT
-            echo "Run mode: global (push to master)"
+            echo "Run mode: global (push to the main branch - full check before deploy)"
           else
             echo "run_globally=false" >> $GITHUB_OUTPUT
-            echo "Run mode: changed-files (PR or non-master push)"
+            echo "Run mode: changed-files (pull request)"
           fi
 
       # Detect which files changed in this PR / push
@@ -176,7 +176,24 @@ jobs:
           fi
 
       # ═══════════════════════════════════════════════════════════════════════
-      # STAGE 3: BUILD — TypeScript type-check + Vite bundle
+      # STAGE 3: UI TESTS (Vitest + Testing Library)
+      # ═══════════════════════════════════════════════════════════════════════
+
+      - name: Run UI tests (Vitest)
+        if: >-
+          steps.run_mode.outputs.run_globally == 'true' ||
+          steps.changed-files.outputs.ts_tsx_any_changed == 'true' ||
+          steps.changed-files.outputs.json_any_changed == 'true' ||
+          steps.changed-files.outputs.configs_any_changed == 'true'
+        run: |
+          echo "Running Vitest UI tests"
+          if ! npm test; then
+            echo "::error::UI tests failed. Run 'npm test' locally, fix the failures and commit."
+            exit 1
+          fi
+
+      # ═══════════════════════════════════════════════════════════════════════
+      # STAGE 4: BUILD — TypeScript type-check + Vite bundle
       # `tsc -b` here acts as the full import/type validation gate:
       # catches broken imports, missing modules, and type errors across
       # the entire project graph.
