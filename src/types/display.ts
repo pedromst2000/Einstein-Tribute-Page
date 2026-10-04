@@ -10,6 +10,9 @@ export type DisplayVariant = "main" | "secondary" | "tertiary";
 export type DisplayProps = {
   content: string;
   variant: DisplayVariant;
+  /** Semantic tag (defaults to h1 — only the Hero name should be the page h1) */
+  as?: "h1" | "h2" | "p";
+  className?: string;
 };
 
 /**
