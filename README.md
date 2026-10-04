@@ -113,7 +113,6 @@ A modern, responsive **tribute landing page** dedicated to **Albert Einstein**, 
 
 - [Motion (Framer Motion) v14](https://motion.dev/) — Smooth scroll, gesture, and spring animations
 
-
 - [React Router v7](https://reactrouter.com/) - Client-side routing
 
 ### Code Quality
