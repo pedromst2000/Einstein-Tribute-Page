@@ -75,4 +75,216 @@
       var(--color-amber-500) 95%
     );
   }
+
+  /* ===============================================================================Card Gradients (Bio)======================================================================== */
+
+  /* Card: dark glass with a subtle Figma cosmic tint + soft gradient border */
+  .card-gradient {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(
+          -45deg,
+          rgb(250 186 79 / 11%) 0%,
+          rgb(59 130 246 / 4%) 30%,
+          rgb(96 165 250 / 4%) 52%,
+          rgb(201 151 249 / 5%) 72%,
+          rgb(139 92 246 / 13%) 100%
+        )
+        padding-box,
+      linear-gradient(rgb(7 10 30 / 72%), rgb(7 10 30 / 72%)) padding-box,
+      linear-gradient(
+          135deg,
+          rgb(139 92 246 / 70%) 0%,
+          rgb(201 151 249 / 40%) 25%,
+          rgb(59 130 246 / 30%) 50%,
+          rgb(96 165 250 / 35%) 70%,
+          rgb(245 158 11 / 65%) 100%
+        )
+        border-box;
+  }
+
+  /* Card icon badges - one accent per card (balanced palette) */
+  .card-icon-violet {
+    background: radial-gradient(
+      circle at 30% 30%,
+      rgb(201 151 249 / 28%),
+      rgb(139 92 246 / 12%)
+    );
+    box-shadow: inset 0 0 0 1px rgb(201 151 249 / 25%);
+  }
+
+  .card-icon-blue {
+    background: radial-gradient(
+      circle at 30% 30%,
+      rgb(96 165 250 / 28%),
+      rgb(59 130 246 / 12%)
+    );
+    box-shadow: inset 0 0 0 1px rgb(96 165 250 / 25%);
+  }
+
+  .card-icon-amber {
+    background: radial-gradient(
+      circle at 30% 30%,
+      rgb(255 213 131 / 26%),
+      rgb(245 158 11 / 10%)
+    );
+    box-shadow: inset 0 0 0 1px rgb(250 186 79 / 25%);
+  }
+
+  /* ===============================================================================Cosmic Line (Timeline rail, Footer, Author line)============================================ */
+  .cosmic-line-vertical {
+    background: linear-gradient(
+      180deg,
+      rgb(139 92 246 / 90%) 4%,
+      rgb(201 151 249 / 90%) 15%,
+      rgb(59 130 246 / 90%) 36%,
+      rgb(96 165 250 / 90%) 47%,
+      rgb(245 158 11 / 90%) 88%
+    );
+    box-shadow: 0 0 10px 0 rgb(139 92 246 / 50%);
+  }
+
+  .cosmic-line-horizontal {
+    background: linear-gradient(
+      90deg,
+      var(--color-violet-600) 4%,
+      var(--color-violet-400) 15%,
+      var(--color-blue-500) 36%,
+      var(--color-blue-400) 47%,
+      var(--color-amber-500) 88%
+    );
+    box-shadow: 0 0 10px 0 rgb(139 92 246 / 50%);
+  }
+
+  /* ===============================================================================Timeline Image Tints (multiply overlay)=================================================== */
+  .timeline-tint-purple {
+    background: linear-gradient(
+      -60deg,
+      rgb(242 215 255 / 45%) 1%,
+      rgb(201 151 249 / 35%) 40%,
+      rgb(139 92 246 / 65%) 99%
+    );
+  }
+
+  .timeline-tint-blue {
+    background: linear-gradient(
+      -60deg,
+      rgb(160 201 252 / 45%) 1%,
+      rgb(96 165 250 / 35%) 40%,
+      rgb(59 130 246 / 65%) 99%
+    );
+  }
+
+  .timeline-tint-amber {
+    background: linear-gradient(
+      -60deg,
+      rgb(255 213 131 / 45%) 1%,
+      rgb(250 186 79 / 35%) 40%,
+      rgb(245 158 11 / 65%) 99%
+    );
+  }
+
+  /* ===============================================================================Node Atoms (Figma: Node Atom - glow 3px spread, 18px blur, 70%)============================= */
+  .node-atom-purple {
+    background-color: var(--color-violet-400);
+    box-shadow: 0 0 18px 3px rgb(201 151 249 / 70%);
+  }
+
+  .node-atom-blue {
+    background-color: var(--color-blue-400);
+    box-shadow: 0 0 18px 3px rgb(96 165 250 / 70%);
+  }
+
+  .node-atom-amber {
+    background-color: var(--color-amber-500);
+    box-shadow: 0 0 18px 3px rgb(245 158 11 / 70%);
+  }
+
+  /* ===============================================================================System Atoms (Epilogue / 404)================================================================== */
+  .system-atom-amber {
+    background-color: var(--color-amber-500);
+    box-shadow: 0 0 6px 3px rgb(245 158 11 / 40%);
+  }
+
+  .system-atom-blue {
+    background-color: var(--color-blue-400);
+    box-shadow: 0 0 7px 3px rgb(96 165 250 / 45%);
+  }
+
+  .system-atom-purple {
+    background-color: var(--color-violet-400);
+    box-shadow: 0 0 10px 3px rgb(201 151 249 / 50%);
+  }
+
+  /* ===============================================================================CTA Gradient (hover - Figma CTA Variant2)=================================================== */
+  .cta-gradient {
+    background: linear-gradient(
+      90deg,
+      var(--color-violet-600) 0%,
+      var(--color-violet-400) 25%,
+      var(--color-blue-500) 50%,
+      var(--color-blue-400) 65%,
+      var(--color-amber-500) 100%
+    );
+    box-shadow: inset 0 4px 4px 0 rgb(255 213 131 / 10%);
+  }
+
+  /* ===============================================================================Header============================================================================ */
+
+  /* Floating glass bar with a faint cosmic hairline border */
+  .header-glass {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(rgb(5 8 26 / 78%), rgb(5 8 26 / 78%)) padding-box,
+      linear-gradient(
+          90deg,
+          rgb(139 92 246 / 45%),
+          rgb(59 130 246 / 35%) 50%,
+          rgb(245 158 11 / 40%)
+        )
+        border-box;
+    backdrop-filter: blur(14px);
+  }
+
+  /* Active navigation pill */
+  .nav-active-pill {
+    background: linear-gradient(
+      90deg,
+      rgb(139 92 246 / 22%),
+      rgb(59 130 246 / 18%) 55%,
+      rgb(245 158 11 / 16%)
+    );
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  }
+
+  /* Timeline comet tail (fades upward along the rail) */
+  .timeline-comet-tail {
+    background: linear-gradient(
+      0deg,
+      rgb(255 255 255 / 85%),
+      rgb(201 151 249 / 45%) 35%,
+      transparent
+    );
+  }
+
+  /* Documentaries play button: cosmic gradient (violet → blue → amber) */
+  .play-button {
+    background: linear-gradient(
+      135deg,
+      var(--color-violet-600),
+      var(--color-blue-500) 55%,
+      var(--color-amber-500)
+    );
+    box-shadow: 0 0 0 5px rgb(255 255 255 / 7%);
+  }
+
+  /* Soft dark center behind the page content (balance between universe and layout) */
+  .cosmos-vignette {
+    background: radial-gradient(
+      ellipse 42% 55% at 50% 50%,
+      rgb(2 3 15 / 45%) 0%,
+      rgb(2 3 15 / 20%) 55%,
+      transparent 100%
+    );
+  }
 }
