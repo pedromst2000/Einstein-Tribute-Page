@@ -302,7 +302,7 @@ The `.env` file sets the production URL for canonical links and SEO:
 
 ## :gear: CI / CD Pipeline
 
-```
+```text
 push to master ──► CI (lint, tests, build) ──► Deploy to Render ──► production
 pull request   ──► CI on changed files only (never deployed)
 ```
