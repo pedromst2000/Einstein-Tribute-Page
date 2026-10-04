@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "title": "Albert Einstein — Uma Homenagem | Vida, Teorias e Legado",
+    "description": "Uma homenagem a Albert Einstein (1879–1955): a sua biografia, a teoria da relatividade, o Prémio Nobel, documentários e uma cronologia animada dos marcos que transformaram a física moderna.",
+    "notFoundTitle": "404 · Perdido no Espaço-Tempo | Homenagem a Einstein"
+  },
+  "loader": {
+    "label": "A curvar o espaço-tempo…"
+  },
+  "nav": {
+    "home": "Início",
+    "bio": "Biografia",
+    "timeline": "Cronologia",
+    "documentaries": "Documentários",
+    "epilogue": "Legado",
+    "mainNavigation": "Navegação principal",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "language": "Idioma"
+  },
+  "install": {
+    "button": "Instalar app",
+    "iosTitle": "Instalar no iPhone / iPad",
+    "iosStep1": "Toque no botão Partilhar do Safari",
+    "iosStep2": "Escolha “Adicionar ao ecrã principal”"
+  },
+  "hero": {
+    "occupation": "Físico Teórico",
+    "quote": "A imaginação é mais importante que o conhecimento. O conhecimento é limitado. A imaginação envolve o mundo.",
+    "scroll": "Deslizar até à biografia"
+  },
+  "bio": {
+    "titleWhite": "Uma Mente",
+    "titleColored": "Além do Tempo",
+    "intro": "Albert Einstein foi mais do que um físico — um visionário que desafiou a nossa compreensão da realidade. O seu percurso, de funcionário de patentes a um dos cientistas mais célebres do século XX, reflete o poder da curiosidade e da imaginação.",
+    "cards": {
+      "thinker": {
+        "title": "Pensador Revolucionário",
+        "description": "Transformou a nossa compreensão do espaço, do tempo e do próprio universo"
+      },
+      "genius": {
+        "title": "Génio Científico",
+        "description": "Desenvolveu teorias inovadoras que continuam a moldar a física moderna"
+      },
+      "nobel": {
+        "title": "Prémio Nobel",
+        "description": "Distinguido com o Prémio Nobel da Física pelo seu trabalho sobre o efeito fotoelétrico"
+      }
+    }
+  },
+  "timeline": {
+    "titleWhite": "Uma Viagem Pelo",
+    "titleColored": "Espaço-Tempo",
+    "events": {
+      "1879": {
+        "title": "Nasce em Ulm, Alemanha",
+        "description": "Nasce uma criança que um dia irá transformar a nossa compreensão do universo."
+      },
+      "1896": {
+        "title": "Politécnico Suíço",
+        "description": "Ingressa no Politécnico de Zurique, renuncia à cidadania alemã e dedica-se à física e à matemática."
+      },
+      "1902": {
+        "title": "Começos Discretos",
+        "description": "A trabalhar no Instituto de Patentes de Berna, Einstein desenvolve ideias que desafiam a física clássica."
+      },
+      "1905": {
+        "title": "O Ano Milagroso",
+        "description": "Num único ano, publica quatro artigos que introduzem a relatividade restrita e E = mc²."
+      },
+      "1915": {
+        "title": "Relatividade Geral",
+        "description": "Einstein apresenta a Teoria da Relatividade Geral, redefinindo a gravidade como espaço-tempo curvo."
+      },
+      "1919": {
+        "title": "A Luz Curva-se, a Fama Cresce",
+        "description": "Um eclipse solar confirma a sua teoria e o seu nome ecoa por todo o mundo."
+      },
+      "1921": {
+        "title": "Prémio Nobel",
+        "description": "Distinguido pelo efeito fotoelétrico, o seu génio recebe aclamação mundial."
+      },
+      "1933": {
+        "title": "Uma Nova Vida na América",
+        "description": "Em fuga da Alemanha nazi, Einstein instala-se em Princeton e prossegue a sua investigação no exílio."
+      },
+      "1939": {
+        "title": "Carta a Roosevelt",
+        "description": "Alerta o governo dos EUA para a investigação atómica, influenciando o início do desenvolvimento nuclear."
+      },
+      "1940": {
+        "title": "Uma Nova Cidadania",
+        "description": "Einstein torna-se cidadão americano, iniciando um novo capítulo longe de casa."
+      },
+      "1955": {
+        "title": "Capítulo Final",
+        "description": "Morre em Princeton, deixando um legado que transformou a física e o pensamento humano."
+      }
+    }
+  },
+  "documentaries": {
+    "titleWhite": "Através da",
+    "titleColored": "Objetiva",
+    "intro": "Documentários que levam ao ecrã a vida de Einstein e a sua teoria da relatividade.",
+    "play": "Reproduzir {{title}}",
+    "previous": "Documentário anterior",
+    "next": "Documentário seguinte",
+    "goTo": "Ir para o documentário {{number}}",
+    "watchOnYoutube": "Ver no YouTube",
+    "videos": {
+      "nova": "A NOVA revisita as experiências mentais de Einstein e as ideias simples e poderosas que redefiniram a gravidade.",
+      "universe": "Uma viagem pela relatividade geral: como a gravidade curva a luz, o espaço e o tempo.",
+      "genius": "Um retrato do homem por detrás das equações, das salas de aula de Munique a Princeton.",
+      "story": "Toda a vida de Einstein contada em trinta minutos.",
+      "relativity": "A relatividade geral explicada: como a massa curva o espaço e o tempo."
+    }
+  },
+  "epilogue": {
+    "title": "Legado",
+    "quote": "O importante é não parar de questionar. A curiosidade tem a sua própria razão de existir.",
+    "author": "Albert Einstein",
+    "note": "Uma homenagem à mente que reimaginou o cosmos",
+    "system": "Três átomos em órbita de um sol branco"
+  },
+  "footer": {
+    "rights": "Einstein Tribute Page · Pedro Teixeira. Todos os direitos reservados.",
+    "social": "Redes sociais e referências",
+    "newTab": "abre num novo separador"
+  },
+  "notFound": {
+    "titleWhite": "Perdido No",
+    "titleColored": "Espaço-Tempo",
+    "text": "Viajaste para além do universo conhecido… mas esta página não existe nesta dimensão.",
+    "cta": "Voltar ao Início"
+  },
+  "cosmos": {
+    "cursor": "360°",
+    "hintDesktop": "Move o rato, arrasta o céu ou clica numa galáxia ou num buraco negro para aproximar",
+    "hintMobile": "Desliza, inclina o dispositivo ou toca numa galáxia ou num buraco negro para aproximar",
+    "explore": {
+      "clickToZoom": "Clica para aproximar",
+      "zoomIn": "Aproximar",
+      "zoomOut": "Afastar",
+      "back": "Voltar à página",
+      "escape": "Esc para voltar",
+      "region": "A explorar o universo"
+    },
+    "types": {
+      "blackHole": "Buraco negro",
+      "galaxy": "Galáxia",
+      "ourGalaxy": "A nossa galáxia",
+      "spiral": "Galáxia espiral",
+      "elliptical": "Galáxia elíptica"
+    },
+    "objects": {
+      "sgrA": {
+        "name": "Sagitário A*",
+        "fact": "4 milhões de vezes a massa do Sol, no coração da nossa Via Láctea. Os buracos negros são uma previsão da relatividade geral de Einstein."
+      },
+      "m87": {
+        "name": "M87*",
+        "fact": "O primeiro buraco negro alguma vez fotografado (2019). A sua sombra coincide com as equações de Einstein."
+      },
+      "cygX1": {
+        "name": "Cygnus X-1",
+        "fact": "O primeiro buraco negro identificado (1971), alimenta-se do gás de uma estrela supergigante azul."
+      },
+      "ton618": {
+        "name": "TON 618",
+        "fact": "Um dos buracos negros mais massivos conhecidos: cerca de 40 mil milhões de vezes a massa do Sol."
+      },
+      "andromeda": {
+        "name": "Andrómeda (M31)",
+        "fact": "A nossa grande vizinha mais próxima, a 2,5 milhões de anos-luz. Vai fundir-se com a Via Láctea daqui a cerca de 4,5 mil milhões de anos."
+      },
+      "triangulum": {
+        "name": "Triângulo (M33)",
+        "fact": "A terceira maior galáxia do Grupo Local, cheia de estrelas azuis jovens e nuvens onde nascem estrelas."
+      },
+      "whirlpool": {
+        "name": "Remoinho (M51)",
+        "fact": "Uma espiral de grande desenho cujos braços são agitados por uma pequena galáxia companheira."
+      },
+      "sombrero": {
+        "name": "Sombrero (M104)",
+        "fact": "Um enorme bojo brilhante atravessado por um anel escuro de poeira, visto quase de perfil."
+      },
+      "milkyWay": {
+        "name": "Via Láctea",
+        "fact": "A nossa galáxia: uma espiral barrada com 100 mil anos-luz e entre 100 e 400 mil milhões de estrelas. O Sol demora 230 milhões de anos a dar uma volta ao seu centro."
+      }
+    },
+    "wave": {
+      "title": "Onda gravitacional detetada",
+      "text": "Dois buracos negros acabaram de se fundir e fizeram ondular o próprio espaço-tempo. Einstein previu estas ondas em 1916; o LIGO detetou-as pela primeira vez em 2015."
+    },
+    "generic": {
+      "spiral": "Uma galáxia espiral a dezenas de milhões de anos-luz: centenas de milhares de milhões de estrelas a girar em braços de gás e poeira.",
+      "elliptical": "Uma galáxia elíptica: um enorme enxame de estrelas velhas e vermelhas, com pouco gás para formar novas estrelas."
+    }
+  }
+}

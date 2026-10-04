@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "title": "Albert Einstein — Un Hommage | Vie, Théories et Héritage",
+    "description": "Un hommage à Albert Einstein (1879–1955) : sa biographie, la théorie de la relativité, le prix Nobel, des documentaires et une chronologie animée des étapes qui ont transformé la physique moderne.",
+    "notFoundTitle": "404 · Perdu dans l'Espace-Temps | Hommage à Einstein"
+  },
+  "loader": {
+    "label": "Courbure de l'espace-temps…"
+  },
+  "nav": {
+    "home": "Accueil",
+    "bio": "Biographie",
+    "timeline": "Chronologie",
+    "documentaries": "Documentaires",
+    "epilogue": "Héritage",
+    "mainNavigation": "Navigation principale",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "language": "Langue"
+  },
+  "install": {
+    "button": "Installer l'app",
+    "iosTitle": "Installer sur iPhone / iPad",
+    "iosStep1": "Touchez le bouton Partager dans Safari",
+    "iosStep2": "Choisissez « Sur l'écran d'accueil »"
+  },
+  "hero": {
+    "occupation": "Physicien Théoricien",
+    "quote": "L'imagination est plus importante que le savoir. Le savoir est limité. L'imagination englobe le monde.",
+    "scroll": "Faire défiler jusqu'à la biographie"
+  },
+  "bio": {
+    "titleWhite": "Un Esprit",
+    "titleColored": "Hors du Temps",
+    "intro": "Albert Einstein était plus qu'un physicien : un visionnaire qui a bouleversé notre compréhension de la réalité. Son parcours, d'employé au bureau des brevets à l'un des scientifiques les plus célèbres du XXe siècle, illustre la force de la curiosité et de l'imagination.",
+    "cards": {
+      "thinker": {
+        "title": "Penseur Révolutionnaire",
+        "description": "Il a transformé notre compréhension de l'espace, du temps et de l'univers lui-même"
+      },
+      "genius": {
+        "title": "Génie Scientifique",
+        "description": "Il a développé des théories novatrices qui façonnent encore la physique moderne"
+      },
+      "nobel": {
+        "title": "Prix Nobel",
+        "description": "Lauréat du prix Nobel de physique pour ses travaux sur l'effet photoélectrique"
+      }
+    }
+  },
+  "timeline": {
+    "titleWhite": "Un Voyage à Travers",
+    "titleColored": "l'Espace-Temps",
+    "events": {
+      "1879": {
+        "title": "Naissance à Ulm, Allemagne",
+        "description": "Naît un enfant qui bouleversera un jour notre compréhension de l'univers."
+      },
+      "1896": {
+        "title": "Polytechnique Suisse",
+        "description": "Il entre à l'École polytechnique de Zurich, renonce à la nationalité allemande et se consacre à la physique et aux mathématiques."
+      },
+      "1902": {
+        "title": "Des Débuts Discrets",
+        "description": "Employé à l'Office des brevets de Berne, Einstein développe des idées qui défient la physique classique."
+      },
+      "1905": {
+        "title": "L'Année Miraculeuse",
+        "description": "En une seule année, il publie quatre articles introduisant la relativité restreinte et E = mc²."
+      },
+      "1915": {
+        "title": "Relativité Générale",
+        "description": "Einstein présente la théorie de la relativité générale et redéfinit la gravité comme un espace-temps courbé."
+      },
+      "1919": {
+        "title": "La Lumière se Courbe, la Gloire Grandit",
+        "description": "Une éclipse solaire confirme sa théorie et son nom résonne dans le monde entier."
+      },
+      "1921": {
+        "title": "Prix Nobel",
+        "description": "Récompensé pour l'effet photoélectrique, son génie est salué dans le monde entier."
+      },
+      "1933": {
+        "title": "Une Nouvelle Vie en Amérique",
+        "description": "Fuyant l'Allemagne nazie, Einstein s'installe à Princeton et poursuit ses recherches en exil."
+      },
+      "1939": {
+        "title": "Lettre à Roosevelt",
+        "description": "Il alerte le gouvernement américain sur la recherche atomique, influençant les débuts du nucléaire."
+      },
+      "1940": {
+        "title": "Une Nouvelle Citoyenneté",
+        "description": "Einstein devient citoyen américain et ouvre un nouveau chapitre loin de chez lui."
+      },
+      "1955": {
+        "title": "Dernier Chapitre",
+        "description": "Il meurt à Princeton, laissant un héritage qui a transformé la physique et la pensée humaine."
+      }
+    }
+  },
+  "documentaries": {
+    "titleWhite": "À Travers",
+    "titleColored": "l'Objectif",
+    "intro": "Des documentaires qui portent à l'écran la vie d'Einstein et sa théorie de la relativité.",
+    "play": "Lire {{title}}",
+    "previous": "Documentaire précédent",
+    "next": "Documentaire suivant",
+    "goTo": "Aller au documentaire {{number}}",
+    "watchOnYoutube": "Voir sur YouTube",
+    "videos": {
+      "nova": "NOVA retrace les expériences de pensée d'Einstein et les idées simples et puissantes qui ont redéfini la gravité.",
+      "universe": "Un voyage au cœur de la relativité générale : comment la gravité courbe la lumière, l'espace et le temps.",
+      "genius": "Le portrait de l'homme derrière les équations, des salles de classe de Munich à Princeton.",
+      "story": "Toute la vie d'Einstein racontée en trente minutes.",
+      "relativity": "La relativité générale expliquée : comment la masse courbe l'espace et le temps."
+    }
+  },
+  "epilogue": {
+    "title": "Héritage",
+    "quote": "L'important est de ne jamais cesser de s'interroger. La curiosité a sa propre raison d'exister.",
+    "author": "Albert Einstein",
+    "note": "Un hommage à l'esprit qui a réinventé le cosmos",
+    "system": "Trois atomes en orbite autour d'un soleil blanc"
+  },
+  "footer": {
+    "rights": "Einstein Tribute Page · Pedro Teixeira. Tous droits réservés.",
+    "social": "Réseaux sociaux et références",
+    "newTab": "s'ouvre dans un nouvel onglet"
+  },
+  "notFound": {
+    "titleWhite": "Perdu Dans",
+    "titleColored": "l'Espace-Temps",
+    "text": "Vous avez voyagé au-delà de l'univers connu… mais cette page n'existe pas dans cette dimension.",
+    "cta": "Retour à l'Accueil"
+  },
+  "cosmos": {
+    "cursor": "360°",
+    "hintDesktop": "Bougez la souris, faites glisser le ciel ou cliquez sur une galaxie ou un trou noir pour zoomer",
+    "hintMobile": "Glissez, inclinez votre appareil ou touchez une galaxie ou un trou noir pour zoomer",
+    "explore": {
+      "clickToZoom": "Cliquez pour zoomer",
+      "zoomIn": "Zoomer",
+      "zoomOut": "Dézoomer",
+      "back": "Retour à la page",
+      "escape": "Échap pour revenir",
+      "region": "Exploration de l'univers"
+    },
+    "types": {
+      "blackHole": "Trou noir",
+      "galaxy": "Galaxie",
+      "ourGalaxy": "Notre galaxie",
+      "spiral": "Galaxie spirale",
+      "elliptical": "Galaxie elliptique"
+    },
+    "objects": {
+      "sgrA": {
+        "name": "Sagittarius A*",
+        "fact": "4 millions de fois la masse du Soleil, au cœur de notre Voie lactée. Les trous noirs sont une prédiction de la relativité générale d'Einstein."
+      },
+      "m87": {
+        "name": "M87*",
+        "fact": "Le premier trou noir jamais photographié (2019). Son ombre correspond aux équations d'Einstein."
+      },
+      "cygX1": {
+        "name": "Cygnus X-1",
+        "fact": "Le premier trou noir identifié (1971), qui se nourrit du gaz d'une supergéante bleue."
+      },
+      "ton618": {
+        "name": "TON 618",
+        "fact": "L'un des trous noirs les plus massifs connus : environ 40 milliards de fois la masse du Soleil."
+      },
+      "andromeda": {
+        "name": "Andromède (M31)",
+        "fact": "Notre grande voisine la plus proche, à 2,5 millions d'années-lumière. Elle fusionnera avec la Voie lactée dans environ 4,5 milliards d'années."
+      },
+      "triangulum": {
+        "name": "Triangle (M33)",
+        "fact": "La troisième plus grande galaxie du Groupe local, pleine de jeunes étoiles bleues et de nuages où naissent les étoiles."
+      },
+      "whirlpool": {
+        "name": "Tourbillon (M51)",
+        "fact": "Une spirale à grand dessin dont les bras sont agités par une petite galaxie compagne."
+      },
+      "sombrero": {
+        "name": "Sombrero (M104)",
+        "fact": "Un énorme bulbe brillant traversé par un anneau sombre de poussière, vu presque par la tranche."
+      },
+      "milkyWay": {
+        "name": "Voie lactée",
+        "fact": "Notre galaxie : une spirale barrée de 100 000 années-lumière avec 100 à 400 milliards d’étoiles. Le Soleil met 230 millions d’années à faire le tour de son centre."
+      }
+    },
+    "wave": {
+      "title": "Onde gravitationnelle détectée",
+      "text": "Deux trous noirs viennent de fusionner et font onduler l'espace-temps lui-même. Einstein a prédit ces ondes en 1916 ; LIGO les a détectées pour la première fois en 2015."
+    },
+    "generic": {
+      "spiral": "Une galaxie spirale à des dizaines de millions d’années-lumière : des centaines de milliards d’étoiles tournant dans des bras de gaz et de poussière.",
+      "elliptical": "Une galaxie elliptique : un immense essaim d’étoiles vieilles et rouges, avec peu de gaz pour en former de nouvelles."
+    }
+  }
+}

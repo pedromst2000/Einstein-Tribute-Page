@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "title": "Albert Einstein — A Tribute | Life, Theories & Legacy",
+    "description": "A tribute to Albert Einstein (1879–1955): his biography, the theory of relativity, the Nobel Prize, documentaries and an animated timeline of the milestones that reshaped modern physics.",
+    "notFoundTitle": "404 · Lost in Space-Time | Einstein Tribute"
+  },
+  "loader": {
+    "label": "Bending space-time…"
+  },
+  "nav": {
+    "home": "Home",
+    "bio": "Biography",
+    "timeline": "Timeline",
+    "documentaries": "Documentaries",
+    "epilogue": "Legacy",
+    "mainNavigation": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language"
+  },
+  "install": {
+    "button": "Install app",
+    "iosTitle": "Install on your iPhone / iPad",
+    "iosStep1": "Tap the Share button in Safari",
+    "iosStep2": "Choose “Add to Home Screen”"
+  },
+  "hero": {
+    "occupation": "Theoretical Physicist",
+    "quote": "Imagination is more important than knowledge. Knowledge is limited. Imagination encircles the world.",
+    "scroll": "Scroll down to the biography"
+  },
+  "bio": {
+    "titleWhite": "A Mind",
+    "titleColored": "Beyond Time",
+    "intro": "Albert Einstein was more than a physicist — a visionary who challenged our understanding of reality. His journey from patent clerk to one of the most celebrated scientists of the 20th century reflects the power of curiosity and imagination.",
+    "cards": {
+      "thinker": {
+        "title": "Revolutionary Thinker",
+        "description": "Transformed our understanding of space, time, and the universe itself"
+      },
+      "genius": {
+        "title": "Scientific Genius",
+        "description": "Developed ground-breaking theories that continue to shape modern physics"
+      },
+      "nobel": {
+        "title": "Nobel Laureate",
+        "description": "Awarded the Nobel Prize in Physics for his work on the photoelectric effect"
+      }
+    }
+  },
+  "timeline": {
+    "titleWhite": "A Journey Through",
+    "titleColored": "Space-Time",
+    "events": {
+      "1879": {
+        "title": "Born in Ulm, Germany",
+        "description": "A child is born who will one day reshape our understanding of the universe."
+      },
+      "1896": {
+        "title": "Swiss Polytechnic",
+        "description": "He enrols at the Zürich Polytechnic, renouncing German citizenship and pursuing physics and mathematics."
+      },
+      "1902": {
+        "title": "Quiet Beginnings",
+        "description": "Working in Bern’s Patent Office, Einstein develops ideas that challenge classical physics."
+      },
+      "1905": {
+        "title": "The Miracle Year",
+        "description": "In a single year, he publishes four papers introducing special relativity and E = mc²."
+      },
+      "1915": {
+        "title": "General Relativity",
+        "description": "Einstein presents the General Theory of Relativity, redefining gravity as curved spacetime."
+      },
+      "1919": {
+        "title": "Light Bends, Fame Rises",
+        "description": "A solar eclipse confirms his theory, and his name echoes across the globe."
+      },
+      "1921": {
+        "title": "Nobel Prize",
+        "description": "Honoured for the photoelectric effect, his brilliance receives global acclaim."
+      },
+      "1933": {
+        "title": "New Life in America",
+        "description": "Fleeing Nazi Germany, Einstein settles in Princeton and continues his research in exile."
+      },
+      "1939": {
+        "title": "Letter to Roosevelt",
+        "description": "He warns the U.S. government about atomic research, influencing early nuclear development."
+      },
+      "1940": {
+        "title": "A New Citizenship",
+        "description": "Einstein becomes an American citizen, beginning a new chapter far from home."
+      },
+      "1955": {
+        "title": "Final Chapter",
+        "description": "He dies in Princeton, leaving behind a legacy that reshaped physics and human thought."
+      }
+    }
+  },
+  "documentaries": {
+    "titleWhite": "Through the",
+    "titleColored": "Lens",
+    "intro": "Documentaries that bring Einstein's life and his theory of relativity to the screen.",
+    "play": "Play {{title}}",
+    "previous": "Previous documentary",
+    "next": "Next documentary",
+    "goTo": "Go to documentary {{number}}",
+    "watchOnYoutube": "Watch on YouTube",
+    "videos": {
+      "nova": "NOVA retraces Einstein's thought experiments and the simple, powerful ideas that reshaped gravity.",
+      "universe": "A journey into general relativity: how gravity bends light, space and time.",
+      "genius": "A portrait of the man behind the equations, from Munich classrooms to Princeton.",
+      "story": "Einstein's whole life story, told in thirty minutes.",
+      "relativity": "General relativity explained: how mass curves space and time."
+    }
+  },
+  "epilogue": {
+    "title": "Legacy",
+    "quote": "The important thing is not to stop questioning. Curiosity has its own reason for existing.",
+    "author": "Albert Einstein",
+    "note": "A tribute to the mind that reimagined the cosmos",
+    "system": "Three atoms orbiting a white sun"
+  },
+  "footer": {
+    "rights": "Einstein Tribute Page · Pedro Teixeira. All Rights Reserved.",
+    "social": "Social media and references",
+    "newTab": "opens in a new tab"
+  },
+  "notFound": {
+    "titleWhite": "Lost In",
+    "titleColored": "Space-Time",
+    "text": "You've travelled beyond the known universe… but this page doesn't exist in this dimension.",
+    "cta": "Return Home"
+  },
+  "cosmos": {
+    "cursor": "360°",
+    "hintDesktop": "Move the mouse, drag the sky or click a galaxy or black hole to zoom in",
+    "hintMobile": "Swipe, tilt your device or tap a galaxy or black hole to zoom in",
+    "explore": {
+      "clickToZoom": "Click to zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "back": "Back to the page",
+      "escape": "Esc to go back",
+      "region": "Exploring the universe"
+    },
+    "types": {
+      "blackHole": "Black hole",
+      "galaxy": "Galaxy",
+      "ourGalaxy": "Our galaxy",
+      "spiral": "Spiral galaxy",
+      "elliptical": "Elliptical galaxy"
+    },
+    "objects": {
+      "sgrA": {
+        "name": "Sagittarius A*",
+        "fact": "4 million times the mass of the Sun, at the heart of our Milky Way. Black holes are a prediction of Einstein's general relativity."
+      },
+      "m87": {
+        "name": "M87*",
+        "fact": "The first black hole ever photographed (2019). Its shadow matches Einstein's equations."
+      },
+      "cygX1": {
+        "name": "Cygnus X-1",
+        "fact": "The first black hole ever identified (1971), feeding on gas from a blue supergiant star."
+      },
+      "ton618": {
+        "name": "TON 618",
+        "fact": "One of the most massive black holes known: about 40 billion times the mass of the Sun."
+      },
+      "andromeda": {
+        "name": "Andromeda (M31)",
+        "fact": "Our nearest large neighbour, 2.5 million light-years away. It will merge with the Milky Way in about 4.5 billion years."
+      },
+      "triangulum": {
+        "name": "Triangulum (M33)",
+        "fact": "The third-largest galaxy of our Local Group, full of young blue stars and star-forming clouds."
+      },
+      "whirlpool": {
+        "name": "Whirlpool (M51)",
+        "fact": "A grand-design spiral whose arms are stirred by a smaller companion galaxy."
+      },
+      "sombrero": {
+        "name": "Sombrero (M104)",
+        "fact": "A huge bright bulge crossed by a dark ring of dust, seen almost edge-on."
+      },
+      "milkyWay": {
+        "name": "Milky Way",
+        "fact": "Our home galaxy: a barred spiral 100,000 light-years across with 100 to 400 billion stars. The Sun takes 230 million years to orbit its centre."
+      }
+    },
+    "wave": {
+      "title": "Gravitational wave detected",
+      "text": "Two black holes just merged, rippling spacetime itself. Einstein predicted these waves in 1916; LIGO first detected them in 2015."
+    },
+    "generic": {
+      "spiral": "A spiral galaxy tens of millions of light-years away: hundreds of billions of stars turning in arms of gas and dust.",
+      "elliptical": "An elliptical galaxy: a vast, smooth swarm of old red stars, with little gas left to form new ones."
+    }
+  }
+}

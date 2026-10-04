@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "title": "Albert Einstein — Un Homenaje | Vida, Teorías y Legado",
+    "description": "Un homenaje a Albert Einstein (1879–1955): su biografía, la teoría de la relatividad, el Premio Nobel, documentales y una cronología animada de los hitos que transformaron la física moderna.",
+    "notFoundTitle": "404 · Perdido en el Espacio-Tiempo | Homenaje a Einstein"
+  },
+  "loader": {
+    "label": "Curvando el espacio-tiempo…"
+  },
+  "nav": {
+    "home": "Inicio",
+    "bio": "Biografía",
+    "timeline": "Cronología",
+    "documentaries": "Documentales",
+    "epilogue": "Legado",
+    "mainNavigation": "Navegación principal",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "language": "Idioma"
+  },
+  "install": {
+    "button": "Instalar app",
+    "iosTitle": "Instalar en iPhone / iPad",
+    "iosStep1": "Toca el botón Compartir en Safari",
+    "iosStep2": "Elige “Añadir a pantalla de inicio”"
+  },
+  "hero": {
+    "occupation": "Físico Teórico",
+    "quote": "La imaginación es más importante que el conocimiento. El conocimiento es limitado. La imaginación rodea el mundo.",
+    "scroll": "Desplázate hasta la biografía"
+  },
+  "bio": {
+    "titleWhite": "Una Mente",
+    "titleColored": "Más Allá del Tiempo",
+    "intro": "Albert Einstein fue más que un físico: un visionario que desafió nuestra comprensión de la realidad. Su camino, de empleado de patentes a uno de los científicos más célebres del siglo XX, refleja el poder de la curiosidad y la imaginación.",
+    "cards": {
+      "thinker": {
+        "title": "Pensador Revolucionario",
+        "description": "Transformó nuestra comprensión del espacio, del tiempo y del propio universo"
+      },
+      "genius": {
+        "title": "Genio Científico",
+        "description": "Desarrolló teorías innovadoras que siguen dando forma a la física moderna"
+      },
+      "nobel": {
+        "title": "Premio Nobel",
+        "description": "Galardonado con el Premio Nobel de Física por su trabajo sobre el efecto fotoeléctrico"
+      }
+    }
+  },
+  "timeline": {
+    "titleWhite": "Un Viaje por el",
+    "titleColored": "Espacio-Tiempo",
+    "events": {
+      "1879": {
+        "title": "Nace en Ulm, Alemania",
+        "description": "Nace un niño que algún día cambiará nuestra comprensión del universo."
+      },
+      "1896": {
+        "title": "Politécnico Suizo",
+        "description": "Ingresa en el Politécnico de Zúrich, renuncia a la ciudadanía alemana y se dedica a la física y las matemáticas."
+      },
+      "1902": {
+        "title": "Comienzos Discretos",
+        "description": "Trabajando en la Oficina de Patentes de Berna, Einstein desarrolla ideas que desafían la física clásica."
+      },
+      "1905": {
+        "title": "El Año Milagroso",
+        "description": "En un solo año publica cuatro artículos que introducen la relatividad especial y E = mc²."
+      },
+      "1915": {
+        "title": "Relatividad General",
+        "description": "Einstein presenta la Teoría de la Relatividad General y redefine la gravedad como espacio-tiempo curvo."
+      },
+      "1919": {
+        "title": "La Luz se Curva, la Fama Crece",
+        "description": "Un eclipse solar confirma su teoría y su nombre resuena en todo el mundo."
+      },
+      "1921": {
+        "title": "Premio Nobel",
+        "description": "Reconocido por el efecto fotoeléctrico, su genio recibe aclamación mundial."
+      },
+      "1933": {
+        "title": "Una Nueva Vida en América",
+        "description": "Huyendo de la Alemania nazi, Einstein se instala en Princeton y continúa su investigación en el exilio."
+      },
+      "1939": {
+        "title": "Carta a Roosevelt",
+        "description": "Advierte al gobierno de EE. UU. sobre la investigación atómica, influyendo en los inicios del desarrollo nuclear."
+      },
+      "1940": {
+        "title": "Una Nueva Ciudadanía",
+        "description": "Einstein se convierte en ciudadano estadounidense y comienza un nuevo capítulo lejos de casa."
+      },
+      "1955": {
+        "title": "Capítulo Final",
+        "description": "Muere en Princeton y deja un legado que transformó la física y el pensamiento humano."
+      }
+    }
+  },
+  "documentaries": {
+    "titleWhite": "A Través del",
+    "titleColored": "Objetivo",
+    "intro": "Documentales que llevan a la pantalla la vida de Einstein y su teoría de la relatividad.",
+    "play": "Reproducir {{title}}",
+    "previous": "Documental anterior",
+    "next": "Documental siguiente",
+    "goTo": "Ir al documental {{number}}",
+    "watchOnYoutube": "Ver en YouTube",
+    "videos": {
+      "nova": "NOVA recorre los experimentos mentales de Einstein y las ideas simples y poderosas que redefinieron la gravedad.",
+      "universe": "Un viaje por la relatividad general: cómo la gravedad curva la luz, el espacio y el tiempo.",
+      "genius": "Un retrato del hombre detrás de las ecuaciones, de las aulas de Múnich a Princeton.",
+      "story": "Toda la vida de Einstein contada en treinta minutos.",
+      "relativity": "La relatividad general explicada: cómo la masa curva el espacio y el tiempo."
+    }
+  },
+  "epilogue": {
+    "title": "Legado",
+    "quote": "Lo importante es no dejar de hacerse preguntas. La curiosidad tiene su propia razón de existir.",
+    "author": "Albert Einstein",
+    "note": "Un homenaje a la mente que reimaginó el cosmos",
+    "system": "Tres átomos orbitando un sol blanco"
+  },
+  "footer": {
+    "rights": "Einstein Tribute Page · Pedro Teixeira. Todos los derechos reservados.",
+    "social": "Redes sociales y referencias",
+    "newTab": "se abre en una pestaña nueva"
+  },
+  "notFound": {
+    "titleWhite": "Perdido En El",
+    "titleColored": "Espacio-Tiempo",
+    "text": "Has viajado más allá del universo conocido… pero esta página no existe en esta dimensión.",
+    "cta": "Volver al Inicio"
+  },
+  "cosmos": {
+    "cursor": "360°",
+    "hintDesktop": "Mueve el ratón, arrastra el cielo o haz clic en una galaxia o un agujero negro para acercarte",
+    "hintMobile": "Desliza, inclina tu dispositivo o toca una galaxia o un agujero negro para acercarte",
+    "explore": {
+      "clickToZoom": "Clic para acercar",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "back": "Volver a la página",
+      "escape": "Esc para volver",
+      "region": "Explorando el universo"
+    },
+    "types": {
+      "blackHole": "Agujero negro",
+      "galaxy": "Galaxia",
+      "ourGalaxy": "Nuestra galaxia",
+      "spiral": "Galaxia espiral",
+      "elliptical": "Galaxia elíptica"
+    },
+    "objects": {
+      "sgrA": {
+        "name": "Sagitario A*",
+        "fact": "4 millones de veces la masa del Sol, en el corazón de nuestra Vía Láctea. Los agujeros negros son una predicción de la relatividad general de Einstein."
+      },
+      "m87": {
+        "name": "M87*",
+        "fact": "El primer agujero negro fotografiado (2019). Su sombra coincide con las ecuaciones de Einstein."
+      },
+      "cygX1": {
+        "name": "Cygnus X-1",
+        "fact": "El primer agujero negro identificado (1971), que se alimenta del gas de una supergigante azul."
+      },
+      "ton618": {
+        "name": "TON 618",
+        "fact": "Uno de los agujeros negros más masivos conocidos: unos 40 000 millones de veces la masa del Sol."
+      },
+      "andromeda": {
+        "name": "Andrómeda (M31)",
+        "fact": "Nuestra gran vecina más cercana, a 2,5 millones de años luz. Se fusionará con la Vía Láctea dentro de unos 4500 millones de años."
+      },
+      "triangulum": {
+        "name": "Triángulo (M33)",
+        "fact": "La tercera galaxia más grande del Grupo Local, llena de estrellas azules jóvenes y nubes donde nacen estrellas."
+      },
+      "whirlpool": {
+        "name": "Remolino (M51)",
+        "fact": "Una espiral de gran diseño cuyos brazos agita una pequeña galaxia compañera."
+      },
+      "sombrero": {
+        "name": "Sombrero (M104)",
+        "fact": "Un enorme bulbo brillante cruzado por un anillo oscuro de polvo, visto casi de canto."
+      },
+      "milkyWay": {
+        "name": "Vía Láctea",
+        "fact": "Nuestra galaxia: una espiral barrada de 100 000 años luz con entre 100 000 y 400 000 millones de estrellas. El Sol tarda 230 millones de años en dar una vuelta a su centro."
+      }
+    },
+    "wave": {
+      "title": "Onda gravitacional detectada",
+      "text": "Dos agujeros negros acaban de fusionarse y han hecho vibrar el propio espacio-tiempo. Einstein predijo estas ondas en 1916; LIGO las detectó por primera vez en 2015."
+    },
+    "generic": {
+      "spiral": "Una galaxia espiral a decenas de millones de años luz: cientos de miles de millones de estrellas girando en brazos de gas y polvo.",
+      "elliptical": "Una galaxia elíptica: un enorme enjambre de estrellas viejas y rojas, con poco gas para formar estrellas nuevas."
+    }
+  }
+}

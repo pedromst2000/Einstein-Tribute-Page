@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "title": "Albert Einstein — Eine Hommage | Leben, Theorien & Vermächtnis",
+    "description": "Eine Hommage an Albert Einstein (1879–1955): seine Biografie, die Relativitätstheorie, der Nobelpreis, Dokumentationen und eine animierte Zeitleiste der Meilensteine, die die moderne Physik neu geprägt haben.",
+    "notFoundTitle": "404 · Verloren in der Raumzeit | Einstein-Hommage"
+  },
+  "loader": {
+    "label": "Die Raumzeit krümmt sich…"
+  },
+  "nav": {
+    "home": "Start",
+    "bio": "Biografie",
+    "timeline": "Zeitleiste",
+    "documentaries": "Dokumentationen",
+    "epilogue": "Vermächtnis",
+    "mainNavigation": "Hauptnavigation",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schließen",
+    "language": "Sprache"
+  },
+  "install": {
+    "button": "App installieren",
+    "iosTitle": "Auf iPhone / iPad installieren",
+    "iosStep1": "Tippe in Safari auf die Teilen-Taste",
+    "iosStep2": "Wähle „Zum Home-Bildschirm“"
+  },
+  "hero": {
+    "occupation": "Theoretischer Physiker",
+    "quote": "Fantasie ist wichtiger als Wissen. Wissen ist begrenzt. Fantasie aber umfasst die ganze Welt.",
+    "scroll": "Nach unten zur Biografie scrollen"
+  },
+  "bio": {
+    "titleWhite": "Ein Geist",
+    "titleColored": "Jenseits der Zeit",
+    "intro": "Albert Einstein war mehr als ein Physiker — ein Visionär, der unser Verständnis der Wirklichkeit herausforderte. Sein Weg vom Patentangestellten zu einem der berühmtesten Wissenschaftler des 20. Jahrhunderts zeigt die Kraft von Neugier und Fantasie.",
+    "cards": {
+      "thinker": {
+        "title": "Revolutionärer Denker",
+        "description": "Veränderte unser Verständnis von Raum, Zeit und dem Universum selbst"
+      },
+      "genius": {
+        "title": "Wissenschaftliches Genie",
+        "description": "Entwickelte bahnbrechende Theorien, die die moderne Physik bis heute prägen"
+      },
+      "nobel": {
+        "title": "Nobelpreisträger",
+        "description": "Erhielt den Nobelpreis für Physik für seine Arbeit zum photoelektrischen Effekt"
+      }
+    }
+  },
+  "timeline": {
+    "titleWhite": "Eine Reise durch",
+    "titleColored": "die Raumzeit",
+    "events": {
+      "1879": {
+        "title": "Geboren in Ulm",
+        "description": "Ein Kind kommt zur Welt, das eines Tages unser Verständnis des Universums verändern wird."
+      },
+      "1896": {
+        "title": "Polytechnikum Zürich",
+        "description": "Er schreibt sich am Polytechnikum Zürich ein, gibt die deutsche Staatsbürgerschaft auf und studiert Physik und Mathematik."
+      },
+      "1902": {
+        "title": "Stille Anfänge",
+        "description": "Im Berner Patentamt entwickelt Einstein Ideen, die die klassische Physik herausfordern."
+      },
+      "1905": {
+        "title": "Das Wunderjahr",
+        "description": "In nur einem Jahr veröffentlicht er vier Arbeiten, darunter die spezielle Relativitätstheorie und E = mc²."
+      },
+      "1915": {
+        "title": "Allgemeine Relativitätstheorie",
+        "description": "Einstein stellt die Allgemeine Relativitätstheorie vor und beschreibt die Gravitation als gekrümmte Raumzeit."
+      },
+      "1919": {
+        "title": "Licht wird gekrümmt, Ruhm steigt",
+        "description": "Eine Sonnenfinsternis bestätigt seine Theorie, und sein Name hallt um die ganze Welt."
+      },
+      "1921": {
+        "title": "Nobelpreis",
+        "description": "Ausgezeichnet für den photoelektrischen Effekt, erhält sein Genie weltweite Anerkennung."
+      },
+      "1933": {
+        "title": "Neues Leben in Amerika",
+        "description": "Auf der Flucht vor Nazi-Deutschland lässt sich Einstein in Princeton nieder und forscht im Exil weiter."
+      },
+      "1939": {
+        "title": "Brief an Roosevelt",
+        "description": "Er warnt die US-Regierung vor der Atomforschung und beeinflusst die frühe Nuklearentwicklung."
+      },
+      "1940": {
+        "title": "Eine neue Staatsbürgerschaft",
+        "description": "Einstein wird amerikanischer Staatsbürger — ein neues Kapitel fern der Heimat."
+      },
+      "1955": {
+        "title": "Das letzte Kapitel",
+        "description": "Er stirbt in Princeton und hinterlässt ein Vermächtnis, das Physik und Denken neu geprägt hat."
+      }
+    }
+  },
+  "documentaries": {
+    "titleWhite": "Durch die",
+    "titleColored": "Linse",
+    "intro": "Dokumentationen, die Einsteins Leben und seine Relativitätstheorie auf den Bildschirm bringen.",
+    "play": "{{title}} abspielen",
+    "previous": "Vorherige Dokumentation",
+    "next": "Nächste Dokumentation",
+    "goTo": "Zu Dokumentation {{number}}",
+    "watchOnYoutube": "Auf YouTube ansehen",
+    "videos": {
+      "nova": "NOVA zeichnet Einsteins Gedankenexperimente nach — die einfachen, kraftvollen Ideen, die die Gravitation neu definierten.",
+      "universe": "Eine Reise in die Allgemeine Relativitätstheorie: wie Gravitation Licht, Raum und Zeit krümmt.",
+      "genius": "Ein Porträt des Mannes hinter den Gleichungen, von Münchner Klassenzimmern bis nach Princeton.",
+      "story": "Einsteins ganzes Leben, erzählt in dreißig Minuten.",
+      "relativity": "Die Allgemeine Relativitätstheorie erklärt: wie Masse Raum und Zeit krümmt."
+    }
+  },
+  "epilogue": {
+    "title": "Vermächtnis",
+    "quote": "Das Wichtigste ist, nicht aufzuhören zu fragen. Die Neugier hat ihren eigenen Grund zu existieren.",
+    "author": "Albert Einstein",
+    "note": "Eine Hommage an den Geist, der den Kosmos neu erdachte",
+    "system": "Drei Atome, die eine weiße Sonne umkreisen"
+  },
+  "footer": {
+    "rights": "Einstein Tribute Page · Pedro Teixeira. Alle Rechte vorbehalten.",
+    "social": "Soziale Medien und Referenzen",
+    "newTab": "öffnet in einem neuen Tab"
+  },
+  "notFound": {
+    "titleWhite": "Verloren in",
+    "titleColored": "der Raumzeit",
+    "text": "Du bist über das bekannte Universum hinausgereist… aber diese Seite existiert in dieser Dimension nicht.",
+    "cta": "Zurück zur Startseite"
+  },
+  "cosmos": {
+    "cursor": "360°",
+    "hintDesktop": "Bewege die Maus, ziehe den Himmel oder klicke auf eine Galaxie oder ein Schwarzes Loch, um heranzuzoomen",
+    "hintMobile": "Wische, neige dein Gerät oder tippe auf eine Galaxie oder ein Schwarzes Loch, um heranzuzoomen",
+    "explore": {
+      "clickToZoom": "Klicken zum Zoomen",
+      "zoomIn": "Heranzoomen",
+      "zoomOut": "Herauszoomen",
+      "back": "Zurück zur Seite",
+      "escape": "Esc zum Zurückkehren",
+      "region": "Das Universum erkunden"
+    },
+    "types": {
+      "blackHole": "Schwarzes Loch",
+      "galaxy": "Galaxie",
+      "ourGalaxy": "Unsere Galaxie",
+      "spiral": "Spiralgalaxie",
+      "elliptical": "Elliptische Galaxie"
+    },
+    "objects": {
+      "sgrA": {
+        "name": "Sagittarius A*",
+        "fact": "4 Millionen Sonnenmassen im Herzen unserer Milchstraße. Schwarze Löcher sind eine Vorhersage von Einsteins Allgemeiner Relativitätstheorie."
+      },
+      "m87": {
+        "name": "M87*",
+        "fact": "Das erste jemals fotografierte Schwarze Loch (2019). Sein Schatten stimmt mit Einsteins Gleichungen überein."
+      },
+      "cygX1": {
+        "name": "Cygnus X-1",
+        "fact": "Das erste identifizierte Schwarze Loch (1971); es saugt Gas von einem blauen Überriesen ab."
+      },
+      "ton618": {
+        "name": "TON 618",
+        "fact": "Eines der massereichsten bekannten Schwarzen Löcher: etwa 40 Milliarden Sonnenmassen."
+      },
+      "andromeda": {
+        "name": "Andromeda (M31)",
+        "fact": "Unsere nächste große Nachbarin, 2,5 Millionen Lichtjahre entfernt. In etwa 4,5 Milliarden Jahren verschmilzt sie mit der Milchstraße."
+      },
+      "triangulum": {
+        "name": "Dreiecksgalaxie (M33)",
+        "fact": "Die drittgrößte Galaxie der Lokalen Gruppe, voller junger blauer Sterne und Sternentstehungswolken."
+      },
+      "whirlpool": {
+        "name": "Whirlpool-Galaxie (M51)",
+        "fact": "Eine Grand-Design-Spirale, deren Arme von einer kleineren Begleitgalaxie aufgewühlt werden."
+      },
+      "sombrero": {
+        "name": "Sombrerogalaxie (M104)",
+        "fact": "Ein riesiger heller Kern, durchzogen von einem dunklen Staubring, fast von der Kante gesehen."
+      },
+      "milkyWay": {
+        "name": "Milchstraße",
+        "fact": "Unsere Heimatgalaxie: eine Balkenspirale mit 100 000 Lichtjahren Durchmesser und 100 bis 400 Milliarden Sternen. Die Sonne braucht 230 Millionen Jahre für einen Umlauf um ihr Zentrum."
+      }
+    },
+    "wave": {
+      "title": "Gravitationswelle entdeckt",
+      "text": "Zwei Schwarze Löcher sind gerade verschmolzen und lassen die Raumzeit selbst erzittern. Einstein sagte diese Wellen 1916 voraus; LIGO wies sie 2015 erstmals nach."
+    },
+    "generic": {
+      "spiral": "Eine Spiralgalaxie in zig Millionen Lichtjahren Entfernung: Hunderte Milliarden Sterne kreisen in Armen aus Gas und Staub.",
+      "elliptical": "Eine elliptische Galaxie: ein gewaltiger Schwarm alter, roter Sterne mit wenig Gas für neue Sterne."
+    }
+  }
+}
