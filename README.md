@@ -6,7 +6,8 @@
   <p><em>"Life is like riding a bicycle. To keep your balance you must keep moving."</em></p>
   
   <p>
-    <a href="https://www.behance.net/gallery/236041993/Einstein-Tribute-Landing-Page">Design</a>
+    <a href="https://einstein-tribute-page.onrender.com/">Demo</a>
+     ·
     <a href="https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=bug&template=bug_report.md">Report Bug</a>
     ·
     <a href="https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=enhancement&template=feature_request.md">Request Feature</a>
@@ -50,7 +51,7 @@ A modern, responsive **tribute landing page** dedicated to **Albert Einstein**, 
 - ⚡ Fast, performant single-page application with client-side routing
 - ✨ Animated scroll effects and interaction animations
 - ♿ Accessibility-focused UI for an inclusive user experience
-- 🎯 Three distinct sections: Hero with iconic quote, detailed Biography, and chronological Timeline
+- 🎯 distinct sections: Hero with iconic quote, detailed Biography, chronological Timeline and Documentaries section.
 
 <br>
 
