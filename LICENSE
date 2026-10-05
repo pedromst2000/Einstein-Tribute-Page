@@ -1,21 +1,60 @@
-MIT License
+Einstein Tribute Page - Copyright (c) 2026 Pedro Teixeira (@pedromst2000)
+All rights reserved.
 
-Copyright (c) 2026 Pedro Teixeira | @pedromst2000
+Official website: https://einstein-tribute-page.onrender.com
+Source code: https://github.com/pedromst2000/Einstein-Tribute-Page
+Original design: https://www.behance.net/gallery/236041993/Einstein-Tribute-Landing-Page
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This repository and the website it builds (the "Work") - including the source code,
+the visual design, the 3D universe, the sound design, the animations, the
+texts and their translations - are the original work of Pedro Teixeira and are
+protected by copyright law. The source code is public so that anyone can learn
+from it, run it and contribute to it, under the terms below.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. WHAT YOU MAY DO
+   a) View, read and study the source code, and fork this repository on GitHub
+   (as allowed by the GitHub Terms of Service).
+   b) Run the Work locally for personal, non-commercial learning, evaluation or to
+   prepare a contribution (pull request) to this repository.
+   c) Reuse small, isolated code snippets (for example a function or a hook) in your
+   own projects, provided you keep a visible credit in the source:
+   "Based on Einstein Tribute Page by Pedro Teixeira -
+   https://github.com/pedromst2000/Einstein-Tribute-Page".
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. WHAT YOU MAY NOT DO without prior written permission from the author
+   a) Publish, host or deploy the Work, or a substantially similar copy or
+   derivative of it, on any domain, app store or platform.
+   b) Present the Work, or any part of it, as your own - including in a portfolio,
+   CV, job application, course assignment, contest or client project.
+   c) Remove, hide or alter the copyright notices and authorship information,
+   wherever they appear in the Work.
+   d) Use the Work, or any part of it, for commercial purposes, or sell, sublicense
+   or redistribute it.
+   e) Use the Work to train or fine-tune machine-learning models, or redistribute it
+   in datasets.
+
+3. CONTRIBUTIONS
+   By submitting a contribution (for example a pull request) you agree that it is
+   licensed to the author under the same terms, and that the author may use it as
+   part of the Work.
+
+4. THIRD-PARTY MATERIAL
+   Open-source dependencies keep their own licenses. The music recordings
+   ("Interstellar" by QuentinGaming and "Interstellar Piano" by Ivan_Luzan) are used
+   under the Pixabay Content License and are not licensed under these terms (see
+   README, "Music & Copyright").
+   Photographs, quotes and historical facts about Albert Einstein and the linked documentaries belong to
+   their respective owners and are used for educational, non-commercial purposes.
+
+5. NO WARRANTY
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+   IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+   ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK OR ITS USE.
+
+Any use not expressly permitted above is prohibited. Copies that infringe this
+license may be reported to the platform hosting them, under that platform's
+notice-and-takedown procedure (for example the US DMCA, followed by GitHub, Render,
+Netlify or Vercel, or the EU Digital Services Act).
+
+For permissions or collaborations, contact the author:
+https://www.linkedin.com/in/pedromst2000 - https://github.com/pedromst2000
