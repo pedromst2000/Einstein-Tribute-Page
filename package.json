@@ -2,6 +2,14 @@
   "name": "einstein-tribute-page",
   "private": true,
   "version": "1.0.0",
+  "description": "Einstein Tribute Page - an interactive 3D tribute to Albert Einstein (React, three.js, Web Audio).",
+  "author": "Pedro Teixeira <https://github.com/pedromst2000>",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://einstein-tribute-page.onrender.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pedromst2000/Einstein-Tribute-Page.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

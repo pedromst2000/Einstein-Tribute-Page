@@ -5,12 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- SEO -->
-    <title>Albert Einstein — A Tribute | Life, Theories &amp; Legacy</title>
+    <title>Einstein Tribute Page | Albert Einstein's Life &amp; Legacy</title>
     <meta
       name="description"
       content="A tribute to Albert Einstein (1879–1955): his biography, the theory of relativity, the Nobel Prize and an animated timeline of the milestones that reshaped modern physics."
     />
-    <meta name="author" content="Pedro Teixeira" />
+    <meta
+      name="keywords"
+      content="Einstein Tribute Page, Albert Einstein, Einstein tribute, Einstein biography, theory of relativity, E=mc², Einstein timeline, Nobel Prize 1921"
+    />
+    <!-- Authorship: the original creator of this website -->
+    <meta name="author" content="Pedro Teixeira (@pedromst2000)" />
+    <meta name="creator" content="Pedro Teixeira" />
+    <meta name="publisher" content="Pedro Teixeira" />
+    <meta
+      name="copyright"
+      content="© 2026 Pedro Teixeira. All rights reserved."
+    />
+    <meta name="original-source" content="%VITE_SITE_URL%/en" />
+    <link rel="author" href="/humans.txt" />
+    <link rel="me" href="https://github.com/pedromst2000" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="%VITE_SITE_URL%/en" />
     <!-- One URL per language (Google picks the right one for each visitor) -->
@@ -25,10 +39,13 @@
 
     <!-- Social sharing -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Einstein Tribute" />
+    <meta property="og:site_name" content="Einstein Tribute Page" />
     <meta property="og:url" content="%VITE_SITE_URL%/en" />
     <meta property="og:locale" content="en_GB" />
-    <meta property="og:title" content="Albert Einstein — A Tribute" />
+    <meta
+      property="og:title"
+      content="Einstein Tribute Page | Albert Einstein's Life &amp; Legacy"
+    />
     <meta
       property="og:description"
       content="Explore Einstein's life, theories and legacy through a cosmic, scroll-animated journey from 1879 to 1955."
@@ -36,9 +53,13 @@
     <meta property="og:image" content="%VITE_SITE_URL%/icons/icon-512.png" />
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="Einstein Tribute logo" />
+    <meta property="og:image:alt" content="Einstein Tribute Page logo" />
+    <meta property="article:author" content="Pedro Teixeira" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Albert Einstein — A Tribute" />
+    <meta
+      name="twitter:title"
+      content="Einstein Tribute Page | Albert Einstein's Life &amp; Legacy"
+    />
     <meta
       name="twitter:description"
       content="Explore Einstein's life, theories and legacy through a cosmic, scroll-animated journey from 1879 to 1955."
@@ -260,6 +281,20 @@
         }
       }
 
+      .seo-fallback {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 96px 16px;
+        font:
+          400 16px/1.6 system-ui,
+          sans-serif;
+        color: #cbd5e1;
+      }
+
+      .seo-fallback a {
+        color: #c997f9;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .pl-electron,
         .pl-bar span {
@@ -268,26 +303,78 @@
       }
     </style>
 
+    <!-- Without JavaScript the loader never ends: show the static summary instead -->
+    <noscript>
+      <style>
+        #preloader {
+          display: none;
+        }
+      </style>
+    </noscript>
+
     <!-- Structured data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebPage",
-        "name": "Albert Einstein — A Tribute",
-        "url": "%VITE_SITE_URL%/en",
-        "image": "%VITE_SITE_URL%/icons/icon-512.png",
-        "inLanguage": ["en", "es", "pt", "fr", "de", "it"],
-        "author": { "@type": "Person", "name": "Pedro Teixeira" },
-        "about": {
-          "@type": "Person",
-          "name": "Albert Einstein",
-          "birthDate": "1879-03-14",
-          "deathDate": "1955-04-18",
-          "birthPlace": "Ulm, Germany",
-          "jobTitle": "Theoretical Physicist",
-          "award": "Nobel Prize in Physics (1921)",
-          "sameAs": ["https://en.wikipedia.org/wiki/Albert_Einstein"]
-        }
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://github.com/pedromst2000#person",
+            "name": "Pedro Teixeira",
+            "alternateName": "pedromst2000",
+            "jobTitle": "Front-end Developer & UI Designer",
+            "url": "https://github.com/pedromst2000",
+            "sameAs": [
+              "https://github.com/pedromst2000",
+              "https://www.linkedin.com/in/pedromst2000",
+              "https://www.behance.net/gallery/236041993/Einstein-Tribute-Landing-Page"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "%VITE_SITE_URL%/#website",
+            "name": "Einstein Tribute Page",
+            "alternateName": [
+              "Albert Einstein Tribute",
+              "Einstein Tribute",
+              "Albert Einstein — A Tribute"
+            ],
+            "url": "%VITE_SITE_URL%/en",
+            "inLanguage": ["en", "es", "pt", "fr", "de", "it"],
+            "author": { "@id": "https://github.com/pedromst2000#person" },
+            "creator": { "@id": "https://github.com/pedromst2000#person" },
+            "publisher": { "@id": "https://github.com/pedromst2000#person" },
+            "copyrightHolder": {
+              "@id": "https://github.com/pedromst2000#person"
+            },
+            "copyrightYear": 2026,
+            "copyrightNotice": "© 2026 Pedro Teixeira. All rights reserved.",
+            "license": "https://github.com/pedromst2000/Einstein-Tribute-Page/blob/master/LICENSE",
+            "isBasedOn": "https://github.com/pedromst2000/Einstein-Tribute-Page"
+          },
+          {
+            "@type": "WebPage",
+            "@id": "%VITE_SITE_URL%/en#webpage",
+            "name": "Einstein Tribute Page | Albert Einstein's Life & Legacy",
+            "url": "%VITE_SITE_URL%/en",
+            "image": "%VITE_SITE_URL%/icons/icon-512.png",
+            "isPartOf": { "@id": "%VITE_SITE_URL%/#website" },
+            "author": { "@id": "https://github.com/pedromst2000#person" },
+            "about": {
+              "@type": "Person",
+              "name": "Albert Einstein",
+              "birthDate": "1879-03-14",
+              "deathDate": "1955-04-18",
+              "birthPlace": "Ulm, Germany",
+              "jobTitle": "Theoretical Physicist",
+              "award": "Nobel Prize in Physics (1921)",
+              "sameAs": [
+                "https://en.wikipedia.org/wiki/Albert_Einstein",
+                "https://www.wikidata.org/wiki/Q937"
+              ]
+            }
+          }
+        ]
       }
     </script>
   </head>
@@ -324,7 +411,24 @@
       <div class="pl-bar" aria-hidden="true"><span></span></div>
     </div>
 
-    <div id="root"></div>
+    <div id="root">
+      <!-- Readable before JavaScript runs (search engines, no-JS): replaced by the app -->
+      <main class="seo-fallback">
+        <h1 data-seo="heading">Einstein Tribute Page — Albert Einstein</h1>
+        <p data-seo="description">
+          A tribute to Albert Einstein (1879–1955): his biography, the theory of
+          relativity, the Nobel Prize and an animated timeline of the milestones
+          that reshaped modern physics.
+        </p>
+        <p>
+          Created by
+          <a href="https://github.com/pedromst2000" rel="author"
+            >Pedro Teixeira</a
+          >
+          · © 2026 · All rights reserved.
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
