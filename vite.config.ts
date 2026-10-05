@@ -76,6 +76,19 @@ const localizedPages = (siteUrl: string): Plugin => ({
   },
 });
 
+/**
+ * Fills %VITE_SITE_URL% in index.html (canonical, hreflang, social cards, JSON-LD) with the
+ * production URL - also when there is no .env (Render builds from the repository, where
+ * .env is not committed): Vite alone would leave the placeholder as plain text
+ */
+const siteUrlInHtml = (siteUrl: string): Plugin => ({
+  name: "site-url-in-html",
+  transformIndexHtml: {
+    order: "pre",
+    handler: (html) => html.replaceAll("%VITE_SITE_URL%", siteUrl),
+  },
+});
+
 /** Copyright banner on top of every (already minified) script: authorship travels with the code */
 const authorshipBanner = (): Plugin => ({
   name: "authorship-banner",
@@ -233,6 +246,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       inlineCss(),
+      siteUrlInHtml(siteUrl),
       seoFiles(siteUrl),
       localizedPages(siteUrl),
       authorshipBanner(),

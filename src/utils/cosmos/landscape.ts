@@ -1,6 +1,5 @@
 import { COSMOS_LANDSCAPE_EVENT, type CosmosLandscapeDetail } from "./events";
 
-
 const LANDSCAPE_CLASS = "cosmos-landscape";
 const listeners = new Set<() => void>();
 let active = false;
