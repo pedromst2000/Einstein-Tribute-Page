@@ -6,8 +6,11 @@ on:
   push:
     branches: [master]
 
+# Formatting, linting, tests and production build. Render deploys a push to master only
+# once these checks pass (Render › Settings › Auto-Deploy: "After CI Checks Pass")
 jobs:
-  code-quality:
+  checks:
+    name: Lint, test & build
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -81,7 +84,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24.13.0"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
@@ -199,12 +202,22 @@ jobs:
       # the entire project graph.
       # ═══════════════════════════════════════════════════════════════════════
 
-      - name: Build project (tsc + Vite)
+      # Pull requests: type-check only (no bundle) - catches broken imports and types
+      - name: Type-check (tsc)
         if: >-
-          steps.run_mode.outputs.run_globally == 'true' ||
+          steps.run_mode.outputs.run_globally == 'false' && (
           steps.changed-files.outputs.ts_tsx_any_changed == 'true' ||
           steps.changed-files.outputs.json_any_changed == 'true' ||
-          steps.changed-files.outputs.configs_any_changed == 'true'
+          steps.changed-files.outputs.configs_any_changed == 'true')
+        run: |
+          if ! npx tsc -b; then
+            echo "::error::Type errors or broken imports. Run 'npx tsc -b' locally and fix them."
+            exit 1
+          fi
+
+      # Production build: only on the main branch (push), the version Render deploys
+      - name: Build project (tsc + Vite)
+        if: steps.run_mode.outputs.run_globally == 'true'
         run: |
           echo "Running TypeScript type-check + Vite build on: src/ (full project)"
           if ! npm run build; then

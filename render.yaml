@@ -4,13 +4,12 @@ services:
     name: einstein-tribute-page
     runtime: static
     branch: master
-    # Deploys are triggered by GitHub Actions (.github/workflows/deploy.yml) after CI passes
-    autoDeploy: false
+    # Every push to master is deployed automatically, once the GitHub checks
+    # (.github/workflows/ci.yml) pass - a failing commit never reaches production
+    autoDeployTrigger: checksPass
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
-    envVars:
-      - key: NODE_VERSION
-        value: 24.13.0
+    # Node.js version: read from .nvmrc
     headers:
       # Service worker + manifest must never be cached (PWA updates reach users)
       - path: /sw.js
@@ -20,6 +19,9 @@ services:
         name: Cache-Control
         value: no-cache
       - path: /manifest.webmanifest
+        name: Cache-Control
+        value: no-cache
+      - path: /version.json
         name: Cache-Control
         value: no-cache
       # Hashed bundles never change
@@ -33,9 +35,62 @@ services:
         name: X-Content-Type-Options
         value: nosniff
       - path: /*
+        name: Content-Security-Policy
+        value: >-
+          default-src 'self';
+          script-src 'self';
+          style-src 'self' 'unsafe-inline';
+          img-src 'self' data: blob: https://i.ytimg.com;
+          font-src 'self';
+          connect-src 'self' https://i.ytimg.com;
+          frame-src https://www.youtube-nocookie.com;
+          worker-src 'self';
+          manifest-src 'self';
+          media-src 'self';
+          object-src 'none';
+          base-uri 'self';
+          form-action 'none';
+          frame-ancestors 'none';
+          upgrade-insecure-requests
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000; includeSubDomains; preload
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
         name: Referrer-Policy
         value: strict-origin-when-cross-origin
     routes:
+      # "/" → "/en": a permanent server redirect (search engines index the language pages)
+      - type: redirect
+        source: /
+        destination: /en
+      # Each language has its own prerendered HTML (title, description, lang, canonical)
+      - type: rewrite
+        source: /en
+        destination: /en/index.html
+      - type: rewrite
+        source: /es
+        destination: /es/index.html
+      - type: rewrite
+        source: /pt
+        destination: /pt/index.html
+      - type: rewrite
+        source: /fr
+        destination: /fr/index.html
+      - type: rewrite
+        source: /de
+        destination: /de/index.html
+      - type: rewrite
+        source: /it
+        destination: /it/index.html
       # SPA fallback: /en, /es, /pt, /fr, /de, /it and the 404 page are handled by the app
       - type: rewrite
         source: /*

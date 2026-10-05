@@ -96,7 +96,9 @@ const CosmosExplore: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
-          className={`fixed bottom-[16px] left-[16px] right-[16px] sm-md:right-auto sm-md:bottom-[32px] sm-md:left-[32px] z-[70] sm-md:max-w-[420px] 4xl:max-w-[560px] overflow-hidden rounded-[20px] border bg-slate-950/75 p-[20px] 4xl:p-[28px] backdrop-blur-md ${styles.border}`}
+          // Phones held sideways (short screens): a smaller card on the left half, the
+          // object is moved to the right of it by the 3D scene
+          className={`fixed bottom-[16px] left-[16px] right-[16px] sm-md:right-auto sm-md:bottom-[32px] sm-md:left-[32px] lg:left-[100px] 4xl:left-[136px] z-[70] sm-md:max-w-[420px] 4xl:max-w-[560px] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[20px] border bg-slate-950/75 p-[20px] 4xl:p-[28px] backdrop-blur-md [@media(max-height:520px)_and_(orientation:landscape)]:right-auto [@media(max-height:520px)_and_(orientation:landscape)]:bottom-[12px] [@media(max-height:520px)_and_(orientation:landscape)]:left-[12px] [@media(max-height:520px)_and_(orientation:landscape)]:max-w-[44vw] [@media(max-height:520px)_and_(orientation:landscape)]:p-[14px] ${styles.border}`}
         >
           <span
             aria-hidden="true"

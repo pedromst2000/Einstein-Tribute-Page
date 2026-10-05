@@ -149,14 +149,28 @@ footer,
   transition: opacity 0.8s ease;
 }
 
-.cosmos-explore {
+/* Landscape mode (only the universe, free zoom) hides the page the same way */
+.cosmos-explore,
+.cosmos-landscape {
   overflow: hidden;
+}
+
+/* The page cannot be zoomed or scrolled by touch there: pinches zoom the universe */
+.cosmos-explore,
+.cosmos-explore body,
+.cosmos-landscape,
+.cosmos-landscape body {
+  touch-action: none;
 }
 
 .cosmos-explore header,
 .cosmos-explore main,
 .cosmos-explore footer,
-.cosmos-explore .cosmos-vignette {
+.cosmos-explore .cosmos-vignette,
+.cosmos-landscape header,
+.cosmos-landscape main,
+.cosmos-landscape footer,
+.cosmos-landscape .cosmos-vignette {
   opacity: 0;
   pointer-events: none;
 }
@@ -171,4 +185,50 @@ footer,
   .scroll-indicator-circle {
     animation: none;
   }
+}
+
+/*
+ * Volume slider (vertical, filled from the bottom): the filled part reveals the identity
+ * gradient of the app - the same as the "Einstein" name (violet, blue, amber)
+ */
+.volume-slider {
+  width: 6px;
+  appearance: none;
+  border-radius: 999px;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  background:
+    linear-gradient(to top, transparent var(--volume), #1c2033 var(--volume)),
+    linear-gradient(
+      to top,
+      var(--color-violet-600) 15%,
+      var(--color-violet-400) 30%,
+      var(--color-blue-500) 45%,
+      var(--color-blue-400) 65%,
+      var(--color-amber-500) 95%
+    );
+}
+
+.volume-slider::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  appearance: none;
+  border: 2px solid #c997f9;
+  border-radius: 50%;
+  background: #f8fafc;
+  box-shadow: 0 0 10px rgb(139 92 246 / 60%);
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #c997f9;
+  border-radius: 50%;
+  background: #f8fafc;
+  box-shadow: 0 0 10px rgb(139 92 246 / 60%);
+}
+
+.volume-slider:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 4px;
 }

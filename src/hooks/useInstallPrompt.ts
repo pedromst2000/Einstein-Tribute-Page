@@ -9,6 +9,10 @@ type BeforeInstallPromptEvent = Event & {
 type InstallState = {
   /** Show the "Install app" button */
   canInstall: boolean;
+  /** Already installed (opened as an app): nothing to offer */
+  installed: boolean;
+  /** The browser offered its install dialog (Chromium); otherwise only manual steps work */
+  canPrompt: boolean;
   /** iPhone/iPad Safari: no prompt API, the user installs via Share → Add to Home Screen */
   isIOS: boolean;
   /** Opens the native install dialog (Chromium browsers) */
@@ -65,6 +69,8 @@ export const useInstallPrompt = (): InstallState => {
 
   return {
     canInstall: !installed && (deferredPrompt !== null || isIOS),
+    installed,
+    canPrompt: deferredPrompt !== null,
     isIOS,
     install,
   };

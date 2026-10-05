@@ -1,6 +1,8 @@
 import React, { Suspense, lazy } from "react";
 import { useTranslation } from "react-i18next";
 import StarField from "../../components/StarField";
+import CosmosCornerControls from "../../components/CosmosCornerControls";
+import CosmosLandscapeBar from "../../components/CosmosLandscapeBar";
 import Header from "../../sections/Header/Header";
 import Hero from "../../sections/Hero/Hero";
 import Bio from "../../sections/Bio/Bio";
@@ -18,7 +20,7 @@ const Epilogue = lazy(() => import("../../sections/Epilogue/Epilogue"));
 
 // scroll-mt keeps section titles visible below the fixed header when navigating
 const SECTION_CLASSES =
-  "scroll-mt-[64px] sm-md:scroll-mt-[72px] 4xl:scroll-mt-[96px]";
+  "scroll-mt-[72px] sm-md:scroll-mt-[84px] 4xl:scroll-mt-[118px]";
 
 const Home: React.FC = () => {
   const { t } = useTranslation();
@@ -28,6 +30,8 @@ const Home: React.FC = () => {
     <div className="relative min-h-screen universe-radial overflow-x-hidden">
       <StarField />
       <Header />
+      <CosmosCornerControls />
+      <CosmosLandscapeBar />
       <main className={`relative z-10 ${PAGE_GUTTER}`}>
         <div className={FRAME}>
           <section

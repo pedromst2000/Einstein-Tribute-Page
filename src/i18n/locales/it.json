@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Albert Einstein — Un Omaggio | Vita, Teorie ed Eredità",
+    "title": "Einstein Tribute Page | Omaggio ad Albert Einstein: Vita ed Eredità",
     "description": "Un omaggio ad Albert Einstein (1879–1955): la sua biografia, la teoria della relatività, il Premio Nobel, documentari e una linea del tempo animata delle tappe che hanno rivoluzionato la fisica moderna.",
     "notFoundTitle": "404 · Perso nello Spazio-Tempo | Omaggio a Einstein"
   },
@@ -22,7 +22,9 @@
     "button": "Installa l’app",
     "iosTitle": "Installa su iPhone / iPad",
     "iosStep1": "Tocca il pulsante Condividi in Safari",
-    "iosStep2": "Scegli “Aggiungi alla schermata Home”"
+    "iosStep2": "Scegli “Aggiungi alla schermata Home”",
+    "manualStep1": "Apri il menu del browser (⋮)",
+    "manualStep2": "Scegli “Installa app” o “Aggiungi a schermata Home”"
   },
   "hero": {
     "occupation": "Fisico Teorico",
@@ -150,7 +152,12 @@
       "galaxy": "Galassia",
       "ourGalaxy": "La nostra galassia",
       "spiral": "Galassia a spirale",
-      "elliptical": "Galassia ellittica"
+      "elliptical": "Galassia ellittica",
+      "barred": "Galassia spirale barrata",
+      "lenticular": "Galassia lenticolare",
+      "irregular": "Galassia irregolare",
+      "ring": "Galassia ad anello",
+      "interacting": "Galassie in collisione"
     },
     "objects": {
       "sgrA": {
@@ -188,6 +195,14 @@
       "milkyWay": {
         "name": "Via Lattea",
         "fact": "La nostra galassia: una spirale barrata di 100 000 anni luce con 100–400 miliardi di stelle. Il Sole impiega 230 milioni di anni a girare attorno al suo centro."
+      },
+      "pinwheel": {
+        "name": "Galassia Girandola (M101)",
+        "fact": "Grande il doppio della Via Lattea, vista di fronte a 21 milioni di anni luce; i suoi bracci asimmetrici sono stati stirati dagli incontri con galassie vicine."
+      },
+      "centaurusA": {
+        "name": "Centaurus A (NGC 5128)",
+        "fact": "Un'ellittica gigante che ha inghiottito una galassia a spirale: la banda scura di polvere ne è il resto. Il suo buco nero centrale lancia getti lunghi un milione di anni luce."
       }
     },
     "wave": {
@@ -196,7 +211,23 @@
     },
     "generic": {
       "spiral": "Una galassia a spirale a decine di milioni di anni luce: centinaia di miliardi di stelle che ruotano in bracci di gas e polvere.",
-      "elliptical": "Una galassia ellittica: un enorme sciame di stelle vecchie e rosse, con poco gas per formarne di nuove."
+      "elliptical": "Una galassia ellittica: un enorme sciame di stelle vecchie e rosse, con poco gas per formarne di nuove.",
+      "barred": "Una spirale barrata: una barra di stelle antiche attraversa il centro e alimenta di gas i bracci - la nostra Via Lattea è una di queste.",
+      "lenticular": "Una galassia lenticolare: un bulbo luminoso e un disco liscio senza bracci, che ha esaurito quasi tutto il gas che forma nuove stelle.",
+      "irregular": "Una galassia irregolare: senza una forma precisa, scossa dalla gravità delle vicine, piena di giovani stelle blu e nubi di gas luminose.",
+      "ring": "Una galassia ad anello: un'altra galassia ne ha attraversato il centro e l'onda d'urto si è propagata come un'onda nell'acqua, accendendo un anello di giovani stelle blu.",
+      "interacting": "Due galassie in collisione: la gravità strappa lunghe code di stelle a entrambe e, tra centinaia di milioni di anni, si fonderanno in una sola."
     }
+  },
+  "sound": {
+    "mute": "Disattiva il suono dell'universo",
+    "unmute": "Attiva il suono dell'universo",
+    "settings": "Suono dell'universo",
+    "volume": "Volume"
+  },
+  "landscape": {
+    "enter": "Vedi l'universo",
+    "exit": "Torna alla pagina",
+    "toolbar": "Comandi della vista dell'universo"
   }
 }

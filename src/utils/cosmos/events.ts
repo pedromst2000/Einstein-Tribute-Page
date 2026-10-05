@@ -13,7 +13,19 @@ export type CosmosObjectKey =
   | "andromeda"
   | "triangulum"
   | "whirlpool"
-  | "sombrero";
+  | "sombrero"
+  | "pinwheel"
+  | "centaurusA";
+
+/** Hubble types of the distant galaxies (translated in cosmos.types.* / cosmos.generic.*) */
+export type CosmosGalaxyShape =
+  | "spiral"
+  | "barred"
+  | "elliptical"
+  | "lenticular"
+  | "irregular"
+  | "ring"
+  | "interacting";
 
 /** Accent colour of the explore card (same identity as the timeline) */
 export type CosmosAccent = "purple" | "blue" | "cosmic";
@@ -27,7 +39,7 @@ export type CosmosObject = {
   key?: CosmosObjectKey;
   /** Catalogue designation of distant galaxies (the same in every language) */
   name?: string;
-  shape?: "spiral" | "elliptical";
+  shape?: CosmosGalaxyShape;
   accent: CosmosAccent;
 };
 
@@ -35,12 +47,16 @@ export type CosmosObject = {
 export const COSMOS_HOVER_EVENT = "cosmos:hover";
 /** Scene → UI: the camera zoomed into an object, or back out ({ object: null }) */
 export const COSMOS_FOCUS_EVENT = "cosmos:focus";
-/** UI → scene: zoom in / out while focused (detail: { factor }, < 1 = closer) */
+/** UI → scene: zoom in / out while focused or in landscape mode (detail: { factor }, < 1 = closer) */
 export const COSMOS_ZOOM_EVENT = "cosmos:zoom";
 /** UI → scene: leave the zoom and go back to the page */
 export const COSMOS_EXIT_EVENT = "cosmos:exit";
 /** Scene → UI: a gravitational wave is sweeping across the sky */
 export const GRAVITATIONAL_WAVE_EVENT = "cosmos:wave";
 
+/** UI ↔ scene: landscape mode on / off - only the universe, free zoom (detail: { active }) */
+export const COSMOS_LANDSCAPE_EVENT = "cosmos:landscape";
+
 export type CosmosObjectDetail = { object: CosmosObject | null };
+export type CosmosLandscapeDetail = { active: boolean };
 export type CosmosZoomDetail = { factor: number };

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Albert Einstein — Uma Homenagem | Vida, Teorias e Legado",
+    "title": "Einstein Tribute Page | Homenagem a Albert Einstein: Vida e Legado",
     "description": "Uma homenagem a Albert Einstein (1879–1955): a sua biografia, a teoria da relatividade, o Prémio Nobel, documentários e uma cronologia animada dos marcos que transformaram a física moderna.",
     "notFoundTitle": "404 · Perdido no Espaço-Tempo | Homenagem a Einstein"
   },
@@ -22,7 +22,9 @@
     "button": "Instalar app",
     "iosTitle": "Instalar no iPhone / iPad",
     "iosStep1": "Toque no botão Partilhar do Safari",
-    "iosStep2": "Escolha “Adicionar ao ecrã principal”"
+    "iosStep2": "Escolha “Adicionar ao ecrã principal”",
+    "manualStep1": "Abra o menu do navegador (⋮)",
+    "manualStep2": "Escolha “Instalar app” ou “Adicionar ao ecrã principal”"
   },
   "hero": {
     "occupation": "Físico Teórico",
@@ -150,7 +152,12 @@
       "galaxy": "Galáxia",
       "ourGalaxy": "A nossa galáxia",
       "spiral": "Galáxia espiral",
-      "elliptical": "Galáxia elíptica"
+      "elliptical": "Galáxia elíptica",
+      "barred": "Galáxia espiral barrada",
+      "lenticular": "Galáxia lenticular",
+      "irregular": "Galáxia irregular",
+      "ring": "Galáxia em anel",
+      "interacting": "Galáxias em colisão"
     },
     "objects": {
       "sgrA": {
@@ -188,6 +195,14 @@
       "milkyWay": {
         "name": "Via Láctea",
         "fact": "A nossa galáxia: uma espiral barrada com 100 mil anos-luz e entre 100 e 400 mil milhões de estrelas. O Sol demora 230 milhões de anos a dar uma volta ao seu centro."
+      },
+      "pinwheel": {
+        "name": "Galáxia do Cata-vento (M101)",
+        "fact": "Duas vezes maior do que a Via Láctea, vista de frente a 21 milhões de anos-luz; os braços assimétricos foram esticados por encontros com galáxias vizinhas."
+      },
+      "centaurusA": {
+        "name": "Centaurus A (NGC 5128)",
+        "fact": "Uma elíptica gigante que engoliu uma galáxia espiral: a faixa escura de poeira são os seus restos. O buraco negro central lança jatos com um milhão de anos-luz."
       }
     },
     "wave": {
@@ -196,7 +211,23 @@
     },
     "generic": {
       "spiral": "Uma galáxia espiral a dezenas de milhões de anos-luz: centenas de milhares de milhões de estrelas a girar em braços de gás e poeira.",
-      "elliptical": "Uma galáxia elíptica: um enorme enxame de estrelas velhas e vermelhas, com pouco gás para formar novas estrelas."
+      "elliptical": "Uma galáxia elíptica: um enorme enxame de estrelas velhas e vermelhas, com pouco gás para formar novas estrelas.",
+      "barred": "Uma espiral barrada: uma barra de estrelas velhas atravessa o centro e alimenta os braços de gás - a nossa Via Láctea é uma delas.",
+      "lenticular": "Uma galáxia lenticular: um bojo brilhante e um disco liso sem braços, que já gastou quase todo o gás que forma novas estrelas.",
+      "irregular": "Uma galáxia irregular: sem forma definida, agitada pela gravidade das vizinhas, cheia de estrelas jovens azuis e nuvens de gás brilhantes.",
+      "ring": "Uma galáxia em anel: outra galáxia atravessou o seu centro e a onda de choque espalhou-se como um anel na água, acendendo estrelas azuis recém-nascidas.",
+      "interacting": "Duas galáxias em colisão: a gravidade arranca longas caudas de estrelas a ambas e, daqui a centenas de milhões de anos, vão fundir-se numa só."
     }
+  },
+  "sound": {
+    "mute": "Silenciar o som do universo",
+    "unmute": "Ligar o som do universo",
+    "settings": "Som do universo",
+    "volume": "Volume"
+  },
+  "landscape": {
+    "enter": "Ver o universo",
+    "exit": "Voltar à página",
+    "toolbar": "Controlos da vista do universo"
   }
 }

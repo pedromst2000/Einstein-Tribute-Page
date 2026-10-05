@@ -1,7 +1,56 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Play } from "lucide-react";
 import type { Documentary } from "../../../types/documentary";
+import { cosmicSound } from "../../../utils/cosmos/sound";
+
+const YOUTUBE_ORIGIN = "https://www.youtube-nocookie.com";
+
+/** YouTube player states (iframe postMessage API) */
+const PLAYING = [1, 3]; // playing, buffering
+const STOPPED = [0, 2]; // ended, paused
+
+/**
+ * The universe goes quiet while a documentary plays, so only the video is heard;
+ * its sound comes back when the video is paused, ends or is closed
+ */
+const useQuietUniverse = (
+  iframeRef: React.RefObject<HTMLIFrameElement | null>,
+  active: boolean,
+): void => {
+  useEffect(() => {
+    if (!active) return;
+    let holding = true;
+    cosmicSound.setExternalAudio(true);
+    const hold = (next: boolean): void => {
+      if (next === holding) return;
+      holding = next;
+      cosmicSound.setExternalAudio(next);
+    };
+    const handleMessage = (event: MessageEvent): void => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      let data: { event?: string; info?: unknown };
+      try {
+        data =
+          typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      } catch {
+        return;
+      }
+      const state =
+        data?.event === "onStateChange"
+          ? data.info
+          : (data?.info as { playerState?: number } | undefined)?.playerState;
+      if (typeof state !== "number") return;
+      if (PLAYING.includes(state)) hold(true);
+      else if (STOPPED.includes(state)) hold(false);
+    };
+    window.addEventListener("message", handleMessage);
+    return () => {
+      window.removeEventListener("message", handleMessage);
+      if (holding) cosmicSound.setExternalAudio(false);
+    };
+  }, [iframeRef, active]);
+};
 
 type VideoPlayerProps = {
   video: Documentary;
@@ -20,11 +69,21 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   onPlay,
 }) => {
   const { t } = useTranslation();
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  useQuietUniverse(iframeRef, isPlaying);
 
   if (isPlaying) {
     return (
       <iframe
-        src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0`}
+        ref={iframeRef}
+        // enablejsapi: the player reports play / pause, so the universe sound can follow
+        src={`${YOUTUBE_ORIGIN}/embed/${video.youtubeId}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+        onLoad={(event) =>
+          event.currentTarget.contentWindow?.postMessage(
+            JSON.stringify({ event: "listening", id: video.youtubeId }),
+            YOUTUBE_ORIGIN,
+          )
+        }
         title={video.title}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen

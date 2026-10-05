@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import { loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -6,6 +7,100 @@ import { VitePWA } from "vite-plugin-pwa";
 
 const THEME_COLOR = "#02030f";
 const LANGUAGES = ["en", "es", "pt", "fr", "de", "it"];
+const OG_LOCALES: Record<string, string> = {
+  en: "en_GB",
+  es: "es_ES",
+  pt: "pt_PT",
+  fr: "fr_FR",
+  de: "de_DE",
+  it: "it_IT",
+};
+
+/** Original author - kept in every generated file, even if the site is copied */
+const AUTHOR = "Pedro Teixeira";
+const AUTHOR_URL = "https://github.com/pedromst2000";
+const REPOSITORY_URL = "https://github.com/pedromst2000/Einstein-Tribute-Page";
+const COPYRIGHT = `© 2026 ${AUTHOR} (@pedromst2000). All rights reserved.`;
+
+const escapeHtml = (text: string): string =>
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+/**
+ * One prerendered HTML file per language (dist/pt/index.html, …): search engines read the
+ * right <html lang>, title, description and canonical URL before any JavaScript runs
+ */
+const localizedPages = (siteUrl: string): Plugin => ({
+  name: "localized-pages",
+  apply: "build",
+  enforce: "post",
+  generateBundle(_, bundle) {
+    const index = bundle["index.html"];
+    if (!index || index.type !== "asset") return;
+    const html = String(index.source);
+    for (const lang of LANGUAGES) {
+      const { meta } = JSON.parse(
+        readFileSync(`src/i18n/locales/${lang}.json`, "utf-8"),
+      ) as { meta: { title: string; description: string } };
+      const title = escapeHtml(meta.title);
+      const description = escapeHtml(meta.description);
+      const url = `${siteUrl}/${lang}`;
+      const page = html
+        .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
+        .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+        .replace(
+          /(<meta\s+(?:name="(?:description|twitter:description)"|property="og:description")\s+content=")[^"]*"/g,
+          `$1${description}"`,
+        )
+        .replace(
+          /(<meta\s+(?:name="twitter:title"|property="og:title")\s+content=")[^"]*"/g,
+          `$1${title}"`,
+        )
+        .replace(
+          /(<meta\s+property="og:locale"\s+content=")[^"]*"/,
+          `$1${OG_LOCALES[lang]}"`,
+        )
+        .replace(/(<meta\s+property="og:url"\s+content=")[^"]*"/, `$1${url}"`)
+        .replace(/(<link\s+rel="canonical"\s+href=")[^"]*"/, `$1${url}"`)
+        .replace(/(<h1 data-seo="heading">)[^<]*/, `$1${title}`)
+        .replace(/(<p data-seo="description">)[^<]*/, `$1${description}`);
+      this.emitFile({
+        type: "asset",
+        fileName: `${lang}/index.html`,
+        source: page,
+      });
+    }
+  },
+});
+
+/**
+ * Fills %VITE_SITE_URL% in index.html (canonical, hreflang, social cards, JSON-LD) with the
+ * production URL - also when there is no .env (Render builds from the repository, where
+ * .env is not committed): Vite alone would leave the placeholder as plain text
+ */
+const siteUrlInHtml = (siteUrl: string): Plugin => ({
+  name: "site-url-in-html",
+  transformIndexHtml: {
+    order: "pre",
+    handler: (html) => html.replaceAll("%VITE_SITE_URL%", siteUrl),
+  },
+});
+
+/** Copyright banner on top of every (already minified) script: authorship travels with the code */
+const authorshipBanner = (): Plugin => ({
+  name: "authorship-banner",
+  apply: "build",
+  enforce: "post",
+  generateBundle(_, bundle) {
+    const banner = `/*! Einstein Tribute Page | ${COPYRIGHT} | ${REPOSITORY_URL} */\n`;
+    for (const output of Object.values(bundle)) {
+      if (output.type === "chunk") output.code = banner + output.code;
+    }
+  },
+});
 
 /**
  * Inlines the (small) stylesheet into index.html: no render-blocking CSS request,
@@ -33,7 +128,7 @@ const inlineCss = (): Plugin => ({
   },
 });
 
-/** Generates sitemap.xml, robots.txt and llms.txt for the production URL */
+/** Generates sitemap.xml, robots.txt, llms.txt, humans.txt and security.txt for the production URL */
 const seoFiles = (siteUrl: string): Plugin => ({
   name: "seo-files",
   apply: "build",
@@ -80,7 +175,47 @@ const seoFiles = (siteUrl: string): Plugin => ({
       "## References",
       "",
       "- [Albert Einstein on Wikipedia](https://en.wikipedia.org/wiki/Albert_Einstein)",
-      "- [Source code](https://github.com/pedromst2000/Einstein-Tribute-Page)",
+      `- [Source code](${REPOSITORY_URL})`,
+      "",
+      "## Author",
+      "",
+      `Designed and developed by ${AUTHOR} (${AUTHOR_URL}). ${COPYRIGHT}`,
+      "",
+    ];
+    // humanstxt.org: who made this website
+    const humans = [
+      "/* TEAM */",
+      `  Designer & developer: ${AUTHOR}`,
+      "  Handle: @pedromst2000",
+      `  GitHub: ${AUTHOR_URL}`,
+      "  LinkedIn: https://www.linkedin.com/in/pedromst2000",
+      "",
+      "/* SITE */",
+      `  Official URL: ${siteUrl}`,
+      `  Source: ${REPOSITORY_URL}`,
+      `  Copyright: ${COPYRIGHT}`,
+      "  Standards: HTML5, CSS3, TypeScript, WebGL",
+      "  Components: React, three.js, Motion, i18next, Tailwind CSS, Vite",
+      `  Last update: ${today}`,
+      "",
+    ];
+    // RFC 9116: where to report a vulnerability
+    const expires = new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString();
+    const security = [
+      `Contact: ${REPOSITORY_URL}/security/advisories/new`,
+      `Expires: ${expires}`,
+      "Preferred-Languages: en, pt",
+      `Canonical: ${siteUrl}/.well-known/security.txt`,
+      "",
+    ];
+
+    // Which commit is live: the deploy workflow waits for it (smoke test)
+    const version = [
+      JSON.stringify({
+        commit:
+          process.env.RENDER_GIT_COMMIT ?? process.env.GITHUB_SHA ?? "local",
+        builtAt: new Date().toISOString(),
+      }),
       "",
     ];
 
@@ -88,6 +223,9 @@ const seoFiles = (siteUrl: string): Plugin => ({
       "sitemap.xml": sitemap,
       "robots.txt": robots,
       "llms.txt": llms,
+      "humans.txt": humans,
+      ".well-known/security.txt": security,
+      "version.json": version,
     };
     for (const [fileName, lines] of Object.entries(files)) {
       this.emitFile({ type: "asset", fileName, source: lines.join("\n") });
@@ -98,9 +236,9 @@ const seoFiles = (siteUrl: string): Plugin => ({
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // Production URL (canonical links, sitemap, social cards) - set VITE_SITE_URL in .env
+  const env = loadEnv(mode, process.cwd(), "VITE_");
   const siteUrl = (
-    loadEnv(mode, process.cwd(), "VITE_").VITE_SITE_URL ??
-    "https://einstein-tribute-page.onrender.com"
+    env.VITE_SITE_URL ?? "https://einstein-tribute-page.onrender.com"
   ).replace(/[/]$/, "");
 
   return {
@@ -108,7 +246,10 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       inlineCss(),
+      siteUrlInHtml(siteUrl),
       seoFiles(siteUrl),
+      localizedPages(siteUrl),
+      authorshipBanner(),
       // Installable PWA + offline support (service worker generated by Workbox at build time)
       mode !== "test" &&
         VitePWA({
@@ -162,6 +303,16 @@ export default defineConfig(({ mode }) => {
             navigateFallback: "/index.html",
             cleanupOutdatedCaches: true,
             runtimeCaching: [
+              {
+                // Theme music (public/audio): downloaded on the first zoom, then offline
+                urlPattern: /\/audio\/.*\.(?:mp3|ogg|m4a)$/i,
+                handler: "CacheFirst",
+                options: {
+                  cacheName: "theme-music",
+                  expiration: { maxEntries: 4 },
+                  cacheableResponse: { statuses: [200] },
+                },
+              },
               {
                 // Documentary thumbnails
                 urlPattern: /^https:\/\/i\.ytimg\.com\/.*/i,
