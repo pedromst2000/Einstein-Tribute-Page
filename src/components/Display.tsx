@@ -1,6 +1,13 @@
 import React from "react";
-import type { DisplayProps } from "../types/display";
+import type { DisplayProps, DisplayVariant } from "../types/display";
 import { variantResponsiveStyles } from "../types/display";
+
+// Full class names (not built from a template): the build can rename them
+const gradientClasses: Record<DisplayVariant, string> = {
+  main: "display-main-gradient",
+  secondary: "display-secondary-gradient",
+  tertiary: "display-tertiary-gradient",
+};
 
 const Display: React.FC<DisplayProps> = ({
   content,
@@ -9,7 +16,7 @@ const Display: React.FC<DisplayProps> = ({
   className = "",
 }) => {
   const responsiveClasses: string = variantResponsiveStyles[variant];
-  const gradientClass: string = `display-${variant}-gradient`;
+  const gradientClass: string = gradientClasses[variant];
 
   return (
     <Tag

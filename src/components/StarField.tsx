@@ -46,7 +46,7 @@ const StarField: React.FC = () => {
 
     // three.js lives in its own chunk, loaded when the browser is idle
     const load = (): void => {
-      import("../utils/cosmosScene").then(({ createCosmosScene }) => {
+      import("../utils/cosmosScene").then(({ default: createCosmosScene }) => {
         if (cancelled) return;
         cleanup = createCosmosScene(canvas, {
           animate: !prefersReducedMotion,

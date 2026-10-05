@@ -274,7 +274,7 @@ const METEOR_TINTS = [
  * (predicted by Einstein in 1916) ripples across the whole sky.
  * @returns cleanup function
  */
-export const createCosmosScene = (
+const createCosmosScene = (
   canvas: HTMLCanvasElement,
   { animate, lowPower }: CosmosOptions,
 ): (() => void) => {
@@ -1604,3 +1604,6 @@ export const createCosmosScene = (
     renderer.dispose();
   };
 };
+
+// Default export: a dynamic chunk keeps its export names, a default one reveals nothing
+export default createCosmosScene;
