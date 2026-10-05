@@ -24,13 +24,14 @@ services:
       - path: /version.json
         name: Cache-Control
         value: no-cache
-      # Hashed bundles never change
-      - path: /assets/*.js
+      # Everything in /assets has a content hash in its name: it never changes
+      - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
-      - path: /assets/*.css
-        name: Cache-Control
-        value: public, max-age=31536000, immutable
+      # Other sites cannot embed (hotlink) our scripts, styles, fonts, images or audio
+      - path: /*
+        name: Cross-Origin-Resource-Policy
+        value: same-origin
       - path: /*
         name: X-Content-Type-Options
         value: nosniff

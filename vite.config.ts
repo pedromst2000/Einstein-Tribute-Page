@@ -1,9 +1,12 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { extname, join, relative } from "node:path";
 import { defineConfig } from "vitest/config";
 import { loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import JavaScriptObfuscator from "javascript-obfuscator";
 
 const THEME_COLOR = "#02030f";
 const LANGUAGES = ["en", "es", "pt", "fr", "de", "it"];
@@ -90,43 +93,155 @@ const siteUrlInHtml = (siteUrl: string): Plugin => ({
 });
 
 /** Copyright banner on top of every (already minified) script: authorship travels with the code */
+const BANNER = `/*! Einstein Tribute Page | ${COPYRIGHT} | ${REPOSITORY_URL} */
+`;
+const withBanner = (code: string): string =>
+  code.startsWith(BANNER) ? code : BANNER + code;
+
 const authorshipBanner = (): Plugin => ({
   name: "authorship-banner",
   apply: "build",
   enforce: "post",
   generateBundle(_, bundle) {
-    const banner = `/*! Einstein Tribute Page | ${COPYRIGHT} | ${REPOSITORY_URL} */\n`;
     for (const output of Object.values(bundle)) {
-      if (output.type === "chunk") output.code = banner + output.code;
+      if (output.type === "chunk") output.code = withBanner(output.code);
     }
   },
 });
 
+/** Folders of public/ whose files are published under hash-only names */
+const HASHED_PUBLIC_DIRS = ["assets", "audio"];
+
+const listFiles = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? listFiles(join(dir, entry.name))
+      : [join(dir, entry.name)],
+  );
+
 /**
- * Inlines the (small) stylesheet into index.html: no render-blocking CSS request,
- * so the first paint does not wait for an extra round trip
+ * Fonts, images, SVGs and audio: published as assets/<hash>.<ext> and every reference
+ * (HTML, CSS, JS) rewritten, so no URL reveals a font family or file name. Vite still
+ * copies public/ as-is, so the original copies are deleted from dist/ once written
  */
-const inlineCss = (): Plugin => ({
-  name: "inline-css",
-  apply: "build",
-  transformIndexHtml: {
-    order: "post",
-    handler(html, ctx) {
-      if (!ctx.bundle) return html;
-      for (const [fileName, output] of Object.entries(ctx.bundle)) {
-        if (output.type !== "asset" || !fileName.endsWith(".css")) continue;
-        const link = new RegExp(
-          `<link rel="stylesheet"[^>]*href="/${fileName}"[^>]*>`,
-        );
-        html = html.replace(
-          link,
-          () => `<style>${String(output.source)}</style>`,
-        );
+const hashPublicFiles = (): Plugin => {
+  let outDir = "dist";
+  return {
+    name: "hash-public-files",
+    apply: "build",
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    generateBundle: {
+      // Before obfuscateAppCode: the paths in JS must still be plain strings
+      order: "post",
+      handler(_, bundle) {
+        const renames = new Map<string, string>();
+        for (const dir of HASHED_PUBLIC_DIRS) {
+          for (const file of listFiles(join("public", dir))) {
+            const source = readFileSync(file);
+            const hash = createHash("sha256")
+              .update(source)
+              .digest("base64url")
+              .slice(0, 10);
+            const fileName = `assets/${hash}${extname(file)}`;
+            const url = "/" + relative("public", file).replaceAll("\\", "/");
+            renames.set(url, `/${fileName}`);
+            this.emitFile({ type: "asset", fileName, source });
+          }
+        }
+        // Longest first: no path is replaced inside a longer one
+        const urls = [...renames.keys()].sort((a, b) => b.length - a.length);
+        const rewrite = (text: string): string =>
+          urls.reduce(
+            (result, url) => result.replaceAll(url, renames.get(url)!),
+            text,
+          );
+        for (const output of Object.values(bundle)) {
+          if (output.type === "chunk") output.code = rewrite(output.code);
+          else if (/\.(html|css|js|json|webmanifest)$/.test(output.fileName))
+            output.source = rewrite(String(output.source));
+        }
+      },
+    },
+    writeBundle() {
+      for (const dir of HASHED_PUBLIC_DIRS) {
+        for (const sub of readdirSync(join("public", dir)))
+          rmSync(join(outDir, dir, sub), { recursive: true, force: true });
+        if (dir !== "assets")
+          rmSync(join(outDir, dir), { recursive: true, force: true });
       }
-      return html;
+    },
+  };
+};
+
+/**
+ * Obfuscates every chunk built only from our own code (src/): third-party libraries
+ * (React, three.js, …) live in their own vendor chunks and stay just minified.
+ * Locked to the site's own domains: a copied script redirects to the original site
+ */
+const obfuscateAppCode = (siteUrl: string): Plugin => ({
+  name: "obfuscate-app-code",
+  apply: "build",
+  generateBundle: {
+    order: "post",
+    handler(_, bundle) {
+      const domains = [new URL(siteUrl).hostname, "localhost", "127.0.0.1"];
+      for (const output of Object.values(bundle)) {
+        if (output.type !== "chunk") continue;
+        const ids = Object.keys(output.modules);
+        if (ids.length === 0 || ids.some((id) => id.includes("node_modules")))
+          continue;
+        // The 3D scene runs every frame: no control-flow flattening there (60 fps)
+        const hotPath = ids.some((id) => /cosmos|StarField/i.test(id));
+        const code = output.code.replace(BANNER, "");
+        const obfuscated = JavaScriptObfuscator.obfuscate(code, {
+          target: "browser",
+          sourceMap: false,
+          compact: true,
+          identifierNamesGenerator: "hexadecimal",
+          renameGlobals: false,
+          // Stops working when copied to another domain (sends the visitor back here)
+          domainLock: domains,
+          domainLockRedirectUrl: siteUrl,
+          // Breaks itself if reformatted ("pretty print") to be read or edited
+          selfDefending: true,
+          disableConsoleOutput: true,
+          stringArray: true,
+          stringArrayEncoding: ["base64"],
+          stringArrayThreshold: 1,
+          stringArrayRotate: true,
+          stringArrayShuffle: true,
+          stringArrayIndexShift: true,
+          stringArrayWrappersCount: 2,
+          stringArrayWrappersType: "function",
+          splitStrings: true,
+          splitStringsChunkLength: 6,
+          transformObjectKeys: true,
+          numbersToExpressions: !hotPath,
+          controlFlowFlattening: !hotPath,
+          controlFlowFlatteningThreshold: 0.5,
+          deadCodeInjection: !hotPath,
+          deadCodeInjectionThreshold: 0.2,
+        }).getObfuscatedCode();
+        // The obfuscator drops comments: put the authorship banner back
+        output.code = withBanner(obfuscated);
+      }
     },
   },
 });
+
+/** Third-party libraries split into their own (cacheable) chunks */
+const vendorChunk = (id: string): string | undefined => {
+  if (!id.includes("node_modules")) return;
+  if (id.includes("/three/")) return "v-three";
+  if (/\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id))
+    return "v-react";
+  if (/\/(motion|framer-motion|motion-dom|motion-utils)\//.test(id))
+    return "v-motion";
+  if (/\/(i18next|react-i18next)\//.test(id)) return "v-i18n";
+  return "v-libs";
+};
 
 /** Generates sitemap.xml, robots.txt, llms.txt, humans.txt and security.txt for the production URL */
 const seoFiles = (siteUrl: string): Plugin => ({
@@ -245,10 +360,11 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      inlineCss(),
       siteUrlInHtml(siteUrl),
       seoFiles(siteUrl),
       localizedPages(siteUrl),
+      hashPublicFiles(),
+      obfuscateAppCode(siteUrl),
       authorshipBanner(),
       // Installable PWA + offline support (service worker generated by Workbox at build time)
       mode !== "test" &&
@@ -304,8 +420,8 @@ export default defineConfig(({ mode }) => {
             cleanupOutdatedCaches: true,
             runtimeCaching: [
               {
-                // Theme music (public/audio): downloaded on the first zoom, then offline
-                urlPattern: /\/audio\/.*\.(?:mp3|ogg|m4a)$/i,
+                // Theme music (public/audio, published under assets/<hash>): downloaded on the first zoom, then offline
+                urlPattern: /\/assets\/[^/]+\.(?:mp3|ogg|m4a)$/i,
                 handler: "CacheFirst",
                 options: {
                   cacheName: "theme-music",
@@ -330,6 +446,20 @@ export default defineConfig(({ mode }) => {
           },
         }),
     ],
+    build: {
+      sourcemap: false,
+      cssCodeSplit: true,
+      chunkSizeWarningLimit: 700,
+      rollupOptions: {
+        output: {
+          manualChunks: vendorChunk,
+          // Hash-only names: no file reveals which component or module it holds
+          entryFileNames: "assets/[hash].js",
+          chunkFileNames: "assets/[hash].js",
+          assetFileNames: "assets/[hash][extname]",
+        },
+      },
+    },
     test: {
       environment: "jsdom",
       setupFiles: ["./src/test/setup.ts"],
