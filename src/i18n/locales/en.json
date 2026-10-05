@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Albert Einstein — A Tribute | Life, Theories & Legacy",
+    "title": "Einstein Tribute Page | Albert Einstein's Life & Legacy",
     "description": "A tribute to Albert Einstein (1879–1955): his biography, the theory of relativity, the Nobel Prize, documentaries and an animated timeline of the milestones that reshaped modern physics.",
     "notFoundTitle": "404 · Lost in Space-Time | Einstein Tribute"
   },
@@ -22,7 +22,9 @@
     "button": "Install app",
     "iosTitle": "Install on your iPhone / iPad",
     "iosStep1": "Tap the Share button in Safari",
-    "iosStep2": "Choose “Add to Home Screen”"
+    "iosStep2": "Choose “Add to Home Screen”",
+    "manualStep1": "Open your browser menu (⋮)",
+    "manualStep2": "Choose “Install app” or “Add to Home screen”"
   },
   "hero": {
     "occupation": "Theoretical Physicist",
@@ -150,7 +152,12 @@
       "galaxy": "Galaxy",
       "ourGalaxy": "Our galaxy",
       "spiral": "Spiral galaxy",
-      "elliptical": "Elliptical galaxy"
+      "elliptical": "Elliptical galaxy",
+      "barred": "Barred spiral galaxy",
+      "lenticular": "Lenticular galaxy",
+      "irregular": "Irregular galaxy",
+      "ring": "Ring galaxy",
+      "interacting": "Colliding galaxies"
     },
     "objects": {
       "sgrA": {
@@ -188,6 +195,14 @@
       "milkyWay": {
         "name": "Milky Way",
         "fact": "Our home galaxy: a barred spiral 100,000 light-years across with 100 to 400 billion stars. The Sun takes 230 million years to orbit its centre."
+      },
+      "pinwheel": {
+        "name": "Pinwheel Galaxy (M101)",
+        "fact": "Twice the size of the Milky Way, seen face-on 21 million light-years away; its lopsided arms were stretched by encounters with neighbouring galaxies."
+      },
+      "centaurusA": {
+        "name": "Centaurus A (NGC 5128)",
+        "fact": "A giant elliptical that swallowed a spiral galaxy: the dark dust band is its remains. Its central black hole fires jets a million light-years long."
       }
     },
     "wave": {
@@ -196,7 +211,23 @@
     },
     "generic": {
       "spiral": "A spiral galaxy tens of millions of light-years away: hundreds of billions of stars turning in arms of gas and dust.",
-      "elliptical": "An elliptical galaxy: a vast, smooth swarm of old red stars, with little gas left to form new ones."
+      "elliptical": "An elliptical galaxy: a vast, smooth swarm of old red stars, with little gas left to form new ones.",
+      "barred": "A barred spiral: a straight bar of old stars crosses its centre and feeds gas to the arms - our Milky Way is one of them.",
+      "lenticular": "A lenticular galaxy: a bright bulge and a smooth disk without arms, having used up most of the gas that forms new stars.",
+      "irregular": "An irregular galaxy: no clear shape, shaken by the gravity of its neighbours, full of young blue stars and glowing clouds of gas.",
+      "ring": "A ring galaxy: another galaxy plunged through its centre, and the shock wave raced outwards like a ripple in a pond, lighting a ring of newborn blue stars.",
+      "interacting": "Two galaxies colliding: gravity tears long tails of stars from both, and in hundreds of millions of years they will merge into one."
     }
+  },
+  "sound": {
+    "mute": "Mute the sound of the universe",
+    "unmute": "Turn on the sound of the universe",
+    "settings": "Sound of the universe",
+    "volume": "Volume"
+  },
+  "landscape": {
+    "enter": "Universe view",
+    "exit": "Back to the page",
+    "toolbar": "Universe view controls"
   }
 }

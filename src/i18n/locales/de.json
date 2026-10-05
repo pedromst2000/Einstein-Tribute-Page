@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Albert Einstein — Eine Hommage | Leben, Theorien & Vermächtnis",
+    "title": "Einstein Tribute Page | Hommage an Albert Einstein: Leben & Erbe",
     "description": "Eine Hommage an Albert Einstein (1879–1955): seine Biografie, die Relativitätstheorie, der Nobelpreis, Dokumentationen und eine animierte Zeitleiste der Meilensteine, die die moderne Physik neu geprägt haben.",
     "notFoundTitle": "404 · Verloren in der Raumzeit | Einstein-Hommage"
   },
@@ -22,7 +22,9 @@
     "button": "App installieren",
     "iosTitle": "Auf iPhone / iPad installieren",
     "iosStep1": "Tippe in Safari auf die Teilen-Taste",
-    "iosStep2": "Wähle „Zum Home-Bildschirm“"
+    "iosStep2": "Wähle „Zum Home-Bildschirm“",
+    "manualStep1": "Öffnen Sie das Browsermenü (⋮)",
+    "manualStep2": "Wählen Sie „App installieren“ oder „Zum Startbildschirm hinzufügen“"
   },
   "hero": {
     "occupation": "Theoretischer Physiker",
@@ -150,7 +152,12 @@
       "galaxy": "Galaxie",
       "ourGalaxy": "Unsere Galaxie",
       "spiral": "Spiralgalaxie",
-      "elliptical": "Elliptische Galaxie"
+      "elliptical": "Elliptische Galaxie",
+      "barred": "Balkenspiralgalaxie",
+      "lenticular": "Linsenförmige Galaxie",
+      "irregular": "Irreguläre Galaxie",
+      "ring": "Ringgalaxie",
+      "interacting": "Kollidierende Galaxien"
     },
     "objects": {
       "sgrA": {
@@ -188,6 +195,14 @@
       "milkyWay": {
         "name": "Milchstraße",
         "fact": "Unsere Heimatgalaxie: eine Balkenspirale mit 100 000 Lichtjahren Durchmesser und 100 bis 400 Milliarden Sternen. Die Sonne braucht 230 Millionen Jahre für einen Umlauf um ihr Zentrum."
+      },
+      "pinwheel": {
+        "name": "Feuerradgalaxie (M101)",
+        "fact": "Doppelt so groß wie die Milchstraße, von vorne gesehen in 21 Millionen Lichtjahren Entfernung; ihre ungleichen Arme wurden durch Begegnungen mit Nachbargalaxien gedehnt."
+      },
+      "centaurusA": {
+        "name": "Centaurus A (NGC 5128)",
+        "fact": "Eine riesige elliptische Galaxie, die eine Spiralgalaxie verschluckt hat: Das dunkle Staubband sind ihre Überreste. Ihr zentrales Schwarzes Loch stößt Jets von einer Million Lichtjahren aus."
       }
     },
     "wave": {
@@ -196,7 +211,23 @@
     },
     "generic": {
       "spiral": "Eine Spiralgalaxie in zig Millionen Lichtjahren Entfernung: Hunderte Milliarden Sterne kreisen in Armen aus Gas und Staub.",
-      "elliptical": "Eine elliptische Galaxie: ein gewaltiger Schwarm alter, roter Sterne mit wenig Gas für neue Sterne."
+      "elliptical": "Eine elliptische Galaxie: ein gewaltiger Schwarm alter, roter Sterne mit wenig Gas für neue Sterne.",
+      "barred": "Eine Balkenspirale: Ein Balken aus alten Sternen durchquert ihr Zentrum und versorgt die Arme mit Gas – auch unsere Milchstraße gehört dazu.",
+      "lenticular": "Eine linsenförmige Galaxie: ein heller Kern und eine glatte Scheibe ohne Arme, die fast all ihr Gas für neue Sterne verbraucht hat.",
+      "irregular": "Eine irreguläre Galaxie: ohne klare Form, von der Schwerkraft ihrer Nachbarn geformt, voller junger blauer Sterne und leuchtender Gaswolken.",
+      "ring": "Eine Ringgalaxie: Eine andere Galaxie raste durch ihr Zentrum, und die Stoßwelle breitete sich wie eine Welle im Wasser aus und entzündete einen Ring junger blauer Sterne.",
+      "interacting": "Zwei kollidierende Galaxien: Die Schwerkraft reißt lange Sternenschweife aus beiden, und in Hunderten Millionen Jahren verschmelzen sie zu einer."
     }
+  },
+  "sound": {
+    "mute": "Klang des Universums stummschalten",
+    "unmute": "Klang des Universums einschalten",
+    "settings": "Klang des Universums",
+    "volume": "Lautstärke"
+  },
+  "landscape": {
+    "enter": "Universum ansehen",
+    "exit": "Zurück zur Seite",
+    "toolbar": "Steuerung der Universumsansicht"
   }
 }

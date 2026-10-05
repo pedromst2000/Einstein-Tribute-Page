@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Albert Einstein — Un Homenaje | Vida, Teorías y Legado",
+    "title": "Einstein Tribute Page | Homenaje a Albert Einstein: Vida y Legado",
     "description": "Un homenaje a Albert Einstein (1879–1955): su biografía, la teoría de la relatividad, el Premio Nobel, documentales y una cronología animada de los hitos que transformaron la física moderna.",
     "notFoundTitle": "404 · Perdido en el Espacio-Tiempo | Homenaje a Einstein"
   },
@@ -22,7 +22,9 @@
     "button": "Instalar app",
     "iosTitle": "Instalar en iPhone / iPad",
     "iosStep1": "Toca el botón Compartir en Safari",
-    "iosStep2": "Elige “Añadir a pantalla de inicio”"
+    "iosStep2": "Elige “Añadir a pantalla de inicio”",
+    "manualStep1": "Abre el menú del navegador (⋮)",
+    "manualStep2": "Elige “Instalar aplicación” o “Añadir a pantalla de inicio”"
   },
   "hero": {
     "occupation": "Físico Teórico",
@@ -150,7 +152,12 @@
       "galaxy": "Galaxia",
       "ourGalaxy": "Nuestra galaxia",
       "spiral": "Galaxia espiral",
-      "elliptical": "Galaxia elíptica"
+      "elliptical": "Galaxia elíptica",
+      "barred": "Galaxia espiral barrada",
+      "lenticular": "Galaxia lenticular",
+      "irregular": "Galaxia irregular",
+      "ring": "Galaxia anular",
+      "interacting": "Galaxias en colisión"
     },
     "objects": {
       "sgrA": {
@@ -188,6 +195,14 @@
       "milkyWay": {
         "name": "Vía Láctea",
         "fact": "Nuestra galaxia: una espiral barrada de 100 000 años luz con entre 100 000 y 400 000 millones de estrellas. El Sol tarda 230 millones de años en dar una vuelta a su centro."
+      },
+      "pinwheel": {
+        "name": "Galaxia del Molinete (M101)",
+        "fact": "El doble de grande que la Vía Láctea, vista de frente a 21 millones de años luz; sus brazos asimétricos fueron estirados por encuentros con galaxias vecinas."
+      },
+      "centaurusA": {
+        "name": "Centaurus A (NGC 5128)",
+        "fact": "Una elíptica gigante que se tragó una galaxia espiral: la banda oscura de polvo son sus restos. Su agujero negro central lanza chorros de un millón de años luz."
       }
     },
     "wave": {
@@ -196,7 +211,23 @@
     },
     "generic": {
       "spiral": "Una galaxia espiral a decenas de millones de años luz: cientos de miles de millones de estrellas girando en brazos de gas y polvo.",
-      "elliptical": "Una galaxia elíptica: un enorme enjambre de estrellas viejas y rojas, con poco gas para formar estrellas nuevas."
+      "elliptical": "Una galaxia elíptica: un enorme enjambre de estrellas viejas y rojas, con poco gas para formar estrellas nuevas.",
+      "barred": "Una espiral barrada: una barra de estrellas viejas cruza su centro y alimenta de gas los brazos; nuestra Vía Láctea es una de ellas.",
+      "lenticular": "Una galaxia lenticular: un bulbo brillante y un disco liso sin brazos, que ya ha gastado casi todo el gas que forma nuevas estrellas.",
+      "irregular": "Una galaxia irregular: sin forma definida, sacudida por la gravedad de sus vecinas, llena de estrellas jóvenes azules y nubes de gas brillantes.",
+      "ring": "Una galaxia anular: otra galaxia atravesó su centro y la onda de choque se expandió como una onda en el agua, encendiendo un anillo de estrellas azules recién nacidas.",
+      "interacting": "Dos galaxias en colisión: la gravedad arranca largas colas de estrellas a ambas y, dentro de cientos de millones de años, se fusionarán en una sola."
     }
+  },
+  "sound": {
+    "mute": "Silenciar el sonido del universo",
+    "unmute": "Activar el sonido del universo",
+    "settings": "Sonido del universo",
+    "volume": "Volumen"
+  },
+  "landscape": {
+    "enter": "Ver el universo",
+    "exit": "Volver a la página",
+    "toolbar": "Controles de la vista del universo"
   }
 }

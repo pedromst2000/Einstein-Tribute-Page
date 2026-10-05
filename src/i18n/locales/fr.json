@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Albert Einstein — Un Hommage | Vie, Théories et Héritage",
+    "title": "Einstein Tribute Page | Hommage à Albert Einstein : Vie et Héritage",
     "description": "Un hommage à Albert Einstein (1879–1955) : sa biographie, la théorie de la relativité, le prix Nobel, des documentaires et une chronologie animée des étapes qui ont transformé la physique moderne.",
     "notFoundTitle": "404 · Perdu dans l'Espace-Temps | Hommage à Einstein"
   },
@@ -22,7 +22,9 @@
     "button": "Installer l'app",
     "iosTitle": "Installer sur iPhone / iPad",
     "iosStep1": "Touchez le bouton Partager dans Safari",
-    "iosStep2": "Choisissez « Sur l'écran d'accueil »"
+    "iosStep2": "Choisissez « Sur l'écran d'accueil »",
+    "manualStep1": "Ouvrez le menu du navigateur (⋮)",
+    "manualStep2": "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil »"
   },
   "hero": {
     "occupation": "Physicien Théoricien",
@@ -150,7 +152,12 @@
       "galaxy": "Galaxie",
       "ourGalaxy": "Notre galaxie",
       "spiral": "Galaxie spirale",
-      "elliptical": "Galaxie elliptique"
+      "elliptical": "Galaxie elliptique",
+      "barred": "Galaxie spirale barrée",
+      "lenticular": "Galaxie lenticulaire",
+      "irregular": "Galaxie irrégulière",
+      "ring": "Galaxie annulaire",
+      "interacting": "Galaxies en collision"
     },
     "objects": {
       "sgrA": {
@@ -188,6 +195,14 @@
       "milkyWay": {
         "name": "Voie lactée",
         "fact": "Notre galaxie : une spirale barrée de 100 000 années-lumière avec 100 à 400 milliards d’étoiles. Le Soleil met 230 millions d’années à faire le tour de son centre."
+      },
+      "pinwheel": {
+        "name": "Galaxie du Moulinet (M101)",
+        "fact": "Deux fois plus grande que la Voie lactée, vue de face à 21 millions d'années-lumière ; ses bras asymétriques ont été étirés par des rencontres avec des galaxies voisines."
+      },
+      "centaurusA": {
+        "name": "Centaurus A (NGC 5128)",
+        "fact": "Une elliptique géante qui a avalé une galaxie spirale : la bande sombre de poussière en est le vestige. Son trou noir central lance des jets d'un million d'années-lumière."
       }
     },
     "wave": {
@@ -196,7 +211,23 @@
     },
     "generic": {
       "spiral": "Une galaxie spirale à des dizaines de millions d’années-lumière : des centaines de milliards d’étoiles tournant dans des bras de gaz et de poussière.",
-      "elliptical": "Une galaxie elliptique : un immense essaim d’étoiles vieilles et rouges, avec peu de gaz pour en former de nouvelles."
+      "elliptical": "Une galaxie elliptique : un immense essaim d’étoiles vieilles et rouges, avec peu de gaz pour en former de nouvelles.",
+      "barred": "Une spirale barrée : une barre de vieilles étoiles traverse son centre et alimente les bras en gaz - notre Voie lactée en fait partie.",
+      "lenticular": "Une galaxie lenticulaire : un bulbe brillant et un disque lisse sans bras, qui a épuisé presque tout le gaz qui forme de nouvelles étoiles.",
+      "irregular": "Une galaxie irrégulière : sans forme nette, secouée par la gravité de ses voisines, pleine de jeunes étoiles bleues et de nuages de gaz lumineux.",
+      "ring": "Une galaxie annulaire : une autre galaxie a traversé son centre et l'onde de choc s'est propagée comme un rond dans l'eau, allumant un anneau de jeunes étoiles bleues.",
+      "interacting": "Deux galaxies en collision : la gravité arrache de longues queues d'étoiles aux deux, et dans des centaines de millions d'années elles ne feront plus qu'une."
     }
+  },
+  "sound": {
+    "mute": "Couper le son de l'univers",
+    "unmute": "Activer le son de l'univers",
+    "settings": "Son de l'univers",
+    "volume": "Volume"
+  },
+  "landscape": {
+    "enter": "Voir l'univers",
+    "exit": "Retour à la page",
+    "toolbar": "Commandes de la vue de l'univers"
   }
 }
