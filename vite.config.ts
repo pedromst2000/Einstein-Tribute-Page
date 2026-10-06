@@ -505,6 +505,8 @@ export default defineConfig(({ mode }) => {
             // SPA routes (/en, /pt, …) work offline
             navigateFallback: "/index.html",
             cleanupOutdatedCaches: true,
+            skipWaiting: true,
+            clientsClaim: true,
             runtimeCaching: [
               {
                 // Theme music (public/audio, published under assets/<hash>): downloaded on the first zoom, then offline

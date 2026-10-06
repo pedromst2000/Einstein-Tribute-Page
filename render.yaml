@@ -14,13 +14,13 @@ services:
       # Service worker + manifest must never be cached (PWA updates reach users)
       - path: /sw.js
         name: Cache-Control
-        value: no-cache
+        value: no-cache, max-age=0, s-maxage=0
       - path: /registerSW.js
         name: Cache-Control
-        value: no-cache
+        value: no-cache, max-age=0, s-maxage=0
       - path: /manifest.webmanifest
         name: Cache-Control
-        value: no-cache
+        value: no-cache, max-age=0, s-maxage=0
       # Render serves .webmanifest as binary/octet-stream: with nosniff, browsers need the
       # right type to install the PWA
       - path: /manifest.webmanifest
@@ -28,7 +28,7 @@ services:
         value: application/manifest+json
       - path: /version.json
         name: Cache-Control
-        value: no-cache
+        value: no-cache, max-age=0, s-maxage=0
       # Everything in /assets has a content hash in its name: it never changes
       - path: /assets/*
         name: Cache-Control
