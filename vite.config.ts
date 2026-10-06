@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { defineConfig } from "vitest/config";
-import { loadEnv, type Plugin } from "vite";
+import { loadEnv, transformWithEsbuild, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
@@ -206,12 +206,29 @@ const protectBuild = (siteUrl: string): Plugin => {
       const result = rewrite(code);
       return result === code ? undefined : { code: result, map: null };
     },
+    // The final HTML pages (index.html and the localized copies): paths rewritten once
+    // Vite has rebuilt the srcset attributes, development comments removed and the inline
+    // loader styles minified. HTML has no hash in its name, so changing it here is safe
     generateBundle: {
       order: "post",
-      handler(_, bundle) {
+      async handler(_, bundle) {
         for (const output of Object.values(bundle)) {
-          if (output.type === "asset" && output.fileName.endsWith(".html"))
-            output.source = rewrite(String(output.source));
+          if (output.type !== "asset" || !output.fileName.endsWith(".html"))
+            continue;
+          let html = rewrite(String(output.source)).replace(
+            /\s*<!--[\s\S]*?-->/g,
+            "",
+          );
+          for (const [block, css] of html.matchAll(
+            /<style>([\s\S]*?)<\/style>/g,
+          )) {
+            const { code } = await transformWithEsbuild(css, "inline.css", {
+              loader: "css",
+              minify: true,
+            });
+            html = html.replace(block, () => `<style>${code.trim()}</style>`);
+          }
+          output.source = html;
         }
       },
     },

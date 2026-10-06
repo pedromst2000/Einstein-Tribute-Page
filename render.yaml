@@ -21,6 +21,11 @@ services:
       - path: /manifest.webmanifest
         name: Cache-Control
         value: no-cache
+      # Render serves .webmanifest as binary/octet-stream: with nosniff, browsers need the
+      # right type to install the PWA
+      - path: /manifest.webmanifest
+        name: Content-Type
+        value: application/manifest+json
       - path: /version.json
         name: Cache-Control
         value: no-cache
