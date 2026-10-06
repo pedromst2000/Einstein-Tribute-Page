@@ -151,14 +151,46 @@ const classNameRenames = (): { pattern: RegExp; hashed: string }[] => {
   }));
 };
 
+const hiddenName = (name: string): string =>
+  `x${createHash("sha256").update(name).digest("hex").slice(0, 6)}`;
+
+const LIBRARY_MARKERS: [RegExp, string][] = [
+  // React / three.js DevTools hooks and globals (only read when they exist)
+  [/__REACT_DEVTOOLS_GLOBAL_HOOK__/g, hiddenName("react-hook")],
+  [/__THREE_DEVTOOLS__/g, hiddenName("three-devtools")],
+  [/__THREE__/g, hiddenName("three-global")],
+  [/___TYPEWRITER_JS_STYLES_ADDED___/g, hiddenName("typewriter-global")],
+  [/__reactRouterVersion/g, hiddenName("router-global")],
+  [/MotionIsMounted/g, hiddenName("motion-global")],
+  [/(["'`])typewriter-wrapper(["'`])/g, `$1${hiddenName("typewriter")}$2`],
+  // three.js labels its <canvas> (visible in Elements): data-engine="three.js r186"
+  [/[\w$]+\.setAttribute\("data-engine","three\.js r\d+"\)/g, "0"],
+  // Class names in the page: lucide icons and the typewriter effect
+  [/(["'`])lucide(?=["'`-])/g, `$1${hiddenName("icon")}`],
+  [/Typewriter(?=__|-cursor|["'`\s.])/g, hiddenName("typewriter")],
+  // Log prefixes and documentation links in error messages
+  [/(["'`])THREE\./g, "$1"],
+  [/(["'`])(react-)?i18next::? ?/g, "$1"],
+  [
+    /https?:\/\/(?:[\w-]+\.)*(?:react\.dev|reactrouter\.com|i18next\.com|threejs\.org|jcgt\.org)[^"'`\s]*/g,
+    "",
+  ],
+];
+
+const hideLibraryMarkers = (code: string): string =>
+  LIBRARY_MARKERS.reduce(
+    (result, [pattern, replacement]) => result.replace(pattern, replacement),
+    code,
+  );
+
 /**
  * Hides what the published files are made of:
  * - fonts, images, SVGs and audio published as assets/<hash>.<ext> (no URL reveals a font
  *   family or a file name)
  * - our own CSS classes and keyframes renamed to short hashes, in CSS, HTML and JS
  * - every chunk of our own code (src/) obfuscated and locked to the site's domains (a
- *   copied script sends the visitor back here); third-party libraries (React, three.js, …)
- *   live in their own vendor chunks and stay just minified
+ *   copied script sends the visitor back here); third-party libraries live in their own
+ *   vendor chunks, just minified, without the markers that name them (LIBRARY_MARKERS)
  *
  * Everything happens before Rollup hashes the file names (transform / renderChunk), so a
  * changed file always gets a new name: browsers and the service worker cache /assets/*
@@ -239,7 +271,8 @@ const protectBuild = (siteUrl: string): Plugin => {
         const ids = Object.keys(chunk.modules);
         const ownCode =
           ids.length > 0 && !ids.some((id) => id.includes("node_modules"));
-        if (!ownCode) return { code: BANNER + code, map: null };
+        if (!ownCode)
+          return { code: BANNER + hideLibraryMarkers(code), map: null };
         // The 3D scene runs every frame: no control-flow flattening there (60 fps)
         const hotPath = ids.some((id) => /cosmos|StarField/i.test(id));
         const obfuscated = JavaScriptObfuscator.obfuscate(code, {
@@ -367,8 +400,6 @@ const seoFiles = (siteUrl: string): Plugin => ({
       `  Official URL: ${siteUrl}`,
       `  Source: ${REPOSITORY_URL}`,
       `  Copyright: ${COPYRIGHT}`,
-      "  Standards: HTML5, CSS3, TypeScript, WebGL",
-      "  Components: React, three.js, Motion, i18next, Tailwind CSS, Vite",
       `  Last update: ${today}`,
       "",
     ];
