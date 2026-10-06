@@ -92,22 +92,8 @@ const siteUrlInHtml = (siteUrl: string): Plugin => ({
   },
 });
 
-/** Copyright banner on top of every (already minified) script: authorship travels with the code */
-const BANNER = `/*! Einstein Tribute Page | ${COPYRIGHT} | ${REPOSITORY_URL} */
-`;
-const withBanner = (code: string): string =>
-  code.startsWith(BANNER) ? code : BANNER + code;
-
-const authorshipBanner = (): Plugin => ({
-  name: "authorship-banner",
-  apply: "build",
-  enforce: "post",
-  generateBundle(_, bundle) {
-    for (const output of Object.values(bundle)) {
-      if (output.type === "chunk") output.code = withBanner(output.code);
-    }
-  },
-});
+/** Copyright banner on top of every script: authorship travels with the code */
+const BANNER = `/*! Einstein Tribute Page | ${COPYRIGHT} | ${REPOSITORY_URL} */\n`;
 
 /** Folders of public/ whose files are published under hash-only names */
 const HASHED_PUBLIC_DIRS = ["assets", "audio"];
@@ -119,148 +105,131 @@ const listFiles = (dir: string): string[] =>
       : [join(dir, entry.name)],
   );
 
+/** "/assets/fonts/Manrope-Light.woff2" → "/assets/<hash>.woff2", for every hashed public file */
+const publicFileNames = (): Map<string, string> => {
+  const names = new Map<string, string>();
+  for (const dir of HASHED_PUBLIC_DIRS) {
+    for (const file of listFiles(join("public", dir))) {
+      const hash = createHash("sha256")
+        .update(readFileSync(file))
+        .digest("base64url")
+        .slice(0, 10);
+      const url = "/" + relative("public", file).replaceAll("\\", "/");
+      names.set(url, `/assets/${hash}${extname(file)}`);
+    }
+  }
+  return names;
+};
+
 /**
- * Fonts, images, SVGs and audio: published as assets/<hash>.<ext> and every reference
- * (HTML, CSS, JS) rewritten, so no URL reveals a font family or file name. Vite still
- * copies public/ as-is, so the original copies are deleted from dist/ once written
+ * Our own CSS classes and keyframes (src/styles: avatar-glow, header-glass, …), each with
+ * a short hashed name. Tailwind utilities stay as they are (generic, they reveal nothing),
+ * and so do classes built at runtime from a template (`card-${color}`)
  */
-const hashPublicFiles = (): Plugin => {
+const classNameRenames = (): { pattern: RegExp; hashed: string }[] => {
+  const styles = listFiles("src/styles")
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => readFileSync(file, "utf-8"))
+    .join("\n");
+  const sources = listFiles("src")
+    .filter((file) => /\.tsx?$/.test(file))
+    .map((file) => readFileSync(file, "utf-8"))
+    .join("\n");
+  const dynamicPrefixes = [...sources.matchAll(/([a-z][\w-]*-)\$\{/g)].map(
+    (match) => match[1],
+  );
+  const names = new Set(
+    [...styles.matchAll(/(?:\.|@keyframes\s+)([a-z][\w-]*-[\w-]+)/g)]
+      .map((match) => match[1])
+      .filter(
+        (name) => !dynamicPrefixes.some((prefix) => name.startsWith(prefix)),
+      ),
+  );
+  return [...names].map((name) => ({
+    pattern: new RegExp(`(?<![\\w-])${name}(?![\\w-])`, "g"),
+    hashed: `x${createHash("sha256").update(name).digest("hex").slice(0, 6)}`,
+  }));
+};
+
+/**
+ * Hides what the published files are made of:
+ * - fonts, images, SVGs and audio published as assets/<hash>.<ext> (no URL reveals a font
+ *   family or a file name)
+ * - our own CSS classes and keyframes renamed to short hashes, in CSS, HTML and JS
+ * - every chunk of our own code (src/) obfuscated and locked to the site's domains (a
+ *   copied script sends the visitor back here); third-party libraries (React, three.js, …)
+ *   live in their own vendor chunks and stay just minified
+ *
+ * Everything happens before Rollup hashes the file names (transform / renderChunk), so a
+ * changed file always gets a new name: browsers and the service worker cache /assets/*
+ * forever, and a reused name would serve them stale content
+ */
+const protectBuild = (siteUrl: string): Plugin => {
   let outDir = "dist";
+  let publicFiles = new Map<string, string>();
+  let classNames: { pattern: RegExp; hashed: string }[] = [];
+  const rewrite = (text: string): string => {
+    // Longest first: no path is replaced inside a longer one
+    const urls = [...publicFiles.keys()].sort((a, b) => b.length - a.length);
+    const withPaths = urls.reduce(
+      (result, url) => result.replaceAll(url, publicFiles.get(url)!),
+      text,
+    );
+    return classNames.reduce(
+      (result, { pattern, hashed }) => result.replace(pattern, hashed),
+      withPaths,
+    );
+  };
+
   return {
-    name: "hash-public-files",
+    name: "protect-build",
     apply: "build",
     configResolved(config) {
       outDir = config.build.outDir;
     },
-    generateBundle: {
-      // Before obfuscateAppCode: the paths in JS must still be plain strings
+    buildStart() {
+      publicFiles = publicFileNames();
+      classNames = classNameRenames();
+      for (const [url, hashed] of publicFiles) {
+        this.emitFile({
+          type: "asset",
+          fileName: hashed.slice(1),
+          source: readFileSync(join("public", url)),
+        });
+      }
+    },
+    // Our modules once compiled (TSX → JS, JSON → JS, CSS after Tailwind)
+    transform(code, id) {
+      const file = id.split("?")[0].replaceAll("\\", "/");
+      if (file.includes("/node_modules/") || !file.includes("/src/")) return;
+      if (!/\.(tsx?|css|json)$/.test(file)) return;
+      const result = rewrite(code);
+      return result === code ? undefined : { code: result, map: null };
+    },
+    transformIndexHtml: {
       order: "post",
-      handler(_, bundle) {
-        const renames = new Map<string, string>();
-        for (const dir of HASHED_PUBLIC_DIRS) {
-          for (const file of listFiles(join("public", dir))) {
-            const source = readFileSync(file);
-            const hash = createHash("sha256")
-              .update(source)
-              .digest("base64url")
-              .slice(0, 10);
-            const fileName = `assets/${hash}${extname(file)}`;
-            const url = "/" + relative("public", file).replaceAll("\\", "/");
-            renames.set(url, `/${fileName}`);
-            this.emitFile({ type: "asset", fileName, source });
-          }
-        }
-        // Longest first: no path is replaced inside a longer one
-        const urls = [...renames.keys()].sort((a, b) => b.length - a.length);
-        const rewrite = (text: string): string =>
-          urls.reduce(
-            (result, url) => result.replaceAll(url, renames.get(url)!),
-            text,
-          );
-        for (const output of Object.values(bundle)) {
-          if (output.type === "chunk") output.code = rewrite(output.code);
-          else if (/\.(html|css|js|json|webmanifest)$/.test(output.fileName))
-            output.source = rewrite(String(output.source));
-        }
-      },
+      handler: (html) => rewrite(html),
     },
-    writeBundle() {
-      for (const dir of HASHED_PUBLIC_DIRS) {
-        for (const sub of readdirSync(join("public", dir)))
-          rmSync(join(outDir, dir, sub), { recursive: true, force: true });
-        if (dir !== "assets")
-          rmSync(join(outDir, dir), { recursive: true, force: true });
-      }
-    },
-  };
-};
-
-/**
- * Renames our own CSS classes and keyframes (src/styles: avatar-glow, header-glass, …) to
- * short hashes, consistently in CSS, HTML and JS: the stylesheet no longer describes the
- * design. Tailwind utilities stay as they are (generic, they reveal nothing), and so do
- * classes built at runtime from a template (`display-${variant}-gradient`)
- */
-const hashClassNames = (): Plugin => ({
-  name: "hash-class-names",
-  apply: "build",
-  generateBundle: {
-    // After hashPublicFiles and before obfuscateAppCode (class names still plain strings)
-    order: "post",
-    handler(_, bundle) {
-      const styles = listFiles("src/styles")
-        .filter((file) => file.endsWith(".css"))
-        .map((file) => readFileSync(file, "utf-8"))
-        .join("\n");
-      const sources = listFiles("src")
-        .filter((file) => /\.tsx?$/.test(file))
-        .map((file) => readFileSync(file, "utf-8"))
-        .join("\n");
-      const dynamicPrefixes = [...sources.matchAll(/([a-z][\w-]*-)\$\{/g)].map(
-        (match) => match[1],
-      );
-      const names = new Set(
-        [...styles.matchAll(/(?:\.|@keyframes\s+)([a-z][\w-]*-[\w-]+)/g)]
-          .map((match) => match[1])
-          .filter(
-            (name) =>
-              !dynamicPrefixes.some((prefix) => name.startsWith(prefix)),
-          ),
-      );
-      const renames = [...names].map((name) => ({
-        pattern: new RegExp(`(?<![\\w-])${name}(?![\\w-])`, "g"),
-        hashed: `x${createHash("sha256").update(name).digest("hex").slice(0, 6)}`,
-      }));
-      const rewrite = (text: string): string =>
-        renames.reduce(
-          (result, { pattern, hashed }) => result.replace(pattern, hashed),
-          text,
-        );
-      for (const output of Object.values(bundle)) {
-        if (output.type === "chunk") {
-          // Third-party chunks are left alone
-          if (
-            Object.keys(output.modules).some((id) =>
-              id.includes("node_modules"),
-            )
-          )
-            continue;
-          output.code = rewrite(output.code);
-        } else if (/\.(html|css)$/.test(output.fileName))
-          output.source = rewrite(String(output.source));
-      }
-    },
-  },
-});
-
-/**
- * Obfuscates every chunk built only from our own code (src/): third-party libraries
- * (React, three.js, …) live in their own vendor chunks and stay just minified.
- * Locked to the site's own domains: a copied script redirects to the original site
- */
-const obfuscateAppCode = (siteUrl: string): Plugin => ({
-  name: "obfuscate-app-code",
-  apply: "build",
-  generateBundle: {
-    order: "post",
-    handler(_, bundle) {
-      const domains = [new URL(siteUrl).hostname, "localhost", "127.0.0.1"];
-      for (const output of Object.values(bundle)) {
-        if (output.type !== "chunk") continue;
-        const ids = Object.keys(output.modules);
-        if (ids.length === 0 || ids.some((id) => id.includes("node_modules")))
-          continue;
+    renderChunk: {
+      // After minification, before the file names are hashed
+      order: "post",
+      handler(code, chunk) {
+        const ids = Object.keys(chunk.modules);
+        const ownCode =
+          ids.length > 0 && !ids.some((id) => id.includes("node_modules"));
+        if (!ownCode) return { code: BANNER + code, map: null };
         // The 3D scene runs every frame: no control-flow flattening there (60 fps)
         const hotPath = ids.some((id) => /cosmos|StarField/i.test(id));
-        const code = output.code.replace(BANNER, "");
         const obfuscated = JavaScriptObfuscator.obfuscate(code, {
           target: "browser",
           sourceMap: false,
           compact: true,
           identifierNamesGenerator: "hexadecimal",
           renameGlobals: false,
+          // Rollup/Vite placeholders, filled in after this hook: they must stay plain
+          reservedStrings: ["!~\\{", "__VITE_"],
           // Stops working when copied to another domain (sends the visitor back here)
-          domainLock: domains,
+          domainLock: [new URL(siteUrl).hostname, "localhost", "127.0.0.1"],
           domainLockRedirectUrl: siteUrl,
           // Breaks itself if reformatted ("pretty print") to be read or edited
           selfDefending: true,
@@ -282,12 +251,21 @@ const obfuscateAppCode = (siteUrl: string): Plugin => ({
           deadCodeInjection: !hotPath,
           deadCodeInjectionThreshold: 0.2,
         }).getObfuscatedCode();
-        // The obfuscator drops comments: put the authorship banner back
-        output.code = withBanner(obfuscated);
+        // The obfuscator drops comments: the authorship banner goes back on top
+        return { code: BANNER + obfuscated, map: null };
+      },
+    },
+    // Vite also copies public/ as-is: the original (unhashed) copies are removed
+    writeBundle() {
+      for (const dir of HASHED_PUBLIC_DIRS) {
+        for (const sub of readdirSync(join("public", dir)))
+          rmSync(join(outDir, dir, sub), { recursive: true, force: true });
+        if (dir !== "assets")
+          rmSync(join(outDir, dir), { recursive: true, force: true });
       }
     },
-  },
-});
+  };
+};
 
 /** Third-party libraries split into their own (cacheable) chunks */
 const vendorChunk = (id: string): string | undefined => {
@@ -421,10 +399,7 @@ export default defineConfig(({ mode }) => {
       siteUrlInHtml(siteUrl),
       seoFiles(siteUrl),
       localizedPages(siteUrl),
-      hashPublicFiles(),
-      hashClassNames(),
-      obfuscateAppCode(siteUrl),
-      authorshipBanner(),
+      protectBuild(siteUrl),
       // Installable PWA + offline support (service worker generated by Workbox at build time)
       mode !== "test" &&
         VitePWA({

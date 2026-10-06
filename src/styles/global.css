@@ -62,78 +62,80 @@
 /* Font Face Declarations - Latin-subset WOFF2 (≈90% smaller than OTF/TTF), swap keeps text visible while loading */
 @font-face {
   font-family: ClashDisplay-Bold;
-  src: url("/assets/fonts/ClashDisplay-Bold.woff2") format("woff2");
+  src: url("../assets/fonts/ClashDisplay-Bold.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: ClashDisplay-Semibold;
-  src: url("/assets/fonts/ClashDisplay-Semibold.woff2") format("woff2");
+  src: url("../assets/fonts/ClashDisplay-Semibold.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: CormorantGaramond-Italic;
-  src: url("/assets/fonts/CormorantGaramond-Italic.woff2") format("woff2");
+  src: url("../assets/fonts/CormorantGaramond-Italic.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: CormorantGaramond-LightItalic;
-  src: url("/assets/fonts/CormorantGaramond-LightItalic.woff2") format("woff2");
+  src: url("../assets/fonts/CormorantGaramond-LightItalic.woff2")
+    format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: CormorantGaramond-MediumItalic;
-  src: url("/assets/fonts/CormorantGaramond-MediumItalic.woff2") format("woff2");
+  src: url("../assets/fonts/CormorantGaramond-MediumItalic.woff2")
+    format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: Manrope-Light;
-  src: url("/assets/fonts/Manrope-Light.woff2") format("woff2");
+  src: url("../assets/fonts/Manrope-Light.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: Manrope-Medium;
-  src: url("/assets/fonts/Manrope-Medium.woff2") format("woff2");
+  src: url("../assets/fonts/Manrope-Medium.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: Manrope-Regular;
-  src: url("/assets/fonts/Manrope-Regular.woff2") format("woff2");
+  src: url("../assets/fonts/Manrope-Regular.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: Manrope-SemiBold;
-  src: url("/assets/fonts/Manrope-SemiBold.woff2") format("woff2");
+  src: url("../assets/fonts/Manrope-SemiBold.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: NeueMontreal-Bold;
-  src: url("/assets/fonts/NeueMontreal-Bold.woff2") format("woff2");
+  src: url("../assets/fonts/NeueMontreal-Bold.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: NeueMontreal-BoldItalic;
-  src: url("/assets/fonts/NeueMontreal-BoldItalic.woff2") format("woff2");
+  src: url("../assets/fonts/NeueMontreal-BoldItalic.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: NeueMontreal-Medium;
-  src: url("/assets/fonts/NeueMontreal-Medium.woff2") format("woff2");
+  src: url("../assets/fonts/NeueMontreal-Medium.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
   font-family: NeueMontreal-MediumItalic;
-  src: url("/assets/fonts/NeueMontreal-MediumItalic.woff2") format("woff2");
+  src: url("../assets/fonts/NeueMontreal-MediumItalic.woff2") format("woff2");
   font-display: swap;
 }
