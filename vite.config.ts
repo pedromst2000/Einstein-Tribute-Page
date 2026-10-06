@@ -206,9 +206,14 @@ const protectBuild = (siteUrl: string): Plugin => {
       const result = rewrite(code);
       return result === code ? undefined : { code: result, map: null };
     },
-    transformIndexHtml: {
+    generateBundle: {
       order: "post",
-      handler: (html) => rewrite(html),
+      handler(_, bundle) {
+        for (const output of Object.values(bundle)) {
+          if (output.type === "asset" && output.fileName.endsWith(".html"))
+            output.source = rewrite(String(output.source));
+        }
+      },
     },
     renderChunk: {
       // After minification, before the file names are hashed
