@@ -5,12 +5,38 @@
     "notFoundTitle": "404 · Perdu dans l'Espace-Temps | Hommage à Einstein"
   },
   "loader": {
-    "label": "Courbure de l'espace-temps…"
+    "label": "Courbure de l'espace-temps…",
+    "didYouKnow": "Le saviez-vous ?",
+    "skip": "Passer l’intro",
+    "steps": [
+      "Courbure de l'espace-temps…",
+      "Synchronisation des horloges à la vitesse de la lumière…",
+      "Comptage des photons…",
+      "Les trous noirs passent à table…",
+      "Calibrage des lentilles gravitationnelles…",
+      "Démêlage de l’intrication quantique…",
+      "Accordage du violon…",
+      "Polissage des galaxies…",
+      "Allumage des étoiles…"
+    ],
+    "facts": [
+      "Einstein n’a pas reçu le prix Nobel pour la relativité, mais pour l’explication de l’effet photoélectrique.",
+      "Les satellites GPS corrigent la relativité : sans cela, les positions dériveraient d’environ 10 km par jour.",
+      "Einstein a joué du violon toute sa vie ; il appelait son violon « Lina ».",
+      "En 1905, à 26 ans, il publia quatre articles qui changèrent la physique - tout en travaillant à l’Office des brevets.",
+      "D’après E = mc², un seul gramme de matière contient autant d’énergie qu’environ 21 kilotonnes de TNT.",
+      "Les trous noirs sont une prédiction de sa théorie - il doutait pourtant qu’ils existent vraiment.",
+      "En 1952, on lui proposa la présidence d’Israël ; il refusa.",
+      "Il prédit les ondes gravitationnelles en 1916 ; elles furent détectées un siècle plus tard, en 2015."
+    ],
+    "tagline": "Un Voyage à Travers l’Espace-Temps",
+    "soundHint": "Touchez n’importe où pour activer le son"
   },
   "nav": {
     "home": "Accueil",
     "bio": "Biographie",
     "timeline": "Chronologie",
+    "papers": "Théories",
     "documentaries": "Documentaires",
     "epilogue": "Héritage",
     "mainNavigation": "Navigation principale",
@@ -53,10 +79,15 @@
   "timeline": {
     "titleWhite": "Un Voyage à Travers",
     "titleColored": "l'Espace-Temps",
+    "photo": "Photo",
     "events": {
       "1879": {
         "title": "Naissance à Ulm, Allemagne",
         "description": "Naît un enfant qui bouleversera un jour notre compréhension de l'univers."
+      },
+      "1884": {
+        "title": "La Boussole",
+        "description": "À cinq ans, malade au lit, il reçoit une boussole. L’aiguille se tourne toujours vers le nord, mue par quelque chose d’invisible - un émerveillement qu’il n’oubliera jamais."
       },
       "1896": {
         "title": "Polytechnique Suisse",
@@ -66,13 +97,29 @@
         "title": "Des Débuts Discrets",
         "description": "Employé à l'Office des brevets de Berne, Einstein développe des idées qui défient la physique classique."
       },
+      "1903": {
+        "title": "Mariage avec Mileva",
+        "description": "À Berne, il épouse Mileva Marić, sa camarade de physique à l’École polytechnique de Zurich et complice de ses premières idées."
+      },
       "1905": {
         "title": "L'Année Miraculeuse",
         "description": "En une seule année, il publie quatre articles introduisant la relativité restreinte et E = mc²."
       },
+      "1909": {
+        "title": "Premier Poste de Professeur",
+        "description": "Quatre ans après son année miraculeuse, il quitte l’Office des brevets : l’Université de Zurich le nomme professeur de physique théorique."
+      },
+      "1914": {
+        "title": "Berlin",
+        "description": "Planck l’attire à Berlin et à l’Académie prussienne. Libéré de l’enseignement, il se consacre à la gravité - et à la relativité générale."
+      },
       "1915": {
         "title": "Relativité Générale",
         "description": "Einstein présente la théorie de la relativité générale et redéfinit la gravité comme un espace-temps courbé."
+      },
+      "1917": {
+        "title": "Le Germe du Laser",
+        "description": "En étudiant comment les atomes absorbent et émettent la lumière, il découvre l’émission stimulée. Quarante ans plus tard, elle donne naissance au laser."
       },
       "1919": {
         "title": "La Lumière se Courbe, la Gloire Grandit",
@@ -82,9 +129,29 @@
         "title": "Prix Nobel",
         "description": "Récompensé pour l'effet photoélectrique, son génie est salué dans le monde entier."
       },
+      "1924": {
+        "title": "Un Nouvel État de la Matière",
+        "description": "À partir des travaux de Satyendra Nath Bose, il prédit que des atomes refroidis près du zéro absolu fusionnent en un seul « super-atome ». Il fut observé pour la première fois en 1995."
+      },
+      "1925": {
+        "title": "Voyage en Amérique du Sud",
+        "description": "Il parcourt l’Argentine, l’Uruguay et le Brésil. À Rio, il remercie le ciel brésilien : l’éclipse de 1919 vue de Sobral avait prouvé sa théorie."
+      },
+      "1927": {
+        "title": "Les Débats de Solvay",
+        "description": "À Bruxelles se réunissent les plus grands physiciens. Face à Niels Bohr, Einstein refuse un univers gouverné par le hasard."
+      },
+      "1931": {
+        "title": "Une Star à Hollywood",
+        "description": "Alors qu’il enseigne à Caltech, il accompagne Charlie Chaplin à la première des Lumières de la ville - la foule les acclame tous les deux."
+      },
       "1933": {
         "title": "Une Nouvelle Vie en Amérique",
         "description": "Fuyant l'Allemagne nazie, Einstein s'installe à Princeton et poursuit ses recherches en exil."
+      },
+      "1935": {
+        "title": "Action Fantôme",
+        "description": "Avec Podolsky et Rosen, il affirme que la mécanique quantique est incomplète. Le paradoxe révèle l’intrication, au cœur des ordinateurs quantiques."
       },
       "1939": {
         "title": "Lettre à Roosevelt",
@@ -94,11 +161,119 @@
         "title": "Une Nouvelle Citoyenneté",
         "description": "Einstein devient citoyen américain et ouvre un nouveau chapitre loin de chez lui."
       },
+      "1952": {
+        "title": "Une Présidence Refusée",
+        "description": "Israël lui offre sa présidence. Il refuse, disant manquer d’aptitude pour traiter avec les gens et exercer des fonctions officielles."
+      },
       "1955": {
         "title": "Dernier Chapitre",
         "description": "Il meurt à Princeton, laissant un héritage qui a transformé la physique et la pensée humaine."
       }
     }
+  },
+  "papers": {
+    "titleWhite": "Les Idées qui",
+    "titleColored": "Ont Changé la Physique",
+    "intro": "Six idées qui ont réécrit la physique, chacune avec son équation, l’année où Einstein l’a publiée et l’année où une expérience lui a donné raison.",
+    "exhibit": "Pièce",
+    "legend": "Ce que signifient les symboles",
+    "source": "Sources",
+    "milestones": "De l’article à la preuve",
+    "items": {
+      "photoelectric": {
+        "title": "Effet Photoélectrique",
+        "tagline": "La lumière arrive en quanta",
+        "idea": "La lumière transporte son énergie par paquets, appelés aujourd’hui photons, chacun d’énergie hf. Un photon peut libérer un électron d’un métal si son énergie atteint ou dépasse le travail de sortie du métal. Sous la fréquence de coupure, rendre la lumière plus intense ne suffit pas à libérer des électrons.",
+        "symbols": [
+          "énergie cinétique maximale d’un électron émis",
+          "constante de Planck",
+          "fréquence de la lumière",
+          "travail de sortie du métal"
+        ],
+        "note": "Valable quand hf ≥ φ : en dessous, aucun électron ne quitte le métal.",
+        "publishedLabel": "Publiée",
+        "published": "9 juin",
+        "confirmedLabel": "Confirmée",
+        "confirmedBy": "Robert Millikan"
+      },
+      "brownian": {
+        "title": "Mouvement Brownien",
+        "tagline": "Une preuve que les atomes existent",
+        "idea": "De minuscules particules en suspension dans l’eau s’agitent parce que ses molécules les heurtent sans cesse. Einstein a montré que l’analyse statistique de ce mouvement permet d’estimer le nombre d’Avogadro, aidant à démontrer l’existence des atomes et des molécules.",
+        "symbols": [
+          "déplacement quadratique moyen le long d’un axe",
+          "coefficient de diffusion des particules",
+          "temps écoulé"
+        ],
+        "note": "Le long d’un axe ; en trois dimensions, ⟨r^{2}⟩ = 6Dt.",
+        "publishedLabel": "Publiée",
+        "published": "18 juillet",
+        "confirmedLabel": "Confirmée",
+        "confirmedBy": "Jean Perrin"
+      },
+      "special": {
+        "title": "Relativité Restreinte",
+        "tagline": "Les horloges en mouvement ralentissent",
+        "idea": "La vitesse de la lumière dans le vide est la même pour tout observateur inertiel. Une horloge en mouvement par rapport à vous bat, mesurée, plus lentement qu’une horloge au repos dans votre référentiel.",
+        "symbols": [
+          "intervalle de temps mesuré dans le référentiel où l’horloge est en mouvement",
+          "facteur de Lorentz",
+          "temps propre indiqué par l’horloge en mouvement"
+        ],
+        "note": "γ = 1/√(1 − v^{2}/c^{2}) : presque 1 aux vitesses ordinaires, plus grand près de c.",
+        "publishedLabel": "Publiée",
+        "published": "26 septembre",
+        "confirmedLabel": "Dilatation du temps testée",
+        "confirmedBy": "Ives & Stilwell"
+      },
+      "massEnergy": {
+        "title": "Équivalence Masse–Énergie",
+        "tagline": "La masse a une énergie au repos",
+        "idea": "Un corps de masse m possède une énergie au repos E = mc². Comme c² est immense, une petite différence de masse peut correspondre à une énorme quantité d’énergie libérée, comme dans les réactions nucléaires.",
+        "symbols": [
+          "énergie au repos du corps",
+          "masse du corps",
+          "vitesse de la lumière dans le vide (≈ 300 000 km/s)"
+        ],
+        "note": "L’énergie totale d’un corps en mouvement comprend aussi son énergie cinétique ; l’énergie au repos est E_{0} = mc^{2}.",
+        "publishedLabel": "Publiée",
+        "published": "21 novembre",
+        "confirmedLabel": "Confirmée",
+        "confirmedBy": "Cockcroft & Walton"
+      },
+      "general": {
+        "title": "Relativité Générale",
+        "tagline": "La gravité est un espace-temps courbe",
+        "idea": "La matière et l’énergie courbent l’espace et le temps, et cette géométrie guide le mouvement des corps et même de la lumière : ce que nous ressentons comme la gravité, c’est la courbure elle-même.",
+        "symbols": [
+          "tenseur d’Einstein : information géométrique sur la courbure de l’espace-temps",
+          "constante gravitationnelle de Newton",
+          "vitesse de la lumière dans le vide",
+          "tenseur énergie-impulsion : matière et énergie"
+        ],
+        "note": "Forme sans constante cosmologique. Avec ce terme, l’équation inclut aussi Λg_{μν} du côté géométrique.",
+        "publishedLabel": "Publiée",
+        "published": "25 novembre, à l’Académie prussienne",
+        "confirmedLabel": "Première preuve observationnelle",
+        "confirmedBy": "Dyson, Eddington & Davidson"
+      },
+      "waves": {
+        "title": "Ondes Gravitationnelles",
+        "tagline": "Des rides dans l’espace-temps",
+        "idea": "Des systèmes de masses en mouvement accéléré peuvent produire des ondulations de l’espace-temps qui se propagent à la vitesse de la lumière. Einstein les a prédites dans le cadre de la relativité générale ; en 2015, LIGO a détecté directement des ondes produites par la fusion de deux trous noirs.",
+        "symbols": [
+          "opérateur de d’Alembert (d’onde)",
+          "perturbation métrique à trace renversée"
+        ],
+        "note": "Théorie linéarisée, dans le vide et en jauge de Lorenz.",
+        "publishedLabel": "Prédiction théorique",
+        "published": "Einstein",
+        "confirmedLabel": "Première détection directe",
+        "confirmedBy": "LIGO, 14 septembre 2015 · annoncée en 2016"
+      }
+    },
+    "sourceTheory": "Théorie",
+    "sourceConfirmation": "Preuve expérimentale"
   },
   "documentaries": {
     "titleWhite": "À Travers",
@@ -115,6 +290,22 @@
       "genius": "Le portrait de l'homme derrière les équations, des salles de classe de Munich à Princeton.",
       "story": "Toute la vie d'Einstein racontée en trente minutes.",
       "relativity": "La relativité générale expliquée : comment la masse courbe l'espace et le temps."
+    },
+    "nowShowing": "À l’affiche",
+    "watchHere": "Regarder ici",
+    "topics": {
+      "nova": "Expériences de pensée",
+      "universe": "Relativité générale",
+      "genius": "Biographie",
+      "story": "Biographie",
+      "relativity": "Relativité générale"
+    },
+    "titles": {
+      "nova": "Dans l’Esprit d’Einstein",
+      "universe": "L’Univers d’Einstein : comprendre la relativité générale",
+      "genius": "Dans l’Esprit d’un Génie : la vie d’Albert Einstein",
+      "story": "Qui Était Albert Einstein",
+      "relativity": "La Relativité Générale d’Einstein Expliquée"
     }
   },
   "epilogue": {
@@ -122,7 +313,79 @@
     "quote": "L'important est de ne jamais cesser de s'interroger. La curiosité a sa propre raison d'exister.",
     "author": "Albert Einstein",
     "note": "Un hommage à l'esprit qui a réinventé le cosmos",
-    "system": "Trois atomes en orbite autour d'un soleil blanc"
+    "system": "Trois atomes en orbite autour d'un soleil blanc",
+    "titleWhite": "Un Héritage qui",
+    "titleColored": "Façonne Notre Monde",
+    "intro": "Ses idées ne sont pas que dans les livres de physique : elles sont dans votre téléphone, dans les hôpitaux et dans l’électricité de tous les jours.",
+    "nobel": {
+      "label": "Prix Nobel de physique",
+      "title": "Prix Nobel de physique 1921",
+      "awarded": "Remis en novembre 1922 : le prix de 1921 avait été réservé un an.",
+      "motivation": "Pour ses services rendus à la physique théorique, et en particulier pour sa découverte de la loi de l’effet photoélectrique",
+      "attribution": "Motivation officielle du prix · NobelPrize.org",
+      "cta": "En savoir plus sur NobelPrize.org",
+      "newTab": "s’ouvre dans un nouvel onglet"
+    },
+    "everyday": "Einstein au quotidien",
+    "impact": {
+      "gps": {
+        "title": "GPS et cartes",
+        "idea": "La relativité dans votre poche",
+        "text": "Le GPS de votre téléphone dépend d’horloges atomiques à bord des satellites. Comme la vitesse et la gravité modifient le rythme de ces horloges - environ 38 microsecondes par jour au total -, le GPS applique des corrections prévues par Einstein. Sans elles, les erreurs de position s’accumuleraient vite.",
+        "stat": "≈ 10 km",
+        "statLabel": "d’erreur potentielle par jour sans corrections relativistes"
+      },
+      "laser": {
+        "title": "Lasers",
+        "idea": "Une idée qui a amplifié la lumière",
+        "text": "En 1917, Einstein a décrit comment la lumière peut pousser un atome à émettre un autre photon aux caractéristiques identiques. Des décennies plus tard, grâce au travail de nombreux scientifiques, ce principe a rendu possible le laser, utilisé aujourd’hui dans les lecteurs de codes-barres, la chirurgie, l’industrie et les communications par fibre optique.",
+        "stat": "1960",
+        "statLabel": "le premier laser fonctionnel est construit"
+      },
+      "camera": {
+        "title": "Appareils photo des téléphones",
+        "idea": "La lumière devient image",
+        "text": "Einstein a montré que la lumière peut transférer de l’énergie par paquets appelés photons. Dans les capteurs des appareils numériques, la lumière qui atteint des millions de pixels produit des signaux électriques convertis en données - puis en photo.",
+        "stat": "1905",
+        "statLabel": "l’année de l’explication quantique de la lumière par Einstein"
+      },
+      "solar": {
+        "title": "Panneaux solaires",
+        "idea": "La lumière devient électricité",
+        "text": "Einstein a aidé à révéler comment la lumière transfère de l’énergie par paquets appelés photons. Dans les cellules solaires, les photons cèdent leur énergie aux électrons d’un semi-conducteur (l’effet photovoltaïque) et produisent un courant électrique.",
+        "stat": "≈ 7 %",
+        "statLabel": "de l’électricité mondiale venait du Soleil en 2024"
+      },
+      "pet": {
+        "title": "Examens médicaux",
+        "idea": "La masse correspond à de l’énergie",
+        "text": "Lors d’un examen TEP, un positon rencontre un électron et tous deux s’annihilent, convertissant leur énergie en deux photons gamma. Les détecteurs enregistrent ces photons pour construire des images qui aident les médecins à repérer des changements dans l’organisme.",
+        "stat": "E = mc²",
+        "statLabel": "l’équivalence masse-énergie en action"
+      },
+      "nuclear": {
+        "title": "Énergie nucléaire",
+        "idea": "Une petite différence, une énorme énergie",
+        "text": "Dans une réaction de fission nucléaire, les produits finaux ont un peu moins de masse que les noyaux et particules de départ. Cette différence est libérée sous forme d’énergie, selon la relation d’Einstein.",
+        "stat": "≈ 9 %",
+        "statLabel": "de l’électricité mondiale venait du nucléaire en 2024"
+      }
+    },
+    "honours": {
+      "element": {
+        "value": "Es-99",
+        "label": "Einsteinium, l’élément chimique qui porte son nom (découvert en 1952)"
+      },
+      "century": {
+        "value": "1999",
+        "label": "Personnalité du siècle du magazine TIME"
+      },
+      "year": {
+        "value": "2005",
+        "label": "Année internationale de la physique, un siècle après l’année miraculeuse"
+      }
+    },
+    "source": "Source"
   },
   "footer": {
     "rights": "Einstein Tribute Page · Pedro Teixeira. Tous droits réservés.",
@@ -168,10 +431,6 @@
         "name": "M87*",
         "fact": "Le premier trou noir jamais photographié (2019). Son ombre correspond aux équations d'Einstein."
       },
-      "cygX1": {
-        "name": "Cygnus X-1",
-        "fact": "Le premier trou noir identifié (1971), qui se nourrit du gaz d'une supergéante bleue."
-      },
       "ton618": {
         "name": "TON 618",
         "fact": "L'un des trous noirs les plus massifs connus : environ 40 milliards de fois la masse du Soleil."
@@ -203,6 +462,10 @@
       "centaurusA": {
         "name": "Centaurus A (NGC 5128)",
         "fact": "Une elliptique géante qui a avalé une galaxie spirale : la bande sombre de poussière en est le vestige. Son trou noir central lance des jets d'un million d'années-lumière."
+      },
+      "cygX1": {
+        "name": "Cygnus X-1",
+        "fact": "Le premier trou noir jamais identifié (début des années 1970) : environ 21 fois la masse du Soleil, il arrache du gaz à sa compagne, une supergéante bleue."
       }
     },
     "wave": {
@@ -229,5 +492,110 @@
     "enter": "Voir l'univers",
     "exit": "Retour à la page",
     "toolbar": "Commandes de la vue de l'univers"
+  },
+  "graphics": {
+    "open": "Paramètres graphiques",
+    "close": "Fermer",
+    "title": "Paramètres graphiques",
+    "intro": "Comme les options vidéo d’un jeu : des réglages plus bas gardent le même univers et le même contenu, avec moins de travail pour les appareils lents.",
+    "preset": "Préréglage",
+    "custom": "Personnalisé",
+    "presets": {
+      "auto": {
+        "name": "Automatique",
+        "description": "Choisi pour cet appareil : {{detected}}."
+      },
+      "high": {
+        "name": "Élevé",
+        "description": "Détail maximal et tous les effets, sans limite de fps."
+      },
+      "balanced": {
+        "name": "Équilibré",
+        "description": "Moins de particules et d’effets dans le ciel, animations simples, 60 fps."
+      },
+      "low": {
+        "name": "Bas",
+        "description": "Le plus léger : univers figé et pixelisé, sans effets ni verre, 30 fps."
+      }
+    },
+    "sections": {
+      "display": "Affichage",
+      "universe": "Univers",
+      "interface": "Interface"
+    },
+    "resolution": {
+      "name": "Résolution de rendu",
+      "description": "Pixels avec lesquels le ciel 3D est dessiné. En Basse, de gros pixels nets, comme dans un jeu rétro.",
+      "levels": {
+        "high": "Haute",
+        "balanced": "Moyenne",
+        "low": "Basse (rétro)"
+      }
+    },
+    "universe": {
+      "name": "Détail de l’univers",
+      "description": "Particules d’étoiles, de poussière et de galaxies, textures du ciel et raytracing des trous noirs. En Bas, le ciel se fige.",
+      "levels": {
+        "high": "Élevé",
+        "balanced": "Équilibré",
+        "low": "Bas"
+      }
+    },
+    "effects": {
+      "name": "Effets du ciel",
+      "description": "Étoiles filantes, pluies de météores, ondes gravitationnelles et le tunnel du défilement.",
+      "levels": {
+        "full": "Complets",
+        "reduced": "Réduits",
+        "off": "Désactivés"
+      }
+    },
+    "motion": {
+      "name": "Animations de la page",
+      "description": "Comment les sections apparaissent au défilement : complètes, un simple fondu ou aucune.",
+      "levels": {
+        "full": "Complètes",
+        "reduced": "Réduites",
+        "off": "Désactivées"
+      }
+    },
+    "fpsCap": {
+      "name": "Limite de fps",
+      "description": "Une limite plus basse économise la batterie et libère le processeur pour le défilement.",
+      "unlimited": "Sans limite"
+    },
+    "glass": {
+      "name": "Effet de verre",
+      "description": "Flou derrière les panneaux. Le désactiver rend le défilement plus fluide sur les téléphones modestes."
+    },
+    "counter": {
+      "name": "Afficher les fps",
+      "description": "Un petit compteur de fps dans le coin."
+    },
+    "impact": {
+      "label": "Impact sur les performances",
+      "high": "Élevé",
+      "medium": "Moyen",
+      "low": "Faible"
+    },
+    "load": {
+      "label": "Charge estimée",
+      "light": "Légère",
+      "medium": "Moyenne",
+      "heavy": "Lourde"
+    },
+    "live": "Maintenant",
+    "device": "Appareil",
+    "save": "Appliquer",
+    "cancel": "Annuler",
+    "reset": "Rétablir les valeurs",
+    "saved": "Paramètres enregistrés",
+    "restored": "Valeurs rétablies",
+    "unsaved": "Modifications non appliquées"
+  },
+  "connection": {
+    "lostTitle": "Aucune connexion avec l’univers",
+    "lostText": "Ouverture de la page hors ligne… Le site se rouvrira de lui-même dès le retour de la connexion.",
+    "backTitle": "Connexion rétablie"
   }
 }
