@@ -9,7 +9,16 @@ import { VitePWA } from "vite-plugin-pwa";
 import JavaScriptObfuscator from "javascript-obfuscator";
 
 const THEME_COLOR = "#02030f";
+/** The "no connection" page and its script (public/), stored by the service worker */
+const OFFLINE_FILES = ["/offline.html", "/offline.js"];
 const LANGUAGES = ["en", "es", "pt", "fr", "de", "it"];
+/** Cache Storage of the service worker (this config has no DOM types) */
+type OfflineCaches = {
+  match: (
+    url: string,
+    options: { ignoreSearch: boolean },
+  ) => Promise<Response | undefined>;
+};
 const OG_LOCALES: Record<string, string> = {
   en: "en_GB",
   es: "es_ES",
@@ -32,6 +41,47 @@ const escapeHtml = (text: string): string =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
+type LoaderTexts = {
+  tagline: string;
+  steps: string[];
+  didYouKnow: string;
+  facts: string[];
+  skip: string;
+  soundHint: string;
+};
+
+/**
+ * The loading screen already speaks the page's language on the very first paint (before
+ * any JavaScript): the app then carries on from the same texts, with no second loader
+ */
+const loaderInLanguage = (html: string, lang: string): string => {
+  const { loader } = JSON.parse(
+    readFileSync(`src/i18n/locales/${lang}.json`, "utf-8"),
+  ) as { loader: LoaderTexts };
+  const fill = (source: string, id: string, content: string): string =>
+    source.replace(
+      new RegExp(`(<[a-z]+ id="${id}"[^>]*>)[^<]*(</[a-z]+>)`),
+      `$1${content}$2`,
+    );
+  let page = fill(html, "preloader-banner", escapeHtml(loader.tagline));
+  page = fill(page, "preloader-label", escapeHtml(loader.steps[0]));
+  page = fill(page, "preloader-skip", escapeHtml(loader.skip));
+  page = fill(page, "preloader-hint", escapeHtml(loader.soundHint));
+  return page.replace(
+    /(<p id="preloader-tip"[^>]*>)[\s\S]*?(<\/p>)/,
+    `$1<strong>${escapeHtml(loader.didYouKnow)}</strong>${escapeHtml(loader.facts[0])}$2`,
+  );
+};
+
+/** Development server: each language URL gets its translated loading screen too */
+const loaderTexts = (): Plugin => ({
+  name: "loader-texts",
+  transformIndexHtml: (html, ctx) => {
+    const lang = (ctx.originalUrl ?? "/").split(/[/?#]/)[1] ?? "";
+    return loaderInLanguage(html, LANGUAGES.includes(lang) ? lang : "en");
+  },
+});
+
 /**
  * One prerendered HTML file per language (dist/pt/index.html, …): search engines read the
  * right <html lang>, title, description and canonical URL before any JavaScript runs
@@ -51,7 +101,7 @@ const localizedPages = (siteUrl: string): Plugin => ({
       const title = escapeHtml(meta.title);
       const description = escapeHtml(meta.description);
       const url = `${siteUrl}/${lang}`;
-      const page = html
+      const page = loaderInLanguage(html, lang)
         .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
         .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
         .replace(
@@ -297,14 +347,17 @@ const protectBuild = (siteUrl: string): Plugin => {
           stringArrayIndexShift: true,
           stringArrayWrappersCount: 2,
           stringArrayWrappersType: "function",
+          // Balanced for speed on phones: strings split in longer pieces, and only part of
+          // the control flow flattened / padded with dead code (the full settings made the
+          // app chunks ~3x bigger and slow to start on mid-range phones)
           splitStrings: true,
-          splitStringsChunkLength: 6,
+          splitStringsChunkLength: 16,
           transformObjectKeys: true,
-          numbersToExpressions: !hotPath,
+          numbersToExpressions: false,
           controlFlowFlattening: !hotPath,
-          controlFlowFlatteningThreshold: 0.5,
+          controlFlowFlatteningThreshold: 0.15,
           deadCodeInjection: !hotPath,
-          deadCodeInjectionThreshold: 0.2,
+          deadCodeInjectionThreshold: 0.05,
         }).getObfuscatedCode();
         // The obfuscator drops comments: the authorship banner goes back on top
         return { code: BANNER + obfuscated, map: null };
@@ -450,6 +503,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       siteUrlInHtml(siteUrl),
+      loaderTexts(),
       seoFiles(siteUrl),
       localizedPages(siteUrl),
       protectBuild(siteUrl),
@@ -458,11 +512,11 @@ export default defineConfig(({ mode }) => {
         VitePWA({
           registerType: "autoUpdate",
           injectRegister: "script-defer",
-          // Also installable while developing (`npm run dev`), not only after `npm run build`
+          // Also installable while developing (`npm run dev`). No navigation fallback to
+          // the app shell: without a connection, pages get the "no connection" page
           devOptions: {
             enabled: true,
             type: "module",
-            navigateFallback: "index.html",
           },
           manifest: {
             id: "/",
@@ -500,16 +554,56 @@ export default defineConfig(({ mode }) => {
           workbox: {
             // No Workbox debug logs in the console (in dev they list every Vite module it does not cache)
             disableDevLogs: true,
-            // Precache the app shell: bundles, fonts, images and icons
-            globPatterns: ["**/*.{js,css,html,woff2,webp,png,ico,svg}"],
-            // SPA routes (/en, /pt, …) work offline
-            navigateFallback: "/index.html",
+            // No offline copy of the site: only the "no connection" page (and its icon)
+            // is stored, so it can be shown when the network is gone
+            globPatterns: ["favicon.ico"],
+            // Listed explicitly (with a content revision) so it is stored in development
+            // too, where file globs are not used
+            additionalManifestEntries: OFFLINE_FILES.map((url) => ({
+              url,
+              revision: createHash("sha256")
+                .update(readFileSync(`public${url}`))
+                .digest("hex")
+                .slice(0, 12),
+            })),
             cleanupOutdatedCaches: true,
             skipWaiting: true,
             clientsClaim: true,
             runtimeCaching: [
               {
-                // Theme music (public/audio, published under assets/<hash>): downloaded on the first zoom, then offline
+                // Pages always come from the network; without a connection, the
+                // branded "no connection" page answers instead of the browser's error -
+                // from the precache (production) or the copy the app stores as soon as it
+                // opens (src/components/ConnectionNotice.tsx, development too)
+                urlPattern: ({ request }) => request.mode === "navigate",
+                handler: "NetworkOnly",
+                options: {
+                  plugins: [
+                    {
+                      // Runs in the service worker (serialised by Workbox)
+                      handlerDidError: async () =>
+                        (await (
+                          globalThis as unknown as { caches: OfflineCaches }
+                        ).caches.match("/offline.html", {
+                          ignoreSearch: true,
+                        })) ?? Response.error(),
+                    },
+                  ],
+                },
+              },
+              {
+                // The "no connection" page and its script, outside the precache too
+                urlPattern: ({ url }) =>
+                  url.pathname === "/offline.html" ||
+                  url.pathname === "/offline.js",
+                handler: "NetworkFirst",
+                options: {
+                  cacheName: "einstein-offline",
+                  networkTimeoutSeconds: 3,
+                },
+              },
+              {
+                // Theme music (public/audio, published under assets/<hash>): downloaded once, on the first zoom
                 urlPattern: /\/assets\/[^/]+\.(?:mp3|ogg|m4a)$/i,
                 handler: "CacheFirst",
                 options: {
@@ -555,6 +649,19 @@ export default defineConfig(({ mode }) => {
       // All UI tests live in src/test and always end with .test.tsx / .test.ts
       include: ["src/test/**/*.test.{ts,tsx}"],
       css: false,
+      // `npm run test:coverage`: the interface and its logic. The WebGL universe (shaders,
+      // three.js scenes) cannot run in jsdom and is checked in the browser instead
+      coverage: {
+        provider: "v8",
+        include: ["src/**/*.{ts,tsx}"],
+        exclude: [
+          "src/test/**",
+          "src/main.tsx",
+          "src/utils/cosmosScene.ts",
+          "src/utils/cosmos/{blackHole,galaxies,galaxyGlow,gravitationalWave,milkyWay,nebulae,shared,sky}.ts",
+        ],
+        reporter: ["text-summary", "text"],
+      },
     },
   };
 });
