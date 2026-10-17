@@ -1,48 +1,75 @@
 /**
  * Sound of the universe (Web Audio API):
- * - the void: a soft, slowly gusting wind, always on and very quiet (space itself is silent);
+ * - the void: cosmic dust drifting in a soft, slowly gusting wind - always on and very
+ *   quiet (space itself is silent), from the loading screen on;
  * - a hyperspace "whoosh" that follows the scroll speed through the star tunnel;
- * - while zoomed into a black hole: an organ theme with a ticking clock and a gravitational
- *   rumble (the mood of Interstellar: time dilation near Gargantua);
- * - while zoomed into a galaxy: a piano and orchestra build-up (the mood of Interstellar too).
+ * - the universe view (landscape mode) and the close-up of a galaxy: an ambient sci-fi
+ *   piece, mixed low under the dust;
+ * - zoomed into a black hole: the "Interstellar" theme alone (every other music fades out),
+ *   with a gravitational rumble in sync with the camera shake;
+ * - sound effects: interface clicks, the zoom in / out of galaxies and black holes, the
+ *   air of the camera turning, and the chirp of a gravitational wave.
  *
- * Music: licensed recordings for the black holes and the galaxies (THEME_TRACKS,
- * public/audio/); original themes synthesised live are the fallback if a file is missing.
+ * Music: licensed recordings (MUSIC_TRACKS, public/audio/); the black hole theme falls back
+ * to an organ synthesised live if its file is missing.
  *
- * Browsers only allow audio after a user gesture: `unlock()` runs on the first click,
- * tap or key press. The mute choice is remembered (localStorage). While a YouTube
- * documentary plays, the universe goes quiet (`setExternalAudio`).
+ * Browsers only allow audio after a user gesture: `start()` tries right away (the dust of
+ * the loading screen) and `unlock()` runs on the first click, tap or key press. The mute
+ * choice is remembered (localStorage). While a YouTube documentary plays, the universe and
+ * every sound effect go quiet (`setExternalAudio`).
  * Kept free of three.js imports: the header's sound button never pulls the 3D bundle.
  */
 
-type Theme = "blackHole" | "galaxy";
+type Music = "blackHole" | "landscape";
 type Listener = () => void;
+
+/** Interface and universe sound effects */
+export type SoundEffect =
+  | "click"
+  | "select"
+  | "toggleOn"
+  | "toggleOff"
+  | "open"
+  | "close"
+  | "save"
+  | "enterUniverse"
+  | "exitUniverse"
+  | "home"
+  | "zoomIn"
+  | "zoomOut"
+  | "focusIn"
+  | "focusOut"
+  | "wave";
 
 const STORAGE_KEY = "einstein:sound-muted";
 const VOLUME_KEY = "einstein:sound-volume";
 const DEFAULT_VOLUME = 0.8;
 const MASTER_VOLUME = 0.85;
-const VOID_VOLUME = 0.6;
+const VOID_VOLUME = 0.5;
+/** Effects sit clearly above the dust and the music: they answer the visitor's actions */
+const SFX_VOLUME = 1.5;
 const SCHEDULE_AHEAD = 0.5; // seconds of notes queued in advance
 const TICK_MS = 120;
 
-/** Optional recordings (looped) - drop the files in public/audio/ to replace the synth themes */
-const THEME_TRACKS: Record<Theme, string | null> = {
-  // "Interstellar" by QuentinGaming - Pixabay Content License (see README › Music)
+/** Looped recordings (Pixabay Content License, see README › Music) */
+const MUSIC_TRACKS: Record<Music, string> = {
+  // "Interstellar" by QuentinGaming
   blackHole: "/audio/interstellar-quentingaming.mp3",
-  // "Interstellar Piano" by Ivan_Luzan - Pixabay Content License
-  galaxy: "/audio/interstellar-piano-ivan-luzan.mp3",
+  // "Sci-Fi Ambient" by AtlasAudio
+  landscape: "/audio/sci-fi-ambient-atlasaudio.mp3",
 };
-/** Recordings are mixed a little lower than the synth (they are mastered louder) */
-const TRACK_VOLUME = 0.8;
+/** Mix of each recording: the ambient piece stays a subtle bed under the dust */
+const TRACK_LEVEL: Record<Music, number> = { blackHole: 0.62, landscape: 0.34 };
+/** How loud the dust stays under each music (share of its normal level) */
+const VOID_UNDER: Record<Music, number> = { blackHole: 0.4, landscape: 0.8 };
 
 /** Note number → frequency (A4 = 69 = 440 Hz) */
 const hz = (note: number): number => 440 * Math.pow(2, (note - 69) / 12);
 
 /*
- * Black hole theme (organ), A minor: Am · F · Dm · E, 8 beats per chord at 66 BPM.
- * Builds up over the cycles: pedal + swelling chord, then a clock-like ostinato, then
- * the same ostinato an octave higher - the longer you stay, the bigger it gets.
+ * Black hole theme (organ, the fallback of the recording), A minor: Am · F · Dm · E,
+ * 8 beats per chord at 66 BPM. Builds up over the cycles: pedal + swelling chord, then a
+ * clock-like ostinato, then the same ostinato an octave higher.
  */
 const ORGAN_CHORDS = [
   [33, 45, 57, 60, 64],
@@ -55,53 +82,19 @@ const ORGAN_BEATS = 8;
 /** Ostinato over each chord (indexes in the chord): a slow, rocking pendulum */
 const ORGAN_OSTINATO = [4, 3, 4, 2, 4, 3, 4, 2];
 
-/*
- * Galaxy theme: Am · Em · G · D, 4 beats per chord at 60 BPM. Piano and bass first,
- * then swelling strings, then high strings and a warm brass pad.
- */
-const GALAXY_CHORDS = [
-  [33, 57, 60, 64, 69],
-  [28, 55, 59, 64, 67],
-  [31, 55, 59, 62, 67],
-  [26, 54, 57, 62, 66],
-];
-const GALAXY_BEATS = 4;
-/** Piano notes (beat, note) over each chord: a slow, descending figure */
-const PIANO_FIGURE: [number, number][][] = [
-  [
-    [0, 64],
-    [1, 69],
-    [2, 72],
-    [3, 69],
-  ],
-  [
-    [0, 64],
-    [1, 67],
-    [2, 71],
-    [3, 67],
-  ],
-  [
-    [0, 62],
-    [1, 67],
-    [2, 71],
-    [3, 67],
-  ],
-  [
-    [0, 62],
-    [1, 66],
-    [2, 69],
-    [3, 66],
-  ],
-];
+/** Shortest gap between two plays of the same effect (a held key or a fast wheel) */
+const EFFECT_GAP_MS: Partial<Record<SoundEffect, number>> = {
+  zoomIn: 140,
+  zoomOut: 140,
+  select: 50,
+  click: 50,
+};
 
 const readVolume = (): number => {
   try {
-    const stored = Number(window.localStorage.getItem(VOLUME_KEY));
-    return window.localStorage.getItem(VOLUME_KEY) !== null &&
-      stored >= 0 &&
-      stored <= 1
-      ? stored
-      : DEFAULT_VOLUME;
+    const stored = window.localStorage.getItem(VOLUME_KEY);
+    const value = Number(stored);
+    return stored !== null && value >= 0 && value <= 1 ? value : DEFAULT_VOLUME;
   } catch {
     return DEFAULT_VOLUME;
   }
@@ -145,7 +138,11 @@ class CosmicSound {
   private engine!: OscillatorNode;
   private engineGain!: GainNode;
   private rumbleGain!: GainNode;
-  private themeGains!: Record<Theme, GainNode>;
+  private turnGain!: GainNode;
+  private turnFilter!: BiquadFilterNode;
+  private turnPan!: StereoPannerNode;
+  private effects!: GainNode;
+  private musicGains!: Record<Music, GainNode>;
   private reverb!: ConvolverNode;
   private brown!: AudioBuffer;
   private white!: AudioBuffer;
@@ -155,16 +152,22 @@ class CosmicSound {
     typeof window === "undefined" ? DEFAULT_VOLUME : readVolume();
   private external = 0;
   private listeners = new Set<Listener>();
-  private theme: Theme | null = null;
+  /** What is explored (zoomed into) and whether the universe view is on */
+  private focus: "blackHole" | "galaxy" | null = null;
+  private landscape = false;
+  private music: Music | null = null;
   private closeness = 0;
   private warp = 0;
   private gravity = 0;
+  private turn = 0;
   private sequencer = 0;
   private nextBeat = 0;
   private beat = 0;
-  /** Decoded recordings (null = not available, synth instead) */
-  private tracks: Partial<Record<Theme, Promise<AudioBuffer | null>>> = {};
-  private playing: Partial<Record<Theme, AudioBufferSourceNode>> = {};
+  private lastEffect: Partial<Record<SoundEffect, number>> = {};
+  /** Decoded recordings (null = not available, synth or silence instead) */
+  private tracks: Partial<Record<Music, Promise<AudioBuffer | null>>> = {};
+  private playing: Partial<Record<Music, AudioBufferSourceNode>> = {};
+  private synthOrgan = false;
 
   /** The browser can play Web Audio (hidden button otherwise) */
   readonly supported =
@@ -177,6 +180,10 @@ class CosmicSound {
 
   /** Silent right now: muted by the visitor, or quiet while a documentary plays */
   isSilenced = (): boolean => this.muted || this.external > 0;
+
+  /** The browser holds the sound back until the visitor interacts (autoplay policy) */
+  isBlocked = (): boolean =>
+    !this.muted && this.ctx !== null && this.ctx.state === "suspended";
 
   /** Volume chosen by the visitor (0..1), remembered for the next visits */
   getVolume = (): number => this.volume;
@@ -198,7 +205,17 @@ class CosmicSound {
     return () => this.listeners.delete(listener);
   };
 
-  /** Creates (or resumes) the audio graph - must run inside a user gesture */
+  /**
+   * Starts the universe as early as possible (the dust of the loading screen). Without a
+   * gesture the browser may keep it suspended: `unlock()` resumes it on the first one
+   */
+  start = (): void => {
+    if (!this.supported || this.muted || this.ctx) return;
+    this.build();
+    this.resume();
+  };
+
+  /** Creates (or resumes) the audio graph - inside a user gesture it always works */
   unlock = (): void => {
     if (!this.supported || this.muted) return;
     if (!this.ctx) this.build();
@@ -218,8 +235,8 @@ class CosmicSound {
   };
 
   /**
-   * Another sound source plays (a YouTube documentary): the universe goes quiet until
-   * every source is done. Does not change the visitor's mute choice.
+   * Another sound source plays (a YouTube documentary): the universe and its effects go
+   * quiet until every source is done. Does not change the visitor's mute choice.
    */
   setExternalAudio = (active: boolean): void => {
     this.external = Math.max(0, this.external + (active ? 1 : -1));
@@ -234,33 +251,47 @@ class CosmicSound {
     if (!this.ctx || Math.abs(intensity - this.warp) < 0.01) return;
     this.warp = intensity;
     const shaped = Math.pow(intensity, 1.3);
-    this.ramp(this.warpGain.gain, shaped * 0.32, 0.08);
-    this.ramp(this.warpFilter.frequency, 280 + intensity * 2600, 0.1);
-    this.ramp(this.engineGain.gain, shaped * 0.08, 0.1);
+    // A soft, deep rush of air (never a hiss): dark filtered noise and a faint low hum
+    this.ramp(this.warpGain.gain, shaped * 0.13, 0.25);
+    this.ramp(this.warpFilter.frequency, 180 + intensity * 650, 0.3);
+    this.ramp(this.engineGain.gain, shaped * 0.025, 0.3);
     this.ramp(this.engine.frequency, 38 + intensity * 70, 0.15);
   };
 
-  /** Zoomed into a black hole / a galaxy (null = back to the page) */
-  setFocus = (theme: Theme | null): void => {
-    if (theme === this.theme) return;
-    const previous = this.theme;
-    this.theme = theme;
+  /**
+   * How fast the visitor turns the camera (0..1, sign = direction): the air of the turn,
+   * brighter and wider the faster it spins
+   */
+  setTurn = (speed: number): void => {
     if (!this.ctx) return;
-    (Object.keys(this.themeGains) as Theme[]).forEach((key) => {
-      this.ramp(this.themeGains[key].gain, key === theme ? 1 : 0, 1.4);
-    });
-    // The wind steps aside while the music plays
-    this.ramp(this.void.gain, theme ? VOID_VOLUME * 0.4 : VOID_VOLUME, 1.5);
-    if (previous) this.stopTrack(previous);
-    if (theme) void this.startTheme(theme);
+    const level = Math.min(1, Math.abs(speed));
+    if (Math.abs(level - this.turn) < 0.015) return;
+    this.turn = level;
+    this.ramp(this.turnGain.gain, Math.pow(level, 1.4) * 0.16, 0.12);
+    this.ramp(this.turnFilter.frequency, 380 + level * 1500, 0.15);
+    this.ramp(this.turnPan.pan, Math.sign(speed) * level * 0.55, 0.2);
   };
 
-  /** How close the zoom is (0..1): the music swells as the visitor dives in */
+  /** Zoomed into a black hole / a galaxy (null = back to the page or the sky) */
+  setFocus = (kind: "blackHole" | "galaxy" | null): void => {
+    if (kind === this.focus) return;
+    this.focus = kind;
+    this.updateMusic();
+  };
+
+  /** Universe view on / off (its ambient music) */
+  setLandscape = (active: boolean): void => {
+    if (active === this.landscape) return;
+    this.landscape = active;
+    this.updateMusic();
+  };
+
+  /** How close the zoom is (0..1): the black hole theme swells as the visitor dives in */
   setCloseness = (closeness: number): void => {
     if (!this.ctx || Math.abs(closeness - this.closeness) < 0.02) return;
     this.closeness = closeness;
-    if (this.theme)
-      this.ramp(this.themeGains[this.theme].gain, 0.7 + closeness * 0.45, 1.2);
+    if (this.music === "blackHole")
+      this.ramp(this.musicGains.blackHole.gain, 0.7 + closeness * 0.45, 1.2);
   };
 
   /** Gravity felt near a black hole (0..1): a deep rumble, in sync with the camera shake */
@@ -268,6 +299,77 @@ class CosmicSound {
     if (!this.ctx || Math.abs(gravity - this.gravity) < 0.01) return;
     this.gravity = gravity;
     this.ramp(this.rumbleGain.gain, gravity * 0.6, 0.2);
+  };
+
+  /** Plays a sound effect (silent while muted, during a documentary or before a gesture) */
+  play = (effect: SoundEffect): void => {
+    if (!this.supported || this.muted) return;
+    // A click is a gesture: the very first one also turns the universe on
+    if (!this.ctx) this.unlock();
+    const ctx = this.ctx;
+    if (!ctx || this.external || ctx.state !== "running") return;
+    const now = performance.now();
+    const gap = EFFECT_GAP_MS[effect] ?? 90;
+    if (now - (this.lastEffect[effect] ?? -Infinity) < gap) return;
+    this.lastEffect[effect] = now;
+    const t = ctx.currentTime + 0.01;
+    switch (effect) {
+      case "click":
+        this.blip(t, 1650, 1250, 0.05, 0.16, "sine");
+        break;
+      case "select":
+        this.blip(t, 880, 880, 0.07, 0.11, "triangle");
+        this.blip(t + 0.055, 1320, 1320, 0.09, 0.09, "triangle");
+        break;
+      case "toggleOn":
+        this.blip(t, 660, 990, 0.12, 0.12, "triangle");
+        break;
+      case "toggleOff":
+        this.blip(t, 990, 600, 0.12, 0.1, "triangle");
+        break;
+      case "open":
+        this.whoosh(t, 0.45, 300, 2600, 0.18, 1.2);
+        this.chime(t + 0.12, [76, 83], 0.05, 1.4);
+        break;
+      case "close":
+        this.whoosh(t, 0.35, 2200, 320, 0.13, 1.2);
+        break;
+      case "save":
+        this.chime(t, [72, 76, 79, 84], 0.06, 1.6, 0.07);
+        break;
+      case "enterUniverse":
+        // Lifting off into the universe: a deep swell rising into a bright shimmer
+        this.whoosh(t, 1.6, 140, 3400, 0.32, 0.9);
+        this.sweep(t, 1.4, 55, 110, 0.22);
+        this.chime(t + 0.9, [69, 76, 81, 88], 0.045, 3.2, 0.11);
+        break;
+      case "exitUniverse":
+        this.whoosh(t, 1.1, 3000, 180, 0.26, 0.9);
+        this.chime(t + 0.35, [81, 76, 69], 0.04, 2.2, 0.1);
+        break;
+      case "home":
+        // Back home through space-time: a warp whoosh and a rising arpeggio
+        this.whoosh(t, 1.2, 200, 3000, 0.3, 0.9);
+        this.chime(t + 0.25, [64, 69, 72, 76, 81], 0.05, 2.4, 0.08);
+        break;
+      case "zoomIn":
+        this.whoosh(t, 0.42, 420, 2400, 0.17, 2.2);
+        break;
+      case "zoomOut":
+        this.whoosh(t, 0.42, 2200, 380, 0.15, 2.2);
+        break;
+      case "focusIn":
+        // The long glide into a black hole or a galaxy
+        this.whoosh(t, 1.5, 160, 2800, 0.3, 1.1);
+        this.sweep(t, 1.6, 70, 38, this.focus === "blackHole" ? 0.3 : 0.12);
+        break;
+      case "focusOut":
+        this.whoosh(t, 1.1, 2600, 200, 0.24, 1.1);
+        break;
+      case "wave":
+        this.chirp(t);
+        break;
+    }
   };
 
   /* -------------------------------------------------------------- graph */
@@ -301,11 +403,23 @@ class CosmicSound {
     wet.gain.value = 0.5;
     this.reverb.connect(wet).connect(this.master);
 
+    // Sound effects: their own bus, with a touch of the reverb
+    this.effects = ctx.createGain();
+    this.effects.gain.value = SFX_VOLUME;
+    this.effects.connect(this.master);
+    const send = ctx.createGain();
+    send.gain.value = 0.35;
+    this.effects.connect(send).connect(this.reverb);
+
     this.buildVoid();
     this.buildWarp();
-    this.buildThemes();
+    this.buildTurn();
+    this.buildMusic();
 
     document.addEventListener("visibilitychange", this.handleVisibility);
+    ctx.addEventListener("statechange", () =>
+      this.listeners.forEach((listener) => listener()),
+    );
   }
 
   private impulse(seconds: number): AudioBuffer {
@@ -433,17 +547,17 @@ class CosmicSound {
   private buildWarp(): void {
     const ctx = this.ctx!;
     this.warpFilter = ctx.createBiquadFilter();
-    this.warpFilter.type = "bandpass";
-    this.warpFilter.frequency.value = 280;
-    this.warpFilter.Q.value = 0.9;
+    this.warpFilter.type = "lowpass";
+    this.warpFilter.frequency.value = 180;
+    this.warpFilter.Q.value = 0.5;
     this.warpGain = ctx.createGain();
     this.warpGain.gain.value = 0;
-    this.noise(this.white).connect(this.warpFilter).connect(this.warpGain);
+    this.noise(this.brown).connect(this.warpFilter).connect(this.warpGain);
     this.warpGain.connect(this.master);
     this.warpGain.connect(this.reverb);
 
     this.engine = ctx.createOscillator();
-    this.engine.type = "sawtooth";
+    this.engine.type = "sine";
     this.engine.frequency.value = 38;
     const engineFilter = ctx.createBiquadFilter();
     engineFilter.type = "lowpass";
@@ -455,16 +569,33 @@ class CosmicSound {
     this.engine.start();
   }
 
-  private buildThemes(): void {
+  /** The camera turning: soft air panned towards the direction of the turn */
+  private buildTurn(): void {
     const ctx = this.ctx!;
-    const theme = (): GainNode => {
+    this.turnFilter = ctx.createBiquadFilter();
+    this.turnFilter.type = "bandpass";
+    this.turnFilter.frequency.value = 380;
+    this.turnFilter.Q.value = 1.4;
+    this.turnGain = ctx.createGain();
+    this.turnGain.gain.value = 0;
+    this.turnPan = ctx.createStereoPanner();
+    this.noise(this.brown)
+      .connect(this.turnFilter)
+      .connect(this.turnGain)
+      .connect(this.turnPan);
+    this.turnPan.connect(this.effects);
+  }
+
+  private buildMusic(): void {
+    const ctx = this.ctx!;
+    const bus = (): GainNode => {
       const gain = ctx.createGain();
       gain.gain.value = 0;
       gain.connect(this.master);
       gain.connect(this.reverb);
       return gain;
     };
-    this.themeGains = { blackHole: theme(), galaxy: theme() };
+    this.musicGains = { blackHole: bus(), landscape: bus() };
 
     // Gravitational rumble of the black hole (sub-bass)
     const rumbleFilter = ctx.createBiquadFilter();
@@ -480,15 +611,45 @@ class CosmicSound {
     sub.connect(subGain).connect(this.rumbleGain);
     sub.start();
     this.rumbleGain.connect(this.master);
+    this.updateMusic();
   }
 
-  /* ------------------------------------------------- music: recordings */
+  /* --------------------------------------------------------------- music */
+
+  /**
+   * One music at a time: a black hole plays only its theme (the ambient piece fades out,
+   * never on top of it); the universe view and the close-up of a galaxy share the
+   * ambient piece
+   */
+  private updateMusic(): void {
+    const ambient = this.landscape || this.focus === "galaxy";
+    const next: Music | null =
+      this.focus === "blackHole" ? "blackHole" : ambient ? "landscape" : null;
+    if (!this.ctx) {
+      this.music = next;
+      return;
+    }
+    const previous = this.music;
+    this.music = next;
+    (Object.keys(this.musicGains) as Music[]).forEach((key) =>
+      this.ramp(this.musicGains[key].gain, key === next ? 1 : 0, 1.6),
+    );
+    this.ramp(
+      this.void.gain,
+      next ? VOID_VOLUME * VOID_UNDER[next] : VOID_VOLUME,
+      1.8,
+    );
+    // The black hole theme restarts each visit; the ambient piece keeps playing (at zero)
+    // while the universe view is on, so it comes back where it was
+    if (previous === "blackHole" && next !== "blackHole")
+      this.stopTrack("blackHole");
+    if (!ambient) this.stopTrack("landscape");
+    if (next) void this.startTrack(next);
+  }
 
   /** Downloads and decodes a recording once (null when the file is not there) */
-  private loadTrack(theme: Theme): Promise<AudioBuffer | null> {
-    const url = THEME_TRACKS[theme];
-    if (!url) return Promise.resolve(null);
-    this.tracks[theme] ??= fetch(url)
+  private loadTrack(music: Music): Promise<AudioBuffer | null> {
+    this.tracks[music] ??= fetch(MUSIC_TRACKS[music])
       .then((response) =>
         // A missing file falls back to index.html (SPA): only real audio counts
         response.ok &&
@@ -498,37 +659,41 @@ class CosmicSound {
       )
       .then((data) => (data ? this.ctx!.decodeAudioData(data) : null))
       .catch(() => null);
-    return this.tracks[theme];
+    return this.tracks[music];
   }
 
-  private async startTheme(theme: Theme): Promise<void> {
-    const buffer = await this.loadTrack(theme);
-    if (this.theme !== theme || !this.ctx) return; // left meanwhile
+  private async startTrack(music: Music): Promise<void> {
+    if (this.playing[music]) return;
+    const buffer = await this.loadTrack(music);
+    const ctx = this.ctx;
+    if (!ctx || this.music !== music || this.playing[music]) return; // left meanwhile
     if (!buffer) {
-      this.startSequencer();
+      if (music === "blackHole") this.startOrgan();
       return;
     }
-    const source = this.ctx.createBufferSource();
+    const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    const level = this.ctx.createGain();
-    level.gain.value = TRACK_VOLUME;
-    source.connect(level).connect(this.themeGains[theme]);
+    const level = ctx.createGain();
+    level.gain.value = TRACK_LEVEL[music];
+    source.connect(level).connect(this.musicGains[music]);
     source.start();
-    this.playing[theme] = source;
+    this.playing[music] = source;
   }
 
-  private stopTrack(theme: Theme): void {
-    const source = this.playing[theme];
+  private stopTrack(music: Music): void {
+    if (music === "blackHole") this.synthOrgan = false;
+    const source = this.playing[music];
     if (!source || !this.ctx) return;
-    delete this.playing[theme];
+    delete this.playing[music];
     source.stop(this.ctx.currentTime + 2); // after the fade out
   }
 
-  /* -------------------------------------------- music: synthesised themes */
+  /* ------------------------------------------ black hole theme: the organ */
 
-  /** Each theme starts from its first bar (no burst of late notes after a quick re-zoom) */
-  private startSequencer(): void {
+  /** The theme starts from its first bar (no burst of late notes after a quick re-zoom) */
+  private startOrgan(): void {
+    this.synthOrgan = true;
     this.beat = 0;
     this.nextBeat = this.ctx!.currentTime + 0.15;
     if (!this.sequencer)
@@ -538,9 +703,7 @@ class CosmicSound {
   private schedule = (): void => {
     const ctx = this.ctx;
     if (!ctx) return;
-    // Theme faded out (or a recording plays instead): stop queuing notes
-    const synth = this.theme && !this.playing[this.theme];
-    if (!synth) {
+    if (!this.synthOrgan || this.music !== "blackHole") {
       if (ctx.currentTime > this.nextBeat + 2) {
         window.clearInterval(this.sequencer);
         this.sequencer = 0;
@@ -548,28 +711,25 @@ class CosmicSound {
       return;
     }
     while (this.nextBeat < ctx.currentTime + SCHEDULE_AHEAD) {
-      if (this.theme === "blackHole") this.organBeat(this.nextBeat);
-      else this.galaxyBeat(this.nextBeat);
-      this.nextBeat += this.theme === "blackHole" ? ORGAN_BEAT : 1;
+      this.organBeat(this.nextBeat);
+      this.nextBeat += ORGAN_BEAT;
       this.beat += 1;
     }
   };
 
   /** One beat of the organ theme */
   private organBeat(time: number): void {
-    const out = this.themeGains.blackHole;
+    const out = this.musicGains.blackHole;
     const bar = Math.floor(this.beat / ORGAN_BEATS);
     const chord = ORGAN_CHORDS[bar % ORGAN_CHORDS.length];
     const cycle = Math.floor(bar / ORGAN_CHORDS.length);
     const inBar = this.beat % ORGAN_BEATS;
     const length = ORGAN_BEAT * ORGAN_BEATS;
     if (inBar === 0) {
-      // Pedal and a chord that swells over the whole bar
       chord.forEach((note, i) =>
         this.organ(out, hz(note), time, length, i < 2 ? 0.045 : 0.026, true),
       );
     }
-    // Ostinato from the 2nd cycle, doubled an octave up from the 3rd
     if (cycle >= 1 || bar >= 2) {
       const note = chord[ORGAN_OSTINATO[inBar]] + 12;
       this.organ(out, hz(note), time, ORGAN_BEAT * 0.9, 0.02, false);
@@ -578,31 +738,6 @@ class CosmicSound {
     }
     // Tick… tock: every hour there is seven years on Earth
     this.tick(out, time, inBar % 2 === 0);
-  }
-
-  /** One beat of the galaxy theme */
-  private galaxyBeat(time: number): void {
-    const out = this.themeGains.galaxy;
-    const bar = Math.floor(this.beat / GALAXY_BEATS);
-    const index = bar % GALAXY_CHORDS.length;
-    const chord = GALAXY_CHORDS[index];
-    const cycle = Math.floor(bar / GALAXY_CHORDS.length);
-    const beat = this.beat % GALAXY_BEATS;
-    if (beat === 0) {
-      this.piano(out, hz(chord[0] + 12), time, 0.06); // bass octave
-      this.piano(out, hz(chord[0] + 24), time, 0.035);
-      if (cycle >= 1)
-        chord
-          .slice(1)
-          .forEach((note) => this.strings(out, hz(note), time, 4.6, 0.02));
-      if (cycle >= 2) {
-        this.strings(out, hz(chord[3] + 12), time, 4.6, 0.012);
-        this.strings(out, hz(chord[0] + 12), time, 4.6, 0.03, true);
-      }
-    }
-    PIANO_FIGURE[index]
-      .filter(([offset]) => offset === beat)
-      .forEach(([, note]) => this.piano(out, hz(note), time, 0.045));
   }
 
   /** Pipe organ: a few harmonics (ranks), optionally swelling over its length */
@@ -665,66 +800,143 @@ class CosmicSound {
     source.stop(time + 0.05);
   }
 
-  /** String ensemble (or a warm brass pad): detuned saws, slow swell */
-  private strings(
-    out: AudioNode,
-    frequency: number,
+  /* ------------------------------------------------------ sound effects */
+
+  /** A short tone gliding between two pitches (interface clicks and switches) */
+  private blip(
     time: number,
+    from: number,
+    to: number,
     length: number,
     volume: number,
-    brass = false,
+    type: OscillatorType,
   ): void {
     const ctx = this.ctx!;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, time);
+    osc.frequency.exponentialRampToValueAtTime(to, time + length);
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(volume, time + length * 0.5);
-    gain.gain.linearRampToValueAtTime(0, time + length);
+    gain.gain.linearRampToValueAtTime(volume, time + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
+    osc.connect(gain).connect(this.effects);
+    osc.start(time);
+    osc.stop(time + length + 0.02);
+  }
+
+  /** Air rushing past: band-passed noise sweeping from one pitch to another */
+  private whoosh(
+    time: number,
+    length: number,
+    from: number,
+    to: number,
+    volume: number,
+    q: number,
+  ): void {
+    const ctx = this.ctx!;
+    const source = ctx.createBufferSource();
+    source.buffer = this.white;
     const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(brass ? 300 : 500, time);
-    filter.frequency.linearRampToValueAtTime(
-      brass ? 900 : 1600,
-      time + length * 0.5,
-    );
-    filter.connect(gain).connect(out);
-    (brass ? [-4, 4] : [-7, 0, 7]).forEach((cents) => {
-      const osc = ctx.createOscillator();
-      osc.type = "sawtooth";
-      osc.frequency.value = frequency;
-      osc.detune.value = cents;
-      osc.connect(filter);
-      osc.start(time);
-      osc.stop(time + length + 0.1);
+    filter.type = "bandpass";
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(from, time);
+    filter.frequency.exponentialRampToValueAtTime(to, time + length);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(volume, time + length * 0.45);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
+    const panner = ctx.createStereoPanner();
+    panner.pan.setValueAtTime(from < to ? -0.3 : 0.3, time);
+    panner.pan.linearRampToValueAtTime(from < to ? 0.3 : -0.3, time + length);
+    source.connect(filter).connect(gain).connect(panner).connect(this.effects);
+    source.start(time, Math.random());
+    source.stop(time + length + 0.05);
+  }
+
+  /** A deep sine swelling and gliding (the body under the big transitions) */
+  private sweep(
+    time: number,
+    length: number,
+    from: number,
+    to: number,
+    volume: number,
+  ): void {
+    const ctx = this.ctx!;
+    const osc = ctx.createOscillator();
+    osc.frequency.setValueAtTime(from, time);
+    osc.frequency.exponentialRampToValueAtTime(to, time + length);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(volume, time + length * 0.4);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
+    osc.connect(gain).connect(this.effects);
+    osc.start(time);
+    osc.stop(time + length + 0.05);
+  }
+
+  /** A few soft bell notes (glass-like: sine + a high partial), arpeggiated */
+  private chime(
+    time: number,
+    notes: number[],
+    volume: number,
+    decay: number,
+    spread = 0,
+  ): void {
+    const ctx = this.ctx!;
+    notes.forEach((note, index) => {
+      const start = time + index * spread;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(volume, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+      gain.connect(this.effects);
+      [
+        [1, 1],
+        [2.76, 0.18],
+      ].forEach(([ratio, level]) => {
+        const osc = ctx.createOscillator();
+        osc.frequency.value = hz(note) * ratio;
+        const partial = ctx.createGain();
+        partial.gain.value = level;
+        osc.connect(partial).connect(gain);
+        osc.start(start);
+        osc.stop(start + decay + 0.05);
+      });
     });
   }
 
-  /** Soft felt piano: triangle + quiet octave, quick attack, long decay */
-  private piano(
-    out: AudioNode,
-    frequency: number,
-    time: number,
-    volume: number,
-  ): void {
+  /**
+   * Gravitational wave: the "chirp" of two black holes spiralling together, as LIGO's
+   * signals sound when played as audio - a deep tone rising in pitch and loudness ever
+   * faster, cut off at the merger, then the spacetime around it rings down
+   */
+  private chirp(time: number): void {
     const ctx = this.ctx!;
+    const length = 1.9;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    // f(t) ∝ (t_c - t)^(-3/8): sampled as a curve rising faster and faster
+    const curve = new Float32Array(64);
+    for (let i = 0; i < curve.length; i += 1) {
+      const remaining = 1 - (i / (curve.length - 1)) * 0.985;
+      curve[i] = 34 * Math.pow(remaining, -3 / 8);
+    }
+    osc.frequency.setValueCurveAtTime(curve, time, length);
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(volume, time + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + 3.2);
-    gain.connect(out);
-    [
-      [1, 1],
-      [2, 0.22],
-      [3, 0.06],
-    ].forEach(([harmonic, level]) => {
-      const osc = ctx.createOscillator();
-      osc.type = harmonic === 1 ? "triangle" : "sine";
-      osc.frequency.value = frequency * harmonic;
-      const partial = ctx.createGain();
-      partial.gain.value = level;
-      osc.connect(partial).connect(gain);
-      osc.start(time);
-      osc.stop(time + 3.3);
-    });
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(0.06, time + length * 0.55);
+    gain.gain.exponentialRampToValueAtTime(0.32, time + length);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + length + 0.5);
+    const tone = ctx.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.value = 900;
+    osc.connect(tone).connect(gain).connect(this.effects);
+    osc.start(time);
+    osc.stop(time + length + 0.6);
+    // The ripple sweeping past: a soft, very low swell of the whole sky
+    this.sweep(time + length - 0.1, 2.6, 46, 30, 0.3);
+    this.whoosh(time + length - 0.2, 2.2, 1200, 160, 0.09, 0.8);
   }
 
   /* ------------------------------------------------------------- helpers */
@@ -738,7 +950,7 @@ class CosmicSound {
   private resume(): void {
     const ctx = this.ctx;
     if (!ctx || this.muted || this.external || document.hidden) return;
-    void ctx.resume();
+    void ctx.resume().catch(() => undefined);
     this.ramp(this.silence.gain, 1, 1.5); // fades in, never a sudden start
   }
 

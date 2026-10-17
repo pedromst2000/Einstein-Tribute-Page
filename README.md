@@ -36,7 +36,7 @@
 
 ## :bulb: Overview
 
-**Einstein Tribute Page** is a landing page about Albert Einstein (1879–1955): his biography, an animated timeline of his discoveries, documentaries and his legacy.
+**Einstein Tribute Page** is a landing page about Albert Einstein (1879–1955): his biography, an animated timeline of his life (with the source of every photo), six of his theories with their equations, sources and experimental confirmations, documentaries and his legacy.
 
 The page sits inside a 3D universe. Visitors can look around the sky, click a black hole or a galaxy to zoom into it, or switch to the universe view to explore it without the page in front.
 
@@ -46,13 +46,16 @@ It is a front-end project (no backend), available in six languages and installab
 
 |     | Feature                   | Details                                                                                                                      |
 | --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 🕳️  | **Black holes**           | Rendered in a shader with gravitational lensing and an accretion disk; the camera shakes as you get closer                   |
+| 🕳️  | **Black holes**           | Sgr A\*, M87\*, TON 618 and Cygnus X-1, raytraced with gravitational lensing, accretion disks and jets                       |
 | 🌌  | **Explorable galaxies**   | The Milky Way, Andromeda, Whirlpool, Sombrero, Pinwheel, Centaurus A and dozens of spiral, elliptical and irregular galaxies |
+| ☁️  | **Nebulae**               | Emission, reflection, supernova remnant and planetary nebulae across the sky                                                 |
+| 📜  | **Theories**              | Six exhibits: equation, symbols, publication and confirmation dates, and two sources each                                    |
 | 🔭  | **Universe view**         | Hides the page to explore the sky, with zoom buttons, mouse wheel, double click or pinch                                     |
-| 🎧  | **Sound**                 | Background ambience, scroll sound and music when zooming in, with mute and volume control                                    |
+| 🎧  | **Sound**                 | Cosmic dust ambience, music in the universe view and near black holes, sound effects, mute and volume control                |
+| 🎮  | **Graphics settings**     | Game-like presets (auto, high, balanced, low) and options for resolution, detail, effects, animations, glass and fps         |
 | ✨  | **Scroll animations**     | Star tunnel, content reveals, a comet along the timeline and gravitational waves across the sky                              |
 | 🌍  | **Six languages**         | English, Português, Español, Français, Deutsch and Italiano, each with its own URL                                           |
-| 📲  | **Installable app (PWA)** | Can be installed on phones and computers; works offline except for the videos                                                |
+| 📲  | **Installable app (PWA)** | Can be installed on phones and computers; without a connection, a branded offline page opens and reconnects by itself        |
 
 ## :sparkles: UI Preview
 
@@ -111,11 +114,13 @@ push to master ──► CI (lint, tests, build) ──► Render deploys ──
 
 ## :handshake: Contributing
 
-Suggestions and fixes are welcome:
-[report a bug](https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=bug&template=bug_report.md) ·
-[request a feature](https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=enhancement&template=feature_request.md).
+Only collaborators invited by the author can work on the original repository (branches and Pull Requests).
+Anyone can still help by [reporting a bug](https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=bug&template=bug_report.md) or
+[suggesting a feature](https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=enhancement&template=feature_request.md).
 
-1. Fork the repository and create a branch: `git checkout -b <type>/<description>`
+Invited collaborators:
+
+1. Create a branch: `git checkout -b <type>/<description>`
 2. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, …)
 3. Check that `npm run lint:all`, `npm test` and `npm run build` pass
 4. Open a Pull Request (with screenshots for visual changes)
@@ -138,13 +143,13 @@ Full terms in [LICENSE](LICENSE).
 
 ## :musical_note: Music
 
-| When                      | Track                                                                                                 | License                                                 |
-| ------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Zooming into a black hole | ["Interstellar"](https://pixabay.com/music/instrumental-interstellar-582594/) by QuentinGaming        | [Pixabay](https://pixabay.com/service/license-summary/) |
-| Zooming into a galaxy     | ["Interstellar Piano"](https://pixabay.com/music/main-title-interstellar-piano-157094/) by Ivan_Luzan | [Pixabay](https://pixabay.com/service/license-summary/) |
-| Background and scroll     | Generated in the browser                                                                              | Part of this project                                    |
+| When                      | Track                                                                                          | License                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Zooming into a black hole | ["Interstellar"](https://pixabay.com/music/instrumental-interstellar-582594/) by QuentinGaming | [Pixabay](https://pixabay.com/service/license-summary/) |
+| Universe view             | ["Sci-Fi Ambient"](https://pixabay.com/pt/music/ambiente-sci-fi-ambient-587603/) by AtlasAudio | [Pixabay](https://pixabay.com/service/license-summary/) |
+| Background and scroll     | Generated in the browser                                                                       | Part of this project                                    |
 
-Both tracks are original pieces inspired by the film _Interstellar_; the film's soundtrack by Hans Zimmer is not used.
+The black hole track is an original piece inspired by the film _Interstellar_; the film’s soundtrack by Hans Zimmer is not used.
 
 <div align="center">
 

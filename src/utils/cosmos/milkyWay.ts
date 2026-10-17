@@ -2,7 +2,9 @@ import {
   BackSide,
   Euler,
   LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
+  RepeatWrapping,
   OrthographicCamera,
   PlaneGeometry,
   Scene,
@@ -49,8 +51,12 @@ const BAKE_FRAGMENT = /* glsl */ `
     float light = (band * (0.35 + 0.95 * clouds) + halo * clouds) * (0.6 + 1.1 * bulge) + bulge * 0.55;
 
     // Dark dust rifts hugging the plane
-    float rift = smoothstep(0.46, 0.66, fbm5(vec3(ring.xy * 7.0, lat * 46.0) + 11.0));
-    light *= 1.0 - 0.82 * rift * exp(-pow((lat - 0.012) / 0.05, 2.0));
+    // (only mildly stretched along the plane and domain-warped: soft, ragged lanes, never
+    // the rectangular blocks a strongly stretched value noise would draw)
+    vec3 q = vec3(ring.xy * 6.0, lat * 18.0) + 11.0;
+    q += vec3(fbm5(q * 0.7), fbm5(q * 0.7 + 4.3), 0.0) * 1.6;
+    float rift = smoothstep(0.44, 0.72, fbm5(q));
+    light *= 1.0 - 0.75 * rift * exp(-pow((lat - 0.012) / 0.055, 2.0));
 
     // Grain of unresolved stars, denser in the band
     float grain = pow(hash21(floor(vUv * vec2(2048.0, 1024.0))), 40.0) * band * 0.35;
@@ -80,12 +86,15 @@ export type MilkyWay = {
 
 export const createMilkyWay = (
   renderer: WebGLRenderer,
+  width: number,
   lowPower: boolean,
 ): MilkyWay => {
-  const width = lowPower ? 1024 : 2048;
+  // Mipmaps (smooth, never grainy when small on screen) and no seam where the sky closes
   const target = new WebGLRenderTarget(width, width / 2, {
-    minFilter: LinearFilter,
+    minFilter: LinearMipmapLinearFilter,
     magFilter: LinearFilter,
+    generateMipmaps: true,
+    wrapS: RepeatWrapping,
     depthBuffer: false,
   });
 

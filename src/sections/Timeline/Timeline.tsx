@@ -7,7 +7,7 @@ import Event from "./components/Event";
 import data from "../../data/data.json";
 import type { TimelineEvent } from "../../types/timeline";
 
-const events: TimelineEvent[] = data.events;
+const events = data.events as TimelineEvent[];
 
 const Timeline: React.FC = () => {
   const { t } = useTranslation();
@@ -26,6 +26,12 @@ const Timeline: React.FC = () => {
   });
   const cometTop = useTransform(progress, (value) => `${value * 100}%`);
   const cometOpacity = useTransform(progress, [0, 0.02, 0.98, 1], [0, 1, 1, 0]);
+  // The drawn part of the rail is revealed (clipped), not stretched: the gradient keeps
+  // the full height of the timeline, so its colours change at the pace of the journey
+  const railClip = useTransform(
+    progress,
+    (value) => `inset(0 0 ${(1 - value) * 100}% 0)`,
+  );
 
   return (
     <div className="flex flex-col items-center justify-center py-[35px] sm-md:py-[52px] lg:py-[60px] 2xl:py-[80px] 4xl:py-[100px] 5xl:py-[120px] gap-[48px] sm-md:gap-[72px] 2xl:gap-[88px] 4xl:gap-[110px] 5xl:gap-[140px]">
@@ -45,8 +51,8 @@ const Timeline: React.FC = () => {
           className="absolute top-0 bottom-0 left-[12px] sm-md:left-1/2 w-[2px] -translate-x-1/2 rounded-full bg-white/8"
         >
           <motion.div
-            className="cosmic-line-vertical size-full origin-top rounded-full"
-            style={{ scaleY: progress }}
+            className="cosmic-line-vertical size-full rounded-full"
+            style={{ clipPath: railClip }}
           />
           {/* Comet: glowing head with a tail pointing up the rail */}
           <motion.div

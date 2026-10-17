@@ -19,6 +19,7 @@ describe("Home page", () => {
       "Home",
       "Biography",
       "Timeline",
+      "Theories",
       "Documentaries",
       "Legacy",
     ]) {
@@ -39,12 +40,24 @@ describe("Home page", () => {
     }
   });
 
-  it("renders the whole timeline with lazy-loaded photos", async () => {
-    renderApp("/en");
-    const photo = await screen.findByAltText("The Miracle Year (1905)");
-    expect(photo).toHaveAttribute("loading", "lazy");
-    for (const year of ["1879", "1905", "1915", "1921", "1955"]) {
-      expect(screen.getByText(year, { selector: "time" })).toBeInTheDocument();
-    }
-  });
+  it(
+    "renders the whole timeline with lazy-loaded photos",
+    { timeout: 20000 },
+    async () => {
+      renderApp("/en");
+      // The timeline is a lazy chunk: on a busy machine it can take more than a second
+      const photo = await screen.findByAltText(
+        "The Miracle Year (1905)",
+        {},
+        { timeout: 15000 },
+      );
+      expect(photo).toHaveAttribute("loading", "lazy");
+      const timeline = within(document.getElementById("timeline")!);
+      for (const year of ["1879", "1905", "1915", "1921", "1955"]) {
+        expect(
+          timeline.getByText(year, { selector: "time" }),
+        ).toBeInTheDocument();
+      }
+    },
+  );
 });

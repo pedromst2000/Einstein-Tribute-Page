@@ -82,7 +82,7 @@ const CosmosExplore: React.FC = () => {
   }, [focused]);
 
   const styles = ACCENT_STYLES[focused?.accent ?? "purple"];
-  const buttonClasses = `flex items-center justify-center size-[40px] 4xl:size-[52px] rounded-full border border-white/15 bg-white/5 text-white transition-colors duration-300 cursor-pointer ${styles.button}`;
+  const buttonClasses = `flex items-center justify-center size-[34px] sm-md:size-[40px] 4xl:size-[52px] rounded-full border border-white/15 bg-white/5 text-white transition-colors duration-300 cursor-pointer ${styles.button}`;
 
   return (
     <AnimatePresence>
@@ -98,7 +98,7 @@ const CosmosExplore: React.FC = () => {
           transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
           // Phones held sideways (short screens): a smaller card on the left half, the
           // object is moved to the right of it by the 3D scene
-          className={`fixed bottom-[16px] left-[16px] right-[16px] sm-md:right-auto sm-md:bottom-[32px] sm-md:left-[32px] lg:left-[100px] 4xl:left-[136px] z-[70] sm-md:max-w-[420px] 4xl:max-w-[560px] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[20px] border bg-slate-950/75 p-[20px] 4xl:p-[28px] backdrop-blur-md [@media(max-height:520px)_and_(orientation:landscape)]:right-auto [@media(max-height:520px)_and_(orientation:landscape)]:bottom-[12px] [@media(max-height:520px)_and_(orientation:landscape)]:left-[12px] [@media(max-height:520px)_and_(orientation:landscape)]:max-w-[44vw] [@media(max-height:520px)_and_(orientation:landscape)]:p-[14px] ${styles.border}`}
+          className={`fixed bottom-[12px] left-[12px] right-[12px] sm-md:right-auto sm-md:bottom-[32px] sm-md:left-[32px] lg:left-[100px] 4xl:left-[136px] z-[70] sm-md:max-w-[420px] 4xl:max-w-[560px] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[18px] sm-md:rounded-[20px] border bg-slate-950/75 p-[14px] sm-md:p-[20px] 4xl:p-[28px] backdrop-blur-md [@media(max-height:520px)_and_(orientation:landscape)]:right-auto [@media(max-height:520px)_and_(orientation:landscape)]:bottom-[12px] [@media(max-height:520px)_and_(orientation:landscape)]:left-[12px] [@media(max-height:520px)_and_(orientation:landscape)]:max-w-[44vw] [@media(max-height:520px)_and_(orientation:landscape)]:p-[14px] ${styles.border}`}
         >
           <span
             aria-hidden="true"
@@ -110,20 +110,20 @@ const CosmosExplore: React.FC = () => {
             {text.type}
           </p>
           <h2
-            className={`mt-[6px] font-neue-montreal-bold text-[22px] leading-[28px] 4xl:text-[30px] 4xl:leading-[38px] ${styles.title}`}
+            className={`mt-[4px] sm-md:mt-[6px] font-neue-montreal-bold text-[18px] leading-[23px] sm-md:text-[22px] sm-md:leading-[28px] 4xl:text-[30px] 4xl:leading-[38px] ${styles.title}`}
           >
             {text.name}
           </h2>
-          <p className="mt-[8px] font-manrope-regular text-[14px] leading-[22px] 4xl:text-[18px] 4xl:leading-[28px] text-slate-300">
+          <p className="mt-[6px] sm-md:mt-[8px] font-manrope-regular text-[12.5px] leading-[19px] sm-md:text-[14px] sm-md:leading-[22px] 4xl:text-[18px] 4xl:leading-[28px] text-slate-300">
             {text.fact}
           </p>
 
-          <div className="mt-[16px] flex items-center gap-[10px]">
+          <div className="mt-[12px] sm-md:mt-[16px] flex items-center gap-[8px] sm-md:gap-[10px]">
             <button
               ref={backRef}
               type="button"
               onClick={() => window.dispatchEvent(new Event(COSMOS_EXIT_EVENT))}
-              className="flex items-center gap-[8px] h-[40px] 4xl:h-[52px] rounded-full border border-amber-500/50 bg-amber-500/10 px-[14px] font-manrope-semibold text-[13px] 4xl:text-[17px] text-amber-300 transition-colors duration-300 hover:bg-amber-500/20 cursor-pointer"
+              className="flex items-center gap-[8px] h-[34px] sm-md:h-[40px] 4xl:h-[52px] rounded-full border border-amber-500/50 bg-amber-500/10 px-[12px] sm-md:px-[14px] font-manrope-semibold text-[12px] sm-md:text-[13px] 4xl:text-[17px] text-amber-300 transition-colors duration-300 hover:bg-amber-500/20 cursor-pointer"
             >
               <ArrowLeft aria-hidden="true" className="size-[16px]" />
               {t("cosmos.explore.back")}

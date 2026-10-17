@@ -8,11 +8,13 @@ import Hero from "../../sections/Hero/Hero";
 import Bio from "../../sections/Bio/Bio";
 import Footer from "../../sections/Footer/Footer";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+import { useIdleMount } from "../../hooks/useIdleMount";
 import { FRAME, PAGE_GUTTER } from "../../utils/layout";
 
 // Below-the-fold sections load as separate chunks: the hero renders first (faster LCP,
 // shorter main-thread tasks) and the rest streams in right after
 const Timeline = lazy(() => import("../../sections/Timeline/Timeline"));
+const Papers = lazy(() => import("../../sections/Papers/Papers"));
 const Documentaries = lazy(
   () => import("../../sections/Documentaries/Documentaries"),
 );
@@ -25,6 +27,8 @@ const SECTION_CLASSES =
 const Home: React.FC = () => {
   const { t } = useTranslation();
   useDocumentTitle(t("meta.title"), { description: t("meta.description") });
+  // The sections below the fold mount once the first screen is painted (faster start)
+  const showRest = useIdleMount();
 
   return (
     <div className="relative min-h-screen universe-radial overflow-x-hidden">
@@ -53,27 +57,44 @@ const Home: React.FC = () => {
             aria-label={t("nav.timeline")}
             className={SECTION_CLASSES}
           >
-            <Suspense fallback={null}>
-              <Timeline />
-            </Suspense>
+            {showRest && (
+              <Suspense fallback={null}>
+                <Timeline />
+              </Suspense>
+            )}
+          </section>
+          <section
+            id="papers"
+            aria-label={t("nav.papers")}
+            className={SECTION_CLASSES}
+          >
+            {showRest && (
+              <Suspense fallback={null}>
+                <Papers />
+              </Suspense>
+            )}
           </section>
           <section
             id="documentaries"
             aria-label={t("nav.documentaries")}
             className={SECTION_CLASSES}
           >
-            <Suspense fallback={null}>
-              <Documentaries />
-            </Suspense>
+            {showRest && (
+              <Suspense fallback={null}>
+                <Documentaries />
+              </Suspense>
+            )}
           </section>
           <section
             id="epilogue"
             aria-label={t("nav.epilogue")}
             className={SECTION_CLASSES}
           >
-            <Suspense fallback={null}>
-              <Epilogue />
-            </Suspense>
+            {showRest && (
+              <Suspense fallback={null}>
+                <Epilogue />
+              </Suspense>
+            )}
           </section>
         </div>
       </main>

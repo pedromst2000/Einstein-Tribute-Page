@@ -163,6 +163,7 @@ footer,
   touch-action: none;
 }
 
+.cosmos-explore .cosmos-compact-controls,
 .cosmos-explore header,
 .cosmos-explore main,
 .cosmos-explore footer,
@@ -231,4 +232,41 @@ footer,
 .volume-slider:focus-visible {
   outline: 2px solid #60a5fa;
   outline-offset: 4px;
+}
+
+/*
+ * Glass effect off (graphics settings, also part of the low preset): no blur.
+ * backdrop-filter re-blurs the moving universe behind every panel on each frame - the
+ * main cause of slow scrolling on weak phones. Panels turn a little more opaque instead.
+ */
+.no-glass *,
+.no-glass *::before,
+.no-glass *::after {
+  backdrop-filter: none !important;
+}
+
+.no-glass [role="dialog"],
+.no-glass [role="region"] {
+  background-color: rgb(2 6 23 / 92%);
+}
+
+/* The floating header keeps its shape and hairline border, on a near-opaque fill (at the
+   top of the page it stays transparent, as with the glass) */
+.no-glass .header-glass {
+  background:
+    linear-gradient(rgb(4 7 22 / 94%), rgb(4 7 22 / 94%)) padding-box,
+    linear-gradient(
+        90deg,
+        rgb(139 92 246 / 45%),
+        rgb(59 130 246 / 35%) 50%,
+        rgb(245 158 11 / 40%)
+      )
+      border-box;
+}
+
+/* Page animations off (graphics settings): the CSS loops of the content stand still */
+.motion-off main *,
+.motion-off main *::before,
+.motion-off main *::after {
+  animation: none !important;
 }

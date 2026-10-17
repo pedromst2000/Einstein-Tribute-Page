@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { useMotionLevel } from "./useMotionLevel";
 import {
   useScroll,
   useSpring,
@@ -15,17 +16,25 @@ type BlackHoleOptions = {
   tilt?: number;
 };
 
+type Value<T> = MotionValue<T> | T;
+
 export type BlackHoleStyle = {
-  opacity: MotionValue<number>;
-  x: MotionValue<number>;
-  y: MotionValue<number>;
-  scaleX: MotionValue<number>;
-  scaleY: MotionValue<number>;
-  rotate: MotionValue<number>;
-  filter: MotionValue<string>;
-  rotateX?: MotionValue<number>;
+  opacity: Value<number>;
+  x: Value<number>;
+  y: Value<number>;
+  scaleX: Value<number>;
+  scaleY: Value<number>;
+  rotate: Value<number>;
+  filter: Value<string>;
+  rotateX?: Value<number>;
   transformPerspective?: number;
 };
+
+/**
+ * Neutral values: switching to a lighter level must reset what the full animation left
+ * on the element (Motion does not clear a style that is simply no longer passed)
+ */
+const STILL = { scaleX: 1, scaleY: 1, rotate: 0, filter: "none", rotateX: 0 };
 
 const SPRING = { stiffness: 140, damping: 26, restDelta: 0.001 };
 
@@ -61,6 +70,11 @@ export const useBlackHoleScroll = (
   );
 
   const rotateX = useTransform(entered, [0, 1], [tilt, 0]);
+  // Graphics settings: "reduced" keeps the fade and slide only (no blur filter, no
+  // squeeze or 3D turn to repaint), "off" leaves everything in place
+  const motion = useMotionLevel();
+  if (motion === "off") return { ...STILL, opacity: 1, x: 0, y: 0 };
+  if (motion === "reduced") return { ...STILL, opacity, x, y };
   const style = { opacity, x, y, scaleX, scaleY, rotate, filter };
 
   // Perspective only when there is a 3D entrance (no permanent transform otherwise)

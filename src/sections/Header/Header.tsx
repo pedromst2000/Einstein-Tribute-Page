@@ -19,6 +19,7 @@ const NAV_SECTIONS = [
   "home",
   "bio",
   "timeline",
+  "papers",
   "documentaries",
   "epilogue",
 ] as const;
@@ -59,7 +60,7 @@ const Header: React.FC = () => {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 pt-[16px] sm-md:pt-[20px] 4xl:pt-[30px] 5xl:pt-[40px] ${PAGE_GUTTER}`}
+      className={`fixed top-0 inset-x-0 z-50 pt-[24px] sm-md:pt-[30px] 4xl:pt-[42px] 5xl:pt-[56px] ${PAGE_GUTTER}`}
     >
       <div
         className={`${FRAME} transition-[background-color,box-shadow,border-color,border-radius] duration-500 ${

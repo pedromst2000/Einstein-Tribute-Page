@@ -5,12 +5,38 @@
     "notFoundTitle": "404 · Verloren in der Raumzeit | Einstein-Hommage"
   },
   "loader": {
-    "label": "Die Raumzeit krümmt sich…"
+    "label": "Die Raumzeit krümmt sich…",
+    "didYouKnow": "Wusstest du?",
+    "skip": "Intro überspringen",
+    "steps": [
+      "Die Raumzeit krümmt sich…",
+      "Synchronisiere Uhren mit Lichtgeschwindigkeit…",
+      "Zähle Photonen…",
+      "Füttere die Schwarzen Löcher…",
+      "Kalibriere Gravitationslinsen…",
+      "Entwirre die Quantenverschränkung…",
+      "Stimme die Geige…",
+      "Poliere die Galaxien…",
+      "Zünde die Sterne an…"
+    ],
+    "facts": [
+      "Einstein erhielt den Nobelpreis nicht für die Relativitätstheorie, sondern für die Erklärung des photoelektrischen Effekts.",
+      "GPS-Satelliten korrigieren die Relativität - sonst würden die Positionen um etwa 10 km pro Tag abweichen.",
+      "Einstein spielte sein Leben lang Geige; er nannte seine Geige „Lina“.",
+      "1905 veröffentlichte er mit 26 Jahren vier Arbeiten, die die Physik veränderten - neben seiner Arbeit im Patentamt.",
+      "Nach E = mc² steckt in einem einzigen Gramm Materie so viel Energie wie in etwa 21 Kilotonnen TNT.",
+      "Schwarze Löcher sind eine Vorhersage seiner Theorie - doch er bezweifelte, dass es sie wirklich gibt.",
+      "1952 bot man ihm die Präsidentschaft Israels an; er lehnte ab.",
+      "Er sagte 1916 Gravitationswellen voraus; nachgewiesen wurden sie ein Jahrhundert später, 2015."
+    ],
+    "tagline": "Eine Reise durch die Raumzeit",
+    "soundHint": "Tippe irgendwo, um den Ton einzuschalten"
   },
   "nav": {
     "home": "Start",
     "bio": "Biografie",
     "timeline": "Zeitleiste",
+    "papers": "Theorien",
     "documentaries": "Dokumentationen",
     "epilogue": "Vermächtnis",
     "mainNavigation": "Hauptnavigation",
@@ -53,10 +79,15 @@
   "timeline": {
     "titleWhite": "Eine Reise durch",
     "titleColored": "die Raumzeit",
+    "photo": "Foto",
     "events": {
       "1879": {
         "title": "Geboren in Ulm",
         "description": "Ein Kind kommt zur Welt, das eines Tages unser Verständnis des Universums verändern wird."
+      },
+      "1884": {
+        "title": "Der Kompass",
+        "description": "Mit fünf Jahren, krank im Bett, bekommt er einen Kompass. Die Nadel dreht sich immer nach Norden, bewegt von etwas Unsichtbarem - ein Staunen, das er nie vergaß."
       },
       "1896": {
         "title": "Polytechnikum Zürich",
@@ -66,13 +97,29 @@
         "title": "Stille Anfänge",
         "description": "Im Berner Patentamt entwickelt Einstein Ideen, die die klassische Physik herausfordern."
       },
+      "1903": {
+        "title": "Heirat mit Mileva",
+        "description": "In Bern heiratet er Mileva Marić, seine Physik-Kommilitonin am Polytechnikum Zürich und Partnerin seiner frühen Ideen."
+      },
       "1905": {
         "title": "Das Wunderjahr",
         "description": "In nur einem Jahr veröffentlicht er vier Arbeiten, darunter die spezielle Relativitätstheorie und E = mc²."
       },
+      "1909": {
+        "title": "Erste Professur",
+        "description": "Vier Jahre nach seinem Wunderjahr verlässt er das Patentamt: Die Universität Zürich ernennt ihn zum Professor für theoretische Physik."
+      },
+      "1914": {
+        "title": "Berlin",
+        "description": "Planck holt ihn nach Berlin an die Preußische Akademie. Frei von Lehrverpflichtungen widmet er sich der Gravitation - und der allgemeinen Relativitätstheorie."
+      },
       "1915": {
         "title": "Allgemeine Relativitätstheorie",
         "description": "Einstein stellt die Allgemeine Relativitätstheorie vor und beschreibt die Gravitation als gekrümmte Raumzeit."
+      },
+      "1917": {
+        "title": "Der Keim des Lasers",
+        "description": "Als er untersucht, wie Atome Licht aufnehmen und abgeben, entdeckt er die stimulierte Emission. Vierzig Jahre später entsteht daraus der Laser."
       },
       "1919": {
         "title": "Licht wird gekrümmt, Ruhm steigt",
@@ -82,9 +129,29 @@
         "title": "Nobelpreis",
         "description": "Ausgezeichnet für den photoelektrischen Effekt, erhält sein Genie weltweite Anerkennung."
       },
+      "1924": {
+        "title": "Ein Neuer Zustand der Materie",
+        "description": "Aufbauend auf Satyendra Nath Bose sagt er voraus, dass Atome nahe dem absoluten Nullpunkt zu einem einzigen „Superatom“ verschmelzen. Erstmals beobachtet wurde es 1995."
+      },
+      "1925": {
+        "title": "Reise nach Südamerika",
+        "description": "Er bereist Argentinien, Uruguay und Brasilien. In Rio dankt er dem brasilianischen Himmel: Die Sonnenfinsternis von 1919, gesehen in Sobral, hatte seine Theorie bestätigt."
+      },
+      "1927": {
+        "title": "Die Solvay-Debatten",
+        "description": "In Brüssel treffen sich die größten Physiker der Welt. Gegen Niels Bohr lehnt Einstein ein vom Zufall regiertes Universum ab."
+      },
+      "1931": {
+        "title": "Ein Star in Hollywood",
+        "description": "Während er am Caltech lehrt, begleitet er Charlie Chaplin zur Premiere von Lichter der Großstadt - die Menge jubelt beiden zu."
+      },
       "1933": {
         "title": "Neues Leben in Amerika",
         "description": "Auf der Flucht vor Nazi-Deutschland lässt sich Einstein in Princeton nieder und forscht im Exil weiter."
+      },
+      "1935": {
+        "title": "Spukhafte Fernwirkung",
+        "description": "Mit Podolsky und Rosen argumentiert er, die Quantenmechanik sei unvollständig. Das Paradoxon enthüllt die Verschränkung, das Herz der Quantencomputer."
       },
       "1939": {
         "title": "Brief an Roosevelt",
@@ -94,11 +161,119 @@
         "title": "Eine neue Staatsbürgerschaft",
         "description": "Einstein wird amerikanischer Staatsbürger — ein neues Kapitel fern der Heimat."
       },
+      "1952": {
+        "title": "Eine Abgelehnte Präsidentschaft",
+        "description": "Israel bietet ihm das Amt des Präsidenten an. Er lehnt ab: Ihm fehle die Eignung für den Umgang mit Menschen und für Amtsgeschäfte."
+      },
       "1955": {
         "title": "Das letzte Kapitel",
         "description": "Er stirbt in Princeton und hinterlässt ein Vermächtnis, das Physik und Denken neu geprägt hat."
       }
     }
+  },
+  "papers": {
+    "titleWhite": "Die Ideen, die",
+    "titleColored": "Die Physik Veränderten",
+    "intro": "Sechs Ideen, die die Physik neu schrieben - jede mit ihrer Gleichung, dem Jahr, in dem Einstein sie veröffentlichte, und dem Jahr, in dem ein Experiment sie bestätigte.",
+    "exhibit": "Exponat",
+    "legend": "Was die Symbole bedeuten",
+    "source": "Quellen",
+    "milestones": "Von der Arbeit zum Beweis",
+    "items": {
+      "photoelectric": {
+        "title": "Photoelektrischer Effekt",
+        "tagline": "Licht kommt in Quanten",
+        "idea": "Licht trägt seine Energie in Paketen, heute Photonen genannt, jedes mit der Energie hf. Ein Photon kann ein Elektron aus einem Metall lösen, wenn seine Energie die Austrittsarbeit des Metalls erreicht oder übersteigt. Unterhalb der Grenzfrequenz reicht helleres Licht nicht aus, um Elektronen freizusetzen.",
+        "symbols": [
+          "maximale kinetische Energie eines austretenden Elektrons",
+          "Plancksches Wirkungsquantum",
+          "Frequenz des Lichts",
+          "Austrittsarbeit des Metalls"
+        ],
+        "note": "Gilt für hf ≥ φ: darunter verlässt kein Elektron das Metall.",
+        "publishedLabel": "Veröffentlicht",
+        "published": "9. Juni",
+        "confirmedLabel": "Bestätigt",
+        "confirmedBy": "Robert Millikan"
+      },
+      "brownian": {
+        "title": "Brownsche Bewegung",
+        "tagline": "Ein Beweis für die Existenz der Atome",
+        "idea": "Winzige, im Wasser schwebende Teilchen zittern, weil seine Moleküle ständig gegen sie stoßen. Einstein zeigte, dass eine statistische Analyse dieser Bewegung die Avogadro-Zahl abschätzen lässt - ein Beitrag zum Nachweis, dass Atome und Moleküle existieren.",
+        "symbols": [
+          "mittlere quadratische Verschiebung entlang einer Achse",
+          "Diffusionskoeffizient der Teilchen",
+          "verstrichene Zeit"
+        ],
+        "note": "Entlang einer Achse; in drei Dimensionen ⟨r^{2}⟩ = 6Dt.",
+        "publishedLabel": "Veröffentlicht",
+        "published": "18. Juli",
+        "confirmedLabel": "Bestätigt",
+        "confirmedBy": "Jean Perrin"
+      },
+      "special": {
+        "title": "Spezielle Relativitätstheorie",
+        "tagline": "Bewegte Uhren gehen langsamer",
+        "idea": "Die Lichtgeschwindigkeit im Vakuum ist für jeden Inertialbeobachter gleich. Eine Uhr, die sich relativ zu dir bewegt, geht gemessen langsamer als eine in deinem Bezugssystem ruhende Uhr.",
+        "symbols": [
+          "Zeitintervall, gemessen im Bezugssystem, in dem sich die Uhr bewegt",
+          "Lorentz-Faktor",
+          "Eigenzeit der bewegten Uhr"
+        ],
+        "note": "γ = 1/√(1 − v^{2}/c^{2}): fast 1 bei Alltagsgeschwindigkeiten, größer nahe c.",
+        "publishedLabel": "Veröffentlicht",
+        "published": "26. September",
+        "confirmedLabel": "Zeitdilatation getestet",
+        "confirmedBy": "Ives & Stilwell"
+      },
+      "massEnergy": {
+        "title": "Äquivalenz von Masse und Energie",
+        "tagline": "Masse hat eine Ruheenergie",
+        "idea": "Ein Körper der Masse m besitzt die Ruheenergie E = mc². Weil c² so groß ist, kann ein kleiner Massenunterschied einer gewaltigen freigesetzten Energie entsprechen, wie bei Kernreaktionen.",
+        "symbols": [
+          "Ruheenergie des Körpers",
+          "Masse des Körpers",
+          "Lichtgeschwindigkeit im Vakuum (≈ 300 000 km/s)"
+        ],
+        "note": "Die Gesamtenergie eines bewegten Körpers enthält auch seine kinetische Energie; die Ruheenergie ist E_{0} = mc^{2}.",
+        "publishedLabel": "Veröffentlicht",
+        "published": "21. November",
+        "confirmedLabel": "Bestätigt",
+        "confirmedBy": "Cockcroft & Walton"
+      },
+      "general": {
+        "title": "Allgemeine Relativitätstheorie",
+        "tagline": "Schwerkraft ist gekrümmte Raumzeit",
+        "idea": "Materie und Energie krümmen Raum und Zeit, und diese Geometrie lenkt die Bewegung der Körper und sogar des Lichts: Was wir als Schwerkraft spüren, ist die Krümmung selbst.",
+        "symbols": [
+          "Einstein-Tensor: geometrische Information über die Krümmung der Raumzeit",
+          "Newtonsche Gravitationskonstante",
+          "Lichtgeschwindigkeit im Vakuum",
+          "Energie-Impuls-Tensor: Materie und Energie"
+        ],
+        "note": "Form ohne kosmologische Konstante. Mit diesem Term enthält die Gleichung zusätzlich Λg_{μν} auf der geometrischen Seite.",
+        "publishedLabel": "Veröffentlicht",
+        "published": "25. November, vor der Preußischen Akademie",
+        "confirmedLabel": "Erster Beobachtungsnachweis",
+        "confirmedBy": "Dyson, Eddington & Davidson"
+      },
+      "waves": {
+        "title": "Gravitationswellen",
+        "tagline": "Wellen in der Raumzeit",
+        "idea": "Systeme beschleunigt bewegter Massen können Wellen in der Raumzeit erzeugen, die sich mit Lichtgeschwindigkeit ausbreiten. Einstein sagte sie im Rahmen der Allgemeinen Relativitätstheorie voraus; 2015 wies LIGO erstmals direkt Wellen aus der Verschmelzung zweier Schwarzer Löcher nach.",
+        "symbols": [
+          "d’Alembert-Operator (Wellenoperator)",
+          "spurumgekehrte Metrikstörung"
+        ],
+        "note": "Linearisierte Theorie, im Vakuum und in Lorenz-Eichung.",
+        "publishedLabel": "Theoretische Vorhersage",
+        "published": "Einstein",
+        "confirmedLabel": "Erster direkter Nachweis",
+        "confirmedBy": "LIGO, 14. September 2015 · bekannt gegeben 2016"
+      }
+    },
+    "sourceTheory": "Theorie",
+    "sourceConfirmation": "Experimenteller Nachweis"
   },
   "documentaries": {
     "titleWhite": "Durch die",
@@ -115,6 +290,22 @@
       "genius": "Ein Porträt des Mannes hinter den Gleichungen, von Münchner Klassenzimmern bis nach Princeton.",
       "story": "Einsteins ganzes Leben, erzählt in dreißig Minuten.",
       "relativity": "Die Allgemeine Relativitätstheorie erklärt: wie Masse Raum und Zeit krümmt."
+    },
+    "nowShowing": "Jetzt im Programm",
+    "watchHere": "Hier ansehen",
+    "topics": {
+      "nova": "Gedankenexperimente",
+      "universe": "Allgemeine Relativität",
+      "genius": "Biografie",
+      "story": "Biografie",
+      "relativity": "Allgemeine Relativität"
+    },
+    "titles": {
+      "nova": "In Einsteins Kopf",
+      "universe": "Einsteins Universum: die Allgemeine Relativitätstheorie verstehen",
+      "genius": "Im Kopf eines Genies: das Leben von Albert Einstein",
+      "story": "Wer War Albert Einstein",
+      "relativity": "Einsteins Allgemeine Relativitätstheorie Erklärt"
     }
   },
   "epilogue": {
@@ -122,7 +313,79 @@
     "quote": "Das Wichtigste ist, nicht aufzuhören zu fragen. Die Neugier hat ihren eigenen Grund zu existieren.",
     "author": "Albert Einstein",
     "note": "Eine Hommage an den Geist, der den Kosmos neu erdachte",
-    "system": "Drei Atome, die eine weiße Sonne umkreisen"
+    "system": "Drei Atome, die eine weiße Sonne umkreisen",
+    "titleWhite": "Ein Vermächtnis, das",
+    "titleColored": "Unsere Welt Prägt",
+    "intro": "Seine Ideen stehen nicht nur in Physikbüchern: Sie stecken in deinem Handy, in Krankenhäusern und im Strom, den du jeden Tag nutzt.",
+    "nobel": {
+      "label": "Nobelpreis für Physik",
+      "title": "Nobelpreis für Physik 1921",
+      "awarded": "Verliehen im November 1922 - der Preis von 1921 war ein Jahr zurückgestellt worden.",
+      "motivation": "Für seine Verdienste um die theoretische Physik, insbesondere für seine Entdeckung des Gesetzes des photoelektrischen Effekts",
+      "attribution": "Offizielle Begründung des Preises · NobelPrize.org",
+      "cta": "Mehr auf NobelPrize.org",
+      "newTab": "öffnet in einem neuen Tab"
+    },
+    "everyday": "Einstein im Alltag",
+    "impact": {
+      "gps": {
+        "title": "GPS und Karten",
+        "idea": "Relativität in deiner Tasche",
+        "text": "Das GPS deines Handys hängt von Atomuhren an Bord der Satelliten ab. Weil Geschwindigkeit und Schwerkraft den Gang dieser Uhren verändern - insgesamt um etwa 38 Mikrosekunden pro Tag -, wendet GPS von Einstein vorhergesagte Korrekturen an. Ohne sie würden sich Positionsfehler schnell aufsummieren.",
+        "stat": "≈ 10 km",
+        "statLabel": "möglicher Fehler pro Tag ohne relativistische Korrekturen"
+      },
+      "laser": {
+        "title": "Laser",
+        "idea": "Eine Idee, die das Licht verstärkte",
+        "text": "1917 beschrieb Einstein, wie Licht ein Atom anregen kann, ein weiteres Photon mit gleichen Eigenschaften auszusenden. Jahrzehnte später machte dieses Prinzip - mit der Arbeit vieler Forscher - den Laser möglich, der heute in Kassenscannern, in der Chirurgie, in der Industrie und in der Glasfaserkommunikation steckt.",
+        "stat": "1960",
+        "statLabel": "der erste funktionierende Laser wird gebaut"
+      },
+      "camera": {
+        "title": "Handykameras",
+        "idea": "Licht wird zum Bild",
+        "text": "Einstein zeigte, dass Licht Energie in Paketen überträgt, den Photonen. In den Sensoren digitaler Kameras erzeugt das Licht auf Millionen Pixeln elektrische Signale, die in Daten und schließlich in ein Foto umgewandelt werden.",
+        "stat": "1905",
+        "statLabel": "das Jahr von Einsteins Quantenerklärung des Lichts"
+      },
+      "solar": {
+        "title": "Solarzellen",
+        "idea": "Licht wird zu Strom",
+        "text": "Einstein half zu zeigen, wie Licht Energie in Paketen überträgt, den Photonen. In Solarzellen geben Photonen ihre Energie an Elektronen eines Halbleiters ab (der photovoltaische Effekt) und erzeugen so Strom.",
+        "stat": "≈ 7 %",
+        "statLabel": "des weltweiten Stroms kam 2024 von der Sonne"
+      },
+      "pet": {
+        "title": "Medizinische Untersuchungen",
+        "idea": "Masse entspricht Energie",
+        "text": "Bei einer PET-Untersuchung trifft ein Positron auf ein Elektron, beide vernichten sich und ihre Energie wird zu zwei Gammaphotonen. Detektoren registrieren diese Photonen und erstellen Bilder, die Ärzten helfen, Veränderungen im Körper zu erkennen.",
+        "stat": "E = mc²",
+        "statLabel": "die Äquivalenz von Masse und Energie am Werk"
+      },
+      "nuclear": {
+        "title": "Kernenergie",
+        "idea": "Ein kleiner Unterschied, gewaltige Energie",
+        "text": "Bei einer Kernspaltung haben die Endprodukte etwas weniger Masse als die Kerne und Teilchen zu Beginn. Dieser Unterschied wird nach Einsteins Beziehung als Energie frei.",
+        "stat": "≈ 9 %",
+        "statLabel": "des weltweiten Stroms kam 2024 aus Kernkraft"
+      }
+    },
+    "honours": {
+      "element": {
+        "value": "Es-99",
+        "label": "Einsteinium, das nach ihm benannte chemische Element (entdeckt 1952)"
+      },
+      "century": {
+        "value": "1999",
+        "label": "Person des Jahrhunderts des Magazins TIME"
+      },
+      "year": {
+        "value": "2005",
+        "label": "Internationales Jahr der Physik, ein Jahrhundert nach dem Wunderjahr"
+      }
+    },
+    "source": "Quelle"
   },
   "footer": {
     "rights": "Einstein Tribute Page · Pedro Teixeira. Alle Rechte vorbehalten.",
@@ -168,10 +431,6 @@
         "name": "M87*",
         "fact": "Das erste jemals fotografierte Schwarze Loch (2019). Sein Schatten stimmt mit Einsteins Gleichungen überein."
       },
-      "cygX1": {
-        "name": "Cygnus X-1",
-        "fact": "Das erste identifizierte Schwarze Loch (1971); es saugt Gas von einem blauen Überriesen ab."
-      },
       "ton618": {
         "name": "TON 618",
         "fact": "Eines der massereichsten bekannten Schwarzen Löcher: etwa 40 Milliarden Sonnenmassen."
@@ -203,6 +462,10 @@
       "centaurusA": {
         "name": "Centaurus A (NGC 5128)",
         "fact": "Eine riesige elliptische Galaxie, die eine Spiralgalaxie verschluckt hat: Das dunkle Staubband sind ihre Überreste. Ihr zentrales Schwarzes Loch stößt Jets von einer Million Lichtjahren aus."
+      },
+      "cygX1": {
+        "name": "Cygnus X-1",
+        "fact": "Das erste je identifizierte Schwarze Loch (Anfang der 1970er): etwa 21 Sonnenmassen, es saugt Gas von seinem Begleiter ab, einem blauen Überriesen."
       }
     },
     "wave": {
@@ -229,5 +492,110 @@
     "enter": "Universum ansehen",
     "exit": "Zurück zur Seite",
     "toolbar": "Steuerung der Universumsansicht"
+  },
+  "graphics": {
+    "open": "Grafikeinstellungen",
+    "close": "Schließen",
+    "title": "Grafikeinstellungen",
+    "intro": "Wie die Videooptionen eines Spiels: Niedrigere Einstellungen behalten dasselbe Universum und denselben Inhalt, mit weniger Arbeit für langsamere Geräte.",
+    "preset": "Voreinstellung",
+    "custom": "Benutzerdefiniert",
+    "presets": {
+      "auto": {
+        "name": "Automatisch",
+        "description": "Für dieses Gerät gewählt: {{detected}}."
+      },
+      "high": {
+        "name": "Hoch",
+        "description": "Volle Details und alle Effekte, ohne fps-Grenze."
+      },
+      "balanced": {
+        "name": "Ausgewogen",
+        "description": "Weniger Partikel und Himmelseffekte, einfache Animationen, 60 fps."
+      },
+      "low": {
+        "name": "Niedrig",
+        "description": "Am leichtesten: stilles, verpixeltes Universum, ohne Effekte und Glas, 30 fps."
+      }
+    },
+    "sections": {
+      "display": "Anzeige",
+      "universe": "Universum",
+      "interface": "Oberfläche"
+    },
+    "resolution": {
+      "name": "Render-Auflösung",
+      "description": "Pixel, mit denen der 3D-Himmel gezeichnet wird. Niedrig zeichnet große, scharfe Pixel wie ein Retro-Spiel.",
+      "levels": {
+        "high": "Hoch",
+        "balanced": "Mittel",
+        "low": "Niedrig (Retro)"
+      }
+    },
+    "universe": {
+      "name": "Detail des Universums",
+      "description": "Partikel von Sternen, Staub und Galaxien, Himmelstexturen und das Raytracing der Schwarzen Löcher. Niedrig lässt den Himmel stillstehen.",
+      "levels": {
+        "high": "Hoch",
+        "balanced": "Ausgewogen",
+        "low": "Niedrig"
+      }
+    },
+    "effects": {
+      "name": "Himmelseffekte",
+      "description": "Sternschnuppen, Meteorschauer, Gravitationswellen und der Scroll-Tunnel.",
+      "levels": {
+        "full": "Voll",
+        "reduced": "Reduziert",
+        "off": "Aus"
+      }
+    },
+    "motion": {
+      "name": "Seitenanimationen",
+      "description": "Wie die Abschnitte beim Scrollen erscheinen: voll, ein einfaches Einblenden oder keine.",
+      "levels": {
+        "full": "Voll",
+        "reduced": "Reduziert",
+        "off": "Aus"
+      }
+    },
+    "fpsCap": {
+      "name": "Bildratenbegrenzung",
+      "description": "Eine niedrigere Grenze spart Akku und lässt der CPU Luft fürs Scrollen.",
+      "unlimited": "Unbegrenzt"
+    },
+    "glass": {
+      "name": "Glaseffekt",
+      "description": "Unschärfe hinter den Paneelen. Ausgeschaltet scrollt es auf schwachen Handys flüssiger."
+    },
+    "counter": {
+      "name": "Bildrate anzeigen",
+      "description": "Ein kleiner fps-Zähler in der Ecke."
+    },
+    "impact": {
+      "label": "Leistungsbedarf",
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Gering"
+    },
+    "load": {
+      "label": "Geschätzte Last",
+      "light": "Leicht",
+      "medium": "Mittel",
+      "heavy": "Schwer"
+    },
+    "live": "Jetzt",
+    "device": "Gerät",
+    "save": "Übernehmen",
+    "cancel": "Abbrechen",
+    "reset": "Standard wiederherstellen",
+    "saved": "Einstellungen gespeichert",
+    "restored": "Standard wiederhergestellt",
+    "unsaved": "Nicht übernommene Änderungen"
+  },
+  "connection": {
+    "lostTitle": "Keine Verbindung zum Universum",
+    "lostText": "Die Offline-Seite wird geöffnet… Die Website öffnet sich von selbst wieder, sobald die Verbindung zurück ist.",
+    "backTitle": "Verbindung wiederhergestellt"
   }
 }

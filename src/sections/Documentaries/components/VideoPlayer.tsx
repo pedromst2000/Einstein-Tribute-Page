@@ -84,7 +84,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             YOUTUBE_ORIGIN,
           )
         }
-        title={video.title}
+        title={t(`documentaries.titles.${video.id}`)}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
         className="absolute inset-0 size-full"
@@ -96,7 +96,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     <button
       type="button"
       onClick={onPlay}
-      aria-label={t("documentaries.play", { title: video.title })}
+      aria-label={t("documentaries.play", {
+        title: t(`documentaries.titles.${video.id}`),
+      })}
       className="group absolute inset-0 size-full cursor-pointer"
     >
       <img

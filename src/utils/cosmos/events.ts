@@ -7,8 +7,8 @@
 export type CosmosObjectKey =
   | "sgrA"
   | "m87"
-  | "cygX1"
   | "ton618"
+  | "cygX1"
   | "milkyWay"
   | "andromeda"
   | "triangulum"

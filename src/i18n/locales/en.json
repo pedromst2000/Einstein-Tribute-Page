@@ -5,7 +5,32 @@
     "notFoundTitle": "404 · Lost in Space-Time | Einstein Tribute"
   },
   "loader": {
-    "label": "Bending space-time…"
+    "label": "Bending space-time…",
+    "didYouKnow": "Did you know…",
+    "skip": "Skip intro",
+    "steps": [
+      "Bending space-time…",
+      "Synchronising clocks at the speed of light…",
+      "Counting photons…",
+      "Feeding the black holes…",
+      "Calibrating gravitational lenses…",
+      "Untangling quantum entanglement…",
+      "Tuning the violin…",
+      "Polishing the galaxies…",
+      "Lighting up the stars…"
+    ],
+    "facts": [
+      "Einstein did not win the Nobel Prize for relativity, but for explaining the photoelectric effect.",
+      "GPS satellites correct for relativity - without it, positions would drift by about 10 km a day.",
+      "Einstein played the violin all his life and called his violin “Lina”.",
+      "In 1905, aged 26, he published four papers that changed physics - while working at a patent office.",
+      "By E = mc², a single gram of matter holds as much energy as about 21 kilotons of TNT.",
+      "Black holes are a prediction of his theory - yet he doubted they really existed.",
+      "In 1952 he was offered the presidency of Israel and declined.",
+      "He predicted gravitational waves in 1916; they were detected a century later, in 2015."
+    ],
+    "tagline": "A Journey Through Space-Time",
+    "soundHint": "Tap anywhere to turn on the sound"
   },
   "nav": {
     "home": "Home",
@@ -16,7 +41,8 @@
     "mainNavigation": "Main navigation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "language": "Language"
+    "language": "Language",
+    "papers": "Theories"
   },
   "install": {
     "button": "Install app",
@@ -58,6 +84,10 @@
         "title": "Born in Ulm, Germany",
         "description": "A child is born who will one day reshape our understanding of the universe."
       },
+      "1884": {
+        "title": "The Compass",
+        "description": "Aged five and sick in bed, he is given a compass. The needle always turns north, moved by something invisible - a wonder he never forgot."
+      },
       "1896": {
         "title": "Swiss Polytechnic",
         "description": "He enrols at the Zürich Polytechnic, renouncing German citizenship and pursuing physics and mathematics."
@@ -66,13 +96,29 @@
         "title": "Quiet Beginnings",
         "description": "Working in Bern’s Patent Office, Einstein develops ideas that challenge classical physics."
       },
+      "1903": {
+        "title": "Marriage to Mileva",
+        "description": "In Bern he marries Mileva Marić, his physics classmate at the Zurich Polytechnic and the partner of his early ideas."
+      },
       "1905": {
         "title": "The Miracle Year",
         "description": "In a single year, he publishes four papers introducing special relativity and E = mc²."
       },
+      "1909": {
+        "title": "University Professor",
+        "description": "Four years after the miracle year he leaves the Patent Office: the University of Zurich appoints him professor of theoretical physics."
+      },
+      "1914": {
+        "title": "Berlin",
+        "description": "Planck brings him to Berlin and the Prussian Academy. Free from teaching, he devotes himself to gravity - and to general relativity."
+      },
       "1915": {
         "title": "General Relativity",
         "description": "Einstein presents the General Theory of Relativity, redefining gravity as curved spacetime."
+      },
+      "1917": {
+        "title": "The Seed of the Laser",
+        "description": "Studying how atoms absorb and emit light, he discovers stimulated emission. Forty years later it gives rise to the laser."
       },
       "1919": {
         "title": "Light Bends, Fame Rises",
@@ -82,9 +128,29 @@
         "title": "Nobel Prize",
         "description": "Honoured for the photoelectric effect, his brilliance receives global acclaim."
       },
+      "1924": {
+        "title": "A New State of Matter",
+        "description": "Building on the work of Satyendra Nath Bose, he predicts that atoms cooled close to absolute zero merge into a single “super-atom”. It was first observed in 1995."
+      },
+      "1925": {
+        "title": "Journey to South America",
+        "description": "He tours Argentina, Uruguay and Brazil. In Rio he thanks the Brazilian sky: the 1919 eclipse seen from Sobral had proved his theory."
+      },
+      "1927": {
+        "title": "The Solvay Debates",
+        "description": "In Brussels the world’s greatest physicists meet. Against Niels Bohr, Einstein refuses a universe ruled by chance."
+      },
+      "1931": {
+        "title": "A Star in Hollywood",
+        "description": "While teaching at Caltech, he joins Charlie Chaplin at the premiere of City Lights - the crowd cheers them both."
+      },
       "1933": {
         "title": "New Life in America",
         "description": "Fleeing Nazi Germany, Einstein settles in Princeton and continues his research in exile."
+      },
+      "1935": {
+        "title": "Spooky Action",
+        "description": "With Podolsky and Rosen, he argues that quantum mechanics is incomplete. The paradox reveals entanglement, the heart of quantum computers."
       },
       "1939": {
         "title": "Letter to Roosevelt",
@@ -94,11 +160,16 @@
         "title": "A New Citizenship",
         "description": "Einstein becomes an American citizen, beginning a new chapter far from home."
       },
+      "1952": {
+        "title": "A Presidency Declined",
+        "description": "Israel offers him its presidency. He declines, saying he lacks the aptitude to deal with people and to carry out official functions."
+      },
       "1955": {
         "title": "Final Chapter",
         "description": "He dies in Princeton, leaving behind a legacy that reshaped physics and human thought."
       }
-    }
+    },
+    "photo": "Photo"
   },
   "documentaries": {
     "titleWhite": "Through the",
@@ -115,6 +186,22 @@
       "genius": "A portrait of the man behind the equations, from Munich classrooms to Princeton.",
       "story": "Einstein's whole life story, told in thirty minutes.",
       "relativity": "General relativity explained: how mass curves space and time."
+    },
+    "nowShowing": "Now showing",
+    "watchHere": "Watch here",
+    "topics": {
+      "nova": "Thought experiments",
+      "universe": "General relativity",
+      "genius": "Biography",
+      "story": "Biography",
+      "relativity": "General relativity"
+    },
+    "titles": {
+      "nova": "Inside Einstein's Mind",
+      "universe": "Einstein's Universe: Understand the Theory of General Relativity",
+      "genius": "Inside the Mind of Genius: The Life of Albert Einstein",
+      "story": "Who Was Albert Einstein",
+      "relativity": "Einstein's General Theory of Relativity Explained"
     }
   },
   "epilogue": {
@@ -122,7 +209,79 @@
     "quote": "The important thing is not to stop questioning. Curiosity has its own reason for existing.",
     "author": "Albert Einstein",
     "note": "A tribute to the mind that reimagined the cosmos",
-    "system": "Three atoms orbiting a white sun"
+    "system": "Three atoms orbiting a white sun",
+    "titleWhite": "A Legacy That",
+    "titleColored": "Shapes Our World",
+    "intro": "His ideas are not only in physics books: they are in your phone, in hospitals and in the electricity you use every day.",
+    "everyday": "Einstein in everyday life",
+    "nobel": {
+      "label": "The Nobel Prize in Physics",
+      "title": "Nobel Prize in Physics 1921",
+      "awarded": "Awarded in November 1922 - the 1921 prize had been held over a year.",
+      "motivation": "for his services to Theoretical Physics, and especially for his discovery of the law of the photoelectric effect",
+      "attribution": "Official prize motivation · NobelPrize.org",
+      "cta": "Learn more on NobelPrize.org",
+      "newTab": "opens in a new tab"
+    },
+    "impact": {
+      "gps": {
+        "title": "GPS and maps",
+        "idea": "Relativity in your pocket",
+        "text": "Your phone’s GPS relies on atomic clocks aboard the satellites. Their speed and gravity change how fast those clocks tick - by about 38 microseconds a day in total - so GPS applies corrections predicted by Einstein. Without them, positioning errors would build up quickly.",
+        "stat": "≈ 10 km",
+        "statLabel": "estimated error per day without relativistic corrections"
+      },
+      "laser": {
+        "title": "Lasers",
+        "idea": "An idea that amplified light",
+        "text": "In 1917 Einstein described how light can stimulate an atom to emit another photon with matching properties. Decades later, building on the work of many scientists, this principle made the laser possible - now used in barcode scanners, surgery, industry and fibre-optic communications.",
+        "stat": "1960",
+        "statLabel": "the first working laser is built"
+      },
+      "camera": {
+        "title": "Phone cameras",
+        "idea": "Light becomes an image",
+        "text": "Einstein showed that light can transfer energy in packets called photons. In digital camera sensors, the light reaching millions of pixels produces electrical signals that are turned into data - and, finally, into a photo.",
+        "stat": "1905",
+        "statLabel": "the year of Einstein’s quantum explanation of light"
+      },
+      "solar": {
+        "title": "Solar panels",
+        "idea": "Light becomes electricity",
+        "text": "Einstein helped reveal how light transfers energy in packets called photons. In solar cells, photons pass their energy to electrons in a semiconductor (the photovoltaic effect), producing an electric current.",
+        "stat": "≈ 7 %",
+        "statLabel": "of the world’s electricity came from the Sun in 2024"
+      },
+      "pet": {
+        "title": "Medical scans",
+        "idea": "Mass corresponds to energy",
+        "text": "In PET scans, a positron meets an electron and both annihilate, turning their energy into two gamma-ray photons. Detectors record those photons to build images that help doctors find changes in the body.",
+        "stat": "E = mc²",
+        "statLabel": "mass–energy equivalence at work"
+      },
+      "nuclear": {
+        "title": "Nuclear power",
+        "idea": "A small difference, a huge energy",
+        "text": "In a nuclear fission reaction, the products have slightly less mass than the nuclei and particles at the start. That difference is released as energy, according to Einstein’s relation.",
+        "stat": "≈ 9 %",
+        "statLabel": "of the world’s electricity came from nuclear power in 2024"
+      }
+    },
+    "honours": {
+      "element": {
+        "value": "Es-99",
+        "label": "Einsteinium, the chemical element named after him (discovered in 1952)"
+      },
+      "century": {
+        "value": "1999",
+        "label": "TIME magazine’s Person of the Century"
+      },
+      "year": {
+        "value": "2005",
+        "label": "International Year of Physics, a century after the miracle year"
+      }
+    },
+    "source": "Source"
   },
   "footer": {
     "rights": "Einstein Tribute Page · Pedro Teixeira. All Rights Reserved.",
@@ -170,7 +329,7 @@
       },
       "cygX1": {
         "name": "Cygnus X-1",
-        "fact": "The first black hole ever identified (1971), feeding on gas from a blue supergiant star."
+        "fact": "The first black hole ever identified (early 1970s): about 21 times the mass of the Sun, it pulls gas off its blue supergiant companion."
       },
       "ton618": {
         "name": "TON 618",
@@ -229,5 +388,214 @@
     "enter": "Universe view",
     "exit": "Back to the page",
     "toolbar": "Universe view controls"
+  },
+  "papers": {
+    "titleWhite": "Ideas That",
+    "titleColored": "Changed Physics",
+    "intro": "Six ideas that rewrote physics, each with its equation, the year Einstein published it and the year an experiment proved it right.",
+    "exhibit": "Exhibit",
+    "legend": "What the symbols mean",
+    "source": "Sources",
+    "milestones": "From the paper to the proof",
+    "items": {
+      "photoelectric": {
+        "title": "Photoelectric Effect",
+        "tagline": "Light comes in quanta",
+        "idea": "Light carries its energy in packets, today called photons, each with energy hf. A photon can free an electron from a metal if its energy reaches or exceeds the metal’s work function. Below the cut-off frequency, making the light brighter is not enough to free electrons.",
+        "symbols": [
+          "maximum kinetic energy of an emitted electron",
+          "Planck’s constant",
+          "frequency of the light",
+          "work function of the metal"
+        ],
+        "note": "Valid when hf ≥ φ: below that, no electron leaves the metal.",
+        "publishedLabel": "Published",
+        "published": "9 June",
+        "confirmedLabel": "Confirmed",
+        "confirmedBy": "Robert Millikan"
+      },
+      "brownian": {
+        "title": "Brownian Motion",
+        "tagline": "A proof that atoms exist",
+        "idea": "Tiny particles suspended in water jitter because its molecules keep striking them. Einstein showed that a statistical analysis of this motion makes it possible to estimate Avogadro’s number, helping to prove that atoms and molecules exist.",
+        "symbols": [
+          "mean squared displacement along one axis",
+          "diffusion coefficient of the particles",
+          "elapsed time"
+        ],
+        "note": "Along one axis; in three dimensions, ⟨r^{2}⟩ = 6Dt.",
+        "publishedLabel": "Published",
+        "published": "18 July",
+        "confirmedLabel": "Confirmed",
+        "confirmedBy": "Jean Perrin"
+      },
+      "special": {
+        "title": "Special Relativity",
+        "tagline": "Moving clocks run slow",
+        "idea": "The speed of light in vacuum is the same for every inertial observer. A clock moving relative to you is measured running slower than a clock at rest in your frame of reference.",
+        "symbols": [
+          "time interval measured in the frame in which the clock is moving",
+          "Lorentz factor",
+          "proper time shown by the moving clock"
+        ],
+        "note": "γ = 1/√(1 − v^{2}/c^{2}): almost 1 at everyday speeds, larger close to c.",
+        "publishedLabel": "Published",
+        "published": "26 September",
+        "confirmedLabel": "Time dilation tested",
+        "confirmedBy": "Ives & Stilwell"
+      },
+      "massEnergy": {
+        "title": "Mass–Energy Equivalence",
+        "tagline": "Mass has a rest energy",
+        "idea": "A body of mass m has a rest energy E = mc². Because c² is so large, a small difference in mass can correspond to a huge amount of released energy, as happens in nuclear reactions.",
+        "symbols": [
+          "rest energy of the body",
+          "mass of the body",
+          "speed of light in vacuum (≈ 300 000 km/s)"
+        ],
+        "note": "The total energy of a moving body also includes its kinetic energy; the rest energy is E_{0} = mc^{2}.",
+        "publishedLabel": "Published",
+        "published": "21 November",
+        "confirmedLabel": "Confirmed",
+        "confirmedBy": "Cockcroft & Walton"
+      },
+      "general": {
+        "title": "General Relativity",
+        "tagline": "Gravity is curved spacetime",
+        "idea": "Matter and energy curve space and time, and that geometry steers the motion of bodies and even of light: what we feel as gravity is the curvature itself.",
+        "symbols": [
+          "Einstein tensor: geometric information about the curvature of spacetime",
+          "Newton’s gravitational constant",
+          "speed of light in vacuum",
+          "stress–energy tensor: matter and energy"
+        ],
+        "note": "Form without the cosmological constant. With it, the equation also includes Λg_{μν} on the geometric side.",
+        "publishedLabel": "Published",
+        "published": "25 November, to the Prussian Academy",
+        "confirmedLabel": "Initial observational evidence",
+        "confirmedBy": "Dyson, Eddington & Davidson"
+      },
+      "waves": {
+        "title": "Gravitational Waves",
+        "tagline": "Ripples in spacetime",
+        "idea": "Systems of masses in accelerated motion can produce ripples in spacetime that travel at the speed of light. Einstein predicted them within general relativity; in 2015, LIGO directly detected waves produced by the merger of two black holes.",
+        "symbols": [
+          "d’Alembert (wave) operator",
+          "trace-reversed metric perturbation"
+        ],
+        "note": "Linearised theory, in empty space and in the Lorenz gauge.",
+        "publishedLabel": "Theoretical prediction",
+        "published": "Einstein",
+        "confirmedLabel": "First direct detection",
+        "confirmedBy": "LIGO, 14 September 2015 · announced in 2016"
+      }
+    },
+    "sourceTheory": "Theory",
+    "sourceConfirmation": "Experimental evidence"
+  },
+  "connection": {
+    "lostTitle": "No connection to the universe",
+    "lostText": "Opening the offline page… The site reopens by itself as soon as the connection is back.",
+    "backTitle": "Connection restored"
+  },
+  "graphics": {
+    "open": "Graphics settings",
+    "close": "Close",
+    "title": "Graphics settings",
+    "intro": "Like a game's video options: lower settings keep the same universe and content, with less work for slower devices.",
+    "preset": "Preset",
+    "custom": "Custom",
+    "presets": {
+      "auto": {
+        "name": "Automatic",
+        "description": "Picked for this device: {{detected}}."
+      },
+      "high": {
+        "name": "High",
+        "description": "Full detail and every effect, no fps limit."
+      },
+      "balanced": {
+        "name": "Balanced",
+        "description": "Fewer particles and sky effects, simple animations, 60 fps."
+      },
+      "low": {
+        "name": "Low",
+        "description": "The lightest: a still, pixelated universe, no effects or glass, 30 fps."
+      }
+    },
+    "sections": {
+      "display": "Display",
+      "universe": "Universe",
+      "interface": "Interface"
+    },
+    "resolution": {
+      "name": "Render resolution",
+      "description": "Pixels the 3D sky is drawn with. Low draws big, crisp pixels, like a retro game.",
+      "levels": {
+        "high": "High",
+        "balanced": "Medium",
+        "low": "Low (retro)"
+      }
+    },
+    "universe": {
+      "name": "Universe detail",
+      "description": "Stars, dust and galaxy particles, sky textures and the raytracing of the black holes. Low also freezes the sky.",
+      "levels": {
+        "high": "High",
+        "balanced": "Balanced",
+        "low": "Low"
+      }
+    },
+    "effects": {
+      "name": "Sky effects",
+      "description": "Shooting stars, meteor showers, gravitational waves and the scroll tunnel.",
+      "levels": {
+        "full": "Full",
+        "reduced": "Reduced",
+        "off": "Off"
+      }
+    },
+    "motion": {
+      "name": "Page animations",
+      "description": "How the sections appear on scroll: full, a simple fade or none.",
+      "levels": {
+        "full": "Full",
+        "reduced": "Reduced",
+        "off": "Off"
+      }
+    },
+    "fpsCap": {
+      "name": "Frame rate cap",
+      "description": "A lower cap saves battery and leaves the CPU free for scrolling.",
+      "unlimited": "Unlimited"
+    },
+    "glass": {
+      "name": "Glass effect",
+      "description": "Blur behind the panels. Turning it off makes scrolling smoother on weak phones."
+    },
+    "counter": {
+      "name": "Show frame rate",
+      "description": "A small fps counter in the corner."
+    },
+    "impact": {
+      "label": "Performance impact",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "load": {
+      "label": "Estimated load",
+      "light": "Light",
+      "medium": "Medium",
+      "heavy": "Heavy"
+    },
+    "live": "Now",
+    "device": "Device",
+    "save": "Apply",
+    "cancel": "Cancel",
+    "reset": "Restore defaults",
+    "saved": "Settings saved",
+    "restored": "Defaults restored",
+    "unsaved": "Unsaved changes"
   }
 }

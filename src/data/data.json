@@ -3,57 +3,178 @@
     {
       "id": 1,
       "image": "/assets/images/timeline/1879.webp",
-      "year": 1879
+      "imageSmall": "/assets/images/timeline/1879-150.webp",
+      "year": 1879,
+      "credit": "Stadtarchiv Ulm (G2 Einstein 1) · Public domain",
+      "source": "https://einstein-website.de/en/ulm/"
     },
     {
       "id": 2,
-      "image": "/assets/images/timeline/1896.webp",
-      "year": 1896
+      "image": "/assets/images/timeline/1884.webp",
+      "imageSmall": "/assets/images/timeline/1884-150.webp",
+      "year": 1884,
+      "credit": "Unknown photographer · Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_at_the_age_of_three_(1882).jpg"
     },
     {
       "id": 3,
-      "image": "/assets/images/timeline/1902.webp",
-      "year": 1902
+      "image": "/assets/images/timeline/1896.webp",
+      "imageSmall": "/assets/images/timeline/1896-150.webp",
+      "year": 1896,
+      "credit": "Unknown photographer / ETH-Bibliothek Zürich · Public domain",
+      "source": "https://doi.org/10.3932/ethz-a-000045748"
     },
     {
       "id": 4,
-      "image": "/assets/images/timeline/1905.webp",
-      "year": 1905
+      "image": "/assets/images/timeline/1902.webp",
+      "imageSmall": "/assets/images/timeline/1902-150.webp",
+      "year": 1902,
+      "credit": "Swiss Federal Institute of IP (IPI) · Public domain",
+      "source": "https://www.ige.ch/en/about-us/the-history-of-the-ipi/einstein/faq"
     },
     {
       "id": 5,
-      "image": "/assets/images/timeline/1915.webp",
-      "year": 1915
+      "image": "/assets/images/timeline/1903.webp",
+      "imageSmall": "/assets/images/timeline/1903-150.webp",
+      "year": 1903,
+      "credit": "ETH-Bibliothek Zürich, Bildarchiv · Public domain",
+      "source": "https://doi.org/10.3932/ethz-a-000045751"
     },
     {
       "id": 6,
-      "image": "/assets/images/timeline/1919.webp",
-      "year": 1919
+      "image": "/assets/images/timeline/1905.webp",
+      "imageSmall": "/assets/images/timeline/1905-150.webp",
+      "year": 1905,
+      "credit": "Lucien Chavan / ETH-Bibliothek Zürich · Public domain",
+      "source": "https://doi.org/10.3932/ethz-a-000495740"
     },
     {
       "id": 7,
-      "image": "/assets/images/timeline/1921.webp",
-      "year": 1921
+      "image": "/assets/images/timeline/1909.webp",
+      "imageSmall": "/assets/images/timeline/1909-150.webp",
+      "year": 1909,
+      "credit": "Jan F. Langhans / ETH-Bibliothek Zürich · Public domain",
+      "source": "https://doi.org/10.3932/ethz-a-000045912"
     },
     {
       "id": 8,
-      "image": "/assets/images/timeline/1933.webp",
-      "year": 1933
+      "image": "/assets/images/timeline/1914.webp",
+      "imageSmall": "/assets/images/timeline/1914-150.webp",
+      "year": 1914,
+      "credit": "ETH-Bibliothek Zürich, Hochschularchiv · Public domain",
+      "source": "https://doi.org/10.3932/ethz-a-000055922"
     },
     {
       "id": 9,
-      "image": "/assets/images/timeline/1939.webp",
-      "year": 1939
+      "image": "/assets/images/timeline/1915.webp",
+      "imageSmall": "/assets/images/timeline/1915-150.webp",
+      "year": 1915,
+      "credit": "Big Think",
+      "source": "https://bigthink.com/t/learning/"
     },
     {
       "id": 10,
-      "image": "/assets/images/timeline/1940.webp",
-      "year": 1940
+      "image": "/assets/images/timeline/1917.webp",
+      "imageSmall": "/assets/images/timeline/1917-150.webp",
+      "year": 1917,
+      "credit": "ESO/Y. Beletsky · CC BY 4.0",
+      "source": "https://www.eso.org/public/images/potw1036a/"
     },
     {
       "id": 11,
+      "image": "/assets/images/timeline/1919.webp",
+      "imageSmall": "/assets/images/timeline/1919-150.webp",
+      "year": 1919,
+      "credit": "Dyson, Eddington & Davidson (1919) · Public domain",
+      "source": "https://pt.wikipedia.org/wiki/Ficheiro:1919_eclipse_positive.jpg"
+    },
+    {
+      "id": 12,
+      "image": "/assets/images/timeline/1921.webp",
+      "imageSmall": "/assets/images/timeline/1921-150.webp",
+      "year": 1921,
+      "credit": "Nobel Foundation archive · Public domain",
+      "source": "https://www.nobelprize.org/prizes/physics/1921/einstein/facts/"
+    },
+    {
+      "id": 13,
+      "image": "/assets/images/timeline/1924.webp",
+      "imageSmall": "/assets/images/timeline/1924-150.webp",
+      "year": 1924,
+      "credit": "Unknown photographer · Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:SatyenBose1925.jpg"
+    },
+    {
+      "id": 14,
+      "image": "/assets/images/timeline/1925.webp",
+      "imageSmall": "/assets/images/timeline/1925-150.webp",
+      "year": 1925,
+      "credit": "Museu Nacional, Rio de Janeiro · Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_no_Museu_Nacional,_1925.jpg"
+    },
+    {
+      "id": 15,
+      "image": "/assets/images/timeline/1927.webp",
+      "imageSmall": "/assets/images/timeline/1927-150.webp",
+      "year": 1927,
+      "credit": "Benjamin Couprie · Public domain",
+      "source": "https://albert.ias.edu/20.500.12111/1188"
+    },
+    {
+      "id": 16,
+      "image": "/assets/images/timeline/1931.webp",
+      "imageSmall": "/assets/images/timeline/1931-150.webp",
+      "year": 1931,
+      "credit": "Photoplay magazine · Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_and_Charlie_Chaplin_-_1931.jpg"
+    },
+    {
+      "id": 17,
+      "image": "/assets/images/timeline/1933.webp",
+      "imageSmall": "/assets/images/timeline/1933-150.webp",
+      "year": 1933,
+      "credit": "Universal Newsreel (NARA) · Public domain",
+      "source": "https://collections.ushmm.org/search/catalog/irn1002988"
+    },
+    {
+      "id": 18,
+      "image": "/assets/images/timeline/1935.webp",
+      "imageSmall": "/assets/images/timeline/1935-150.webp",
+      "year": 1935,
+      "credit": "Sophie Delar · Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Einstein-formal_portrait-35.jpg"
+    },
+    {
+      "id": 19,
+      "image": "/assets/images/timeline/1939.webp",
+      "imageSmall": "/assets/images/timeline/1939-150.webp",
+      "year": 1939,
+      "credit": "LIFE Photo Collection · © Time Inc.",
+      "source": "https://artsandculture.google.com/asset/4QFaW2FmDeSbDA"
+    },
+    {
+      "id": 20,
+      "image": "/assets/images/timeline/1940.webp",
+      "imageSmall": "/assets/images/timeline/1940-150.webp",
+      "year": 1940,
+      "credit": "Al Aumuller / Library of Congress · Public domain",
+      "source": "https://hdl.loc.gov/loc.pnp/ppmsca.05649"
+    },
+    {
+      "id": 21,
+      "image": "/assets/images/timeline/1952.webp",
+      "imageSmall": "/assets/images/timeline/1952-150.webp",
+      "year": 1952,
+      "credit": "Orren Jack Turner / Library of Congress · Public domain",
+      "source": "https://hdl.loc.gov/loc.pnp/cph.3b46036"
+    },
+    {
+      "id": 22,
       "image": "/assets/images/timeline/1955.webp",
-      "year": 1955
+      "imageSmall": "/assets/images/timeline/1955-150.webp",
+      "year": 1955,
+      "credit": "John D. Schiff / Library of Congress · Public domain",
+      "source": "https://hdl.loc.gov/loc.pnp/cph.3c06042"
     }
   ],
   "documentaries": [

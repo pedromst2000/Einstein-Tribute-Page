@@ -66,7 +66,7 @@ services:
         value: max-age=63072000; includeSubDomains; preload
       - path: /*
         name: Permissions-Policy
-        value: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), display-capture=(), browsing-topics=()
       - path: /*
         name: Cross-Origin-Opener-Policy
         value: same-origin
