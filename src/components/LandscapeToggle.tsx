@@ -31,7 +31,7 @@ const LandscapeToggle: React.FC<LandscapeToggleProps> = ({
         onClick={enter}
         className="flex w-full items-center gap-[12px] py-[13px] font-manrope-medium text-[16px] text-slate-300 border-t border-white/6 cursor-pointer"
       >
-        <Telescope aria-hidden="true" className="size-[16px] text-violet-300" />
+        <Telescope aria-hidden="true" className="size-[16px] text-blue-300" />
         {t("landscape.enter")}
       </button>
     );
@@ -46,12 +46,10 @@ const LandscapeToggle: React.FC<LandscapeToggleProps> = ({
       aria-pressed={isActive}
       aria-label={label}
       title={label}
-      className={`flex items-center justify-center rounded-full border transition-colors duration-300 cursor-pointer hover:border-violet-400/70 hover:text-violet-300 ${
-        isActive ? "text-violet-300 !border-violet-400/70" : "text-slate-200"
-      } ${
+      className={`flex items-center justify-center rounded-full transition-colors duration-300 cursor-pointer ${
         isCorner
-          ? "size-[52px] 4xl:size-[68px] 5xl:size-[84px] border-white/15 bg-slate-950/60 backdrop-blur-md shadow-[0_10px_30px_-12px_rgba(2,3,15,0.9)]"
-          : "size-[38px] 4xl:size-[52px] border-white/12 bg-white/5"
+          ? `cosmos-control cosmos-control-blue size-[52px] 4xl:size-[68px] 5xl:size-[84px] backdrop-blur-md hover:text-blue-300 ${isActive ? "is-active text-blue-300" : "text-slate-200"}`
+          : `size-[38px] 4xl:size-[52px] border hover:border-blue-400/70 hover:text-blue-300 ${isActive ? "text-blue-300 border-blue-400/70" : "text-slate-200 border-white/12 bg-white/5"}`
       }`}
     >
       <Telescope

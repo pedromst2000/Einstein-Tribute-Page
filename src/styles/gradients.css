@@ -132,14 +132,16 @@
   }
 
   /* ===============================================================================Cosmic Line (Timeline rail, Footer, Author line)============================================ */
+
+  /* Spread over the whole timeline: violet, then blues, the amber only near the end */
   .cosmic-line-vertical {
     background: linear-gradient(
       180deg,
-      rgb(139 92 246 / 90%) 4%,
-      rgb(201 151 249 / 90%) 15%,
-      rgb(59 130 246 / 90%) 36%,
-      rgb(96 165 250 / 90%) 47%,
-      rgb(245 158 11 / 90%) 88%
+      rgb(139 92 246 / 90%) 0%,
+      rgb(201 151 249 / 90%) 24%,
+      rgb(59 130 246 / 90%) 50%,
+      rgb(96 165 250 / 90%) 76%,
+      rgb(245 158 11 / 90%) 97%
     );
     box-shadow: 0 0 10px 0 rgb(139 92 246 / 50%);
   }
@@ -276,6 +278,40 @@
       var(--color-amber-500)
     );
     box-shadow: 0 0 0 5px rgb(255 255 255 / 7%);
+  }
+
+  /*
+   * Universe controls (bottom-left corner): quiet dark glass with a thin border; each one
+   * only shows its accent (icon colour, then border and a soft glow on hover / when open)
+   */
+  .cosmos-control {
+    border: 1px solid rgb(255 255 255 / 12%);
+    background: rgb(5 8 26 / 70%);
+    box-shadow: 0 10px 30px -12px rgb(2 3 15 / 90%);
+    transition:
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .cosmos-control:hover,
+  .cosmos-control:focus-visible,
+  .cosmos-control.is-active {
+    border-color: var(--control-accent, rgb(167 139 250 / 60%));
+    box-shadow:
+      0 10px 30px -12px rgb(2 3 15 / 90%),
+      0 0 16px -6px var(--control-accent, rgb(167 139 250 / 60%));
+  }
+
+  .cosmos-control-violet {
+    --control-accent: rgb(167 139 250 / 60%);
+  }
+
+  .cosmos-control-blue {
+    --control-accent: rgb(96 165 250 / 60%);
+  }
+
+  .cosmos-control-amber {
+    --control-accent: rgb(251 191 36 / 50%);
   }
 
   /* Soft dark center behind the page content (balance between universe and layout) */
