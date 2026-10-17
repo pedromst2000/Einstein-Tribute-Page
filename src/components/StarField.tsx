@@ -1,10 +1,16 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useAppReady } from "../hooks/useAppReady";
 import { useIsTouchDevice } from "../hooks/useIsTouchDevice";
 import CosmosCursor from "./CosmosCursor";
 import CosmosHint from "./CosmosHint";
 import CosmosExplore from "./CosmosExplore";
 import CosmosWaveToast from "./CosmosWaveToast";
+import { currentOptions, profileFor, quality } from "../utils/cosmos/quality";
 
 const supportsWebGL = (): boolean => {
   try {
@@ -29,6 +35,11 @@ const StarField: React.FC = () => {
   const [isInteractive] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  // Graphics settings: a new preset rebuilds the universe with its own level of detail
+  // Graphics options in use (the automatic preset may step down on a struggling device).
+  // Only the options of the 3D sky rebuild it; page animations and glass do not
+  const options = useSyncExternalStore(quality.subscribe, currentOptions);
+  const { universe, resolution, effects, fps } = options;
 
   useEffect(() => {
     if (!isAppReady || !canvasRef.current || !supportsWebGL()) return;
@@ -51,6 +62,14 @@ const StarField: React.FC = () => {
         cleanup = createCosmosScene(canvas, {
           animate: !prefersReducedMotion,
           lowPower: !isDesktop,
+          profile: profileFor({
+            ...options,
+            universe,
+            resolution,
+            effects,
+            fps,
+          }),
+          onStruggle: () => quality.degrade(),
         });
         setIsVisible(true);
       });
@@ -66,7 +85,8 @@ const StarField: React.FC = () => {
       else window.clearTimeout(idleId);
       cleanup?.();
     };
-  }, [isAppReady]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when the sky changes
+  }, [isAppReady, universe, resolution, effects, fps]);
 
   return (
     <>

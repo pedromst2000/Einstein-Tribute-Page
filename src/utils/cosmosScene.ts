@@ -1,6 +1,7 @@
 import {
   Group,
   Mesh,
+  Object3D,
   PerspectiveCamera,
   Points,
   Scene,
@@ -20,7 +21,7 @@ import {
   randomTint,
   skyPoint,
 } from "./cosmos/shared";
-import { createBlackHole } from "./cosmos/blackHole";
+import { BLACK_HOLE_PROFILES, createBlackHole } from "./cosmos/blackHole";
 import {
   createConstellations,
   createCosmicWeb,
@@ -29,6 +30,7 @@ import {
   createStarCluster,
   createStarDust,
   createStarField,
+  createTwinklingStars,
 } from "./cosmos/sky";
 import {
   createAndromeda,
@@ -39,6 +41,7 @@ import {
   createSombrero,
   createTriangulum,
   createWhirlpool,
+  tintGalaxy,
   type Galaxy,
   type GalaxyArchetype,
 } from "./cosmos/galaxies";
@@ -47,8 +50,10 @@ import {
   createMilkyWay,
   type MilkyWay,
 } from "./cosmos/milkyWay";
+import { createNebulae, type Nebulae } from "./cosmos/nebulae";
 import { GravitationalWave } from "./cosmos/gravitationalWave";
 import { cosmicSound } from "./cosmos/sound";
+import type { QualityProfile } from "./cosmos/quality";
 import {
   COSMOS_EXIT_EVENT,
   COSMOS_FOCUS_EVENT,
@@ -66,8 +71,15 @@ import {
 type CosmosOptions = {
   /** false ⇒ one still frame (prefers-reduced-motion) */
   animate: boolean;
-  /** Phones/tablets: fewer particles, cheaper shaders */
+  /** Phones/tablets: low-power GPU, device tilt to look around */
   lowPower: boolean;
+  /** Graphics settings: particles, resolution, raytracing steps, frame rate */
+  profile: QualityProfile;
+  /**
+   * Called once if frames stay slow even at the lowest resolution: the device cannot keep
+   * up with this level of detail (the app then steps the automatic preset down)
+   */
+  onStruggle?: () => void;
 };
 
 /* ================================================================ settings */
@@ -87,10 +99,21 @@ const EDGE_SPEED = 0.9; // rad/s at the very edge
 const DRAG_SPEED = 0.005;
 const MAX_PITCH = 1.45; // almost straight up / down
 const SMOOTHING = 6; // camera easing (higher = snappier)
+/** Phones / tablets: gentler swipes, a softer glide and half the device tilt */
+const TOUCH_SPEED = 0.75;
+const TOUCH_SMOOTHING = 3.2;
+const GYRO_SCALE = 0.5;
 
 /** Zoom into black holes and galaxies */
 /** Default view: as wide as the landscape mode's widest zoom - the sky feels far away */
 const BASE_FOV = 70;
+/**
+ * Portrait screens (phones): the vertical field of view widens so the sky keeps a
+ * comfortable horizontal span - otherwise a narrow screen crops the view and every
+ * galaxy and black hole looks oversized
+ */
+const PORTRAIT_SPAN = 58; // horizontal field of view kept on portrait screens (degrees)
+const PORTRAIT_MAX_FOV = 96;
 const MIN_FOV = 0.6;
 const MAX_ZOOM_FOV = 45;
 /** Landscape mode (only the universe): free zoom range of the whole sky */
@@ -99,7 +122,7 @@ const LANDSCAPE_MAX_FOV = 80;
 /** Phones / small screens: the explore card covers the bottom, the object rises above it */
 const COMPACT_WIDTH = 768;
 const COMPACT_MAX_FOV = 80;
-const COMPACT_LIFT = 0.32; // share of the half view the object is raised by
+const COMPACT_LIFT = 0.26; // share of the half view the object is raised by (compact card)
 /** Phones in landscape orientation: the object moves right, beside the explore card */
 const SHORT_HEIGHT = 520;
 const SHORT_SHIFT = 0.46; // share of the half width the object is moved by
@@ -238,6 +261,10 @@ type Focusable = {
   minFov: number;
   /** Black holes: how violently the camera shakes up close (0..1) */
   gravity: number;
+  /** Physical size and distance, to rescale the object on small screens */
+  radius: number;
+  distance: number;
+  closest: number;
 };
 
 type TunnelStar = {
@@ -248,10 +275,7 @@ type TunnelStar = {
   tint: readonly [number, number, number];
 };
 
-const TRAIL = 30; // points per meteor trail
-const MAX_METEORS = 100;
 const TUNNEL_DEPTH = 1600;
-const TUNNEL_TRAIL = 10; // points per hyperspace streak
 const METEOR_TINTS = [
   [1, 1, 1],
   [0.8, 0.88, 1],
@@ -276,7 +300,7 @@ const METEOR_TINTS = [
  */
 const createCosmosScene = (
   canvas: HTMLCanvasElement,
-  { animate, lowPower }: CosmosOptions,
+  { animate, lowPower, profile, onStruggle }: CosmosOptions,
 ): (() => void) => {
   let renderer: WebGLRenderer;
   try {
@@ -293,10 +317,12 @@ const createCosmosScene = (
   // Capped pixel ratio: the raytraced black holes are the costliest pixels
   const pixelRatio = Math.min(
     window.devicePixelRatio || 1,
-    lowPower ? 1.25 : 1.5,
+    profile.maxPixelRatio,
   );
-  const density = lowPower ? 0.45 : 1;
+  const { density, still } = profile;
   renderer.setPixelRatio(pixelRatio);
+  // Low quality: a few big pixels scaled up crisply (retro look) instead of a blurry upscale
+  canvas.style.imageRendering = profile.pixelated ? "pixelated" : "";
   renderer.setClearColor(0x000000, 0);
 
   const scene = new Scene();
@@ -309,6 +335,13 @@ const createCosmosScene = (
   const stars = createStarField(Math.round(16500 * density), pixelRatio);
   scene.add(stars);
   const starMaterial = stars.material as ShaderMaterial;
+  // Far stars that twinkle and flare (the brightest with diffraction spikes)
+  const twinklingStars = createTwinklingStars(
+    profile.twinklingStars,
+    pixelRatio,
+  );
+  scene.add(twinklingStars);
+  const twinkleMaterial = twinklingStars.material as ShaderMaterial;
 
   const sky = new Group();
 
@@ -323,6 +356,8 @@ const createCosmosScene = (
   ];
   const galaxyMaterials: ShaderMaterial[] = [];
   const addGalaxy = (galaxy: Galaxy): void => {
+    galaxy.group.scale.setScalar(objectScale);
+    scalables.push(galaxy.group);
     sky.add(galaxy.group);
     galaxyMaterials.push(...galaxy.materials);
   };
@@ -334,13 +369,43 @@ const createCosmosScene = (
     closest: number,
     gravity = 0,
   ): void => {
-    const angularRadius = Math.atan(radius / position.length());
+    const angularRadius = Math.atan((radius * objectScale) / position.length());
     focusables.push({
       object,
       direction: position.clone().normalize(),
       angularRadius,
       minFov: Math.max(MIN_FOV, (angularRadius * 2 * closest) / DEG),
       gravity,
+      radius,
+      distance: position.length(),
+      closest,
+    });
+  };
+
+  /**
+   * Small screens: black holes and galaxies shrink (down to ~55 % on a phone), so the sky
+   * keeps its scale instead of a few huge objects filling the view. Their click areas
+   * and closest zoom follow
+   */
+  const scalables: Object3D[] = [];
+  const screenScale = (): number =>
+    clamp(
+      Math.min(window.innerWidth, window.innerHeight * 1.2) / 1100,
+      0.55,
+      1,
+    );
+  let objectScale = screenScale();
+  const applyObjectScale = (): void => {
+    objectScale = screenScale();
+    scalables.forEach((object) => object.scale.setScalar(objectScale));
+    focusables.forEach((item) => {
+      item.angularRadius = Math.atan(
+        (item.radius * objectScale) / item.distance,
+      );
+      item.minFov = Math.max(
+        MIN_FOV,
+        (item.angularRadius * 2 * item.closest) / DEG,
+      );
     });
   };
 
@@ -472,15 +537,17 @@ const createCosmosScene = (
 
   /* ------------------------------------------------------- black holes */
 
-  const steps = lowPower ? 56 : 80;
+  const steps = profile.blackHoleSteps;
   const blackHoles = (
     [
+      // Sizes and tilts differ, as the real ones do: M87's huge disk and jet, the quasar
+      // TON 618, our own Sgr A*, and the small stellar Cygnus X-1 nearly edge-on
       {
         id: "sgrA",
         yaw: 0.95,
         pitch: 0.12,
-        size: 760,
-        incline: 0.24,
+        size: 640,
+        incline: 0.3,
         accent: "purple",
         gravity: 1,
       },
@@ -488,28 +555,28 @@ const createCosmosScene = (
         id: "m87",
         yaw: 3.1,
         pitch: 0.3,
-        size: 920,
-        incline: 0.18,
+        size: 1000,
+        incline: 0.16,
         accent: "blue",
-        gravity: 1,
-      },
-      {
-        id: "cygX1",
-        yaw: 4.75,
-        pitch: -0.12,
-        size: 660,
-        incline: 0.32,
-        accent: "purple",
         gravity: 1,
       },
       {
         id: "ton618",
         yaw: 2.1,
         pitch: -0.95,
-        size: 700,
-        incline: 0.26,
+        size: 820,
+        incline: 0.24,
         accent: "blue",
         gravity: 1,
+      },
+      {
+        id: "cygX1",
+        yaw: 4.7,
+        pitch: 0.55,
+        size: 380,
+        incline: 0.2,
+        accent: "purple",
+        gravity: 0.8,
       },
     ] as const
   ).map(({ id, yaw, pitch, size, incline, accent, gravity }) => {
@@ -521,9 +588,19 @@ const createCosmosScene = (
       0.5,
       gravity,
     );
-    return createBlackHole(position, size, incline, steps);
+    return createBlackHole(
+      position,
+      size,
+      incline,
+      steps,
+      BLACK_HOLE_PROFILES[id],
+    );
   });
-  blackHoles.forEach(({ mesh }) => sky.add(mesh));
+  blackHoles.forEach(({ mesh }) => {
+    mesh.scale.setScalar(objectScale);
+    scalables.push(mesh);
+    sky.add(mesh);
+  });
   scene.add(sky);
 
   /* ------------------------------------------- the Milky Way (from inside) */
@@ -552,11 +629,14 @@ const createCosmosScene = (
 
   /* ------------------------------------------------ distant galaxies */
 
-  // Two thirds scattered across the sky, one third in small groups of 2-4 (like the
-  // Leo Triplet or Stephan's Quintet): neither a regular grid nor a uniform sprinkle.
-  // Many small, faint ones far away and a few bigger, closer ones - never overlapping.
-  const galaxyCount = lowPower ? 22 : 36;
-  const fieldSpacing = (lowPower ? 12 : 9) * DEG;
+  // Like the real sky: galaxies gather along a few large-scale structures (clusters and
+  // filaments of the cosmic web, like Virgo or Coma), in small groups of 2-4 (the Leo
+  // Triplet, Stephan's Quintet), with others scattered in between - never a regular grid.
+  // Many small, faint ones far away and a few bigger, closer ones, never overlapping;
+  // the farthest are dimmer and slightly redder (their light is redshifted)
+  const galaxyCount = profile.distantGalaxies;
+  const fewGalaxies = galaxyCount < 30;
+  const fieldSpacing = (fewGalaxies ? 8 : 5.5) * DEG;
   const groupSpacing = 0.6 * DEG;
   const counts = Object.fromEntries(
     GALAXY_MIX.map(([archetype]) => [archetype, 0]),
@@ -618,7 +698,7 @@ const createCosmosScene = (
     if (galaxyIndex >= galaxyCount) return false;
     const archetype = pickArchetype();
     const radius =
-      ARCHETYPE_SCALE[archetype] * (70 + size * (lowPower ? 190 : 230));
+      ARCHETYPE_SCALE[archetype] * (70 + size * (fewGalaxies ? 190 : 230));
     const distance = SKY_RADIUS * distanceFactor;
     const reach = Math.atan((radius * ARCHETYPE_REACH[archetype]) / distance);
     if (!isFree(direction, reach, spacing)) return false;
@@ -628,6 +708,9 @@ const createCosmosScene = (
 
     const center = direction.clone().multiplyScalar(distance);
     galaxyNodes.push(center);
+    // Farther and smaller: dimmer and redder; every galaxy has its own luminosity
+    const redshift = (1 - size) * random(0.3, 1);
+    const luminosity = random(0.7, 1.15) * (0.82 + size * 0.3);
     // Enough stars to stay rich when zoomed right in
     const stars = Math.round(
       radius * random(20, 25) * density * ARCHETYPE_REACH[archetype],
@@ -648,17 +731,40 @@ const createCosmosScene = (
       radius * ARCHETYPE_REACH[archetype] * 0.85,
       0.3,
     );
-    buildQueue.push(() =>
-      addGalaxy(
-        createDistantGalaxy(archetype, center, radius, stars, pixelRatio),
-      ),
-    );
+    buildQueue.push(() => {
+      const galaxy = createDistantGalaxy(
+        archetype,
+        center,
+        radius,
+        stars,
+        pixelRatio,
+      );
+      tintGalaxy(galaxy, luminosity, redshift);
+      addGalaxy(galaxy);
+    });
     galaxyIndex += 1;
     return true;
   };
 
+  // The large-scale structures: a few directions where galaxies crowd together
+  const structures = Array.from({ length: fewGalaxies ? 3 : 5 }, () =>
+    randomDirection(),
+  );
   for (let tries = 0; galaxyIndex < galaxyCount && tries < 4000; tries += 1) {
-    if (Math.random() < 0.3 && galaxyCount - galaxyIndex >= 2) {
+    if (Math.random() < 0.35) {
+      // Inside a structure: concentrated towards its centre, mostly small and far
+      const structure =
+        structures[Math.floor(Math.random() * structures.length)];
+      const size = Math.pow(Math.random(), 2.6) * 0.6;
+      addDistantGalaxy(
+        around(structure, Math.abs(gaussian()) * 6 * DEG),
+        size,
+        random(0.9, 0.99) - size * 0.08,
+        groupSpacing * 2,
+      );
+      continue;
+    }
+    if (Math.random() < 0.25 && galaxyCount - galaxyIndex >= 2) {
       // A small group: galaxies of similar distance, a few degrees apart
       const groupCenter = randomDirection();
       const members = Math.floor(random(2, 5));
@@ -683,10 +789,17 @@ const createCosmosScene = (
 
   // Baked on the GPU in its own task, right after the first frames
   let milkyWay: MilkyWay | null = null;
-  buildQueue.unshift(() => {
-    milkyWay = createMilkyWay(renderer, lowPower);
-    scene.add(milkyWay.mesh);
-  });
+  let nebulae: Nebulae | null = null;
+  buildQueue.unshift(
+    () => {
+      milkyWay = createMilkyWay(renderer, profile.skyTexture, lowPower);
+      scene.add(milkyWay.mesh);
+    },
+    () => {
+      nebulae = createNebulae(renderer, profile.nebulaTexture);
+      scene.add(nebulae.mesh);
+    },
+  );
 
   /* ------------------------------------- gravitational waves (the "wow") */
 
@@ -694,17 +807,22 @@ const createCosmosScene = (
 
   /* ------------------------------- shooting stars & meteor showers */
 
+  // Trails are rewritten point by point on the CPU every frame: their length and number
+  // come from the quality profile (the main cost on weak phones)
+  const TRAIL = profile.meteorTrail;
+  const MAX_METEORS = profile.maxMeteors;
+  const TUNNEL_TRAIL = profile.tunnelTrail;
   const trails = new DynamicPoints(MAX_METEORS * TRAIL, pixelRatio);
   camera.add(trails.points);
 
   /* -------------------------------------------- scroll warp (subtle) */
 
   // Hyperspace-like streaks (Star Wars), kept faint so the content stays readable
-  const tunnelCount = lowPower ? 600 : 1400;
+  const tunnelCount = profile.tunnelStars;
   const tunnel: TunnelStar[] = Array.from({ length: tunnelCount }, () => ({
     angle: random(0, Math.PI * 2),
     // More stars towards the edges of the view, few in the middle (behind the content)
-    radius: 90 + Math.pow(Math.random(), 0.7) * 760,
+    radius: 90 + Math.pow(Math.random(), 0.6) * 820,
     z: random(-TUNNEL_DEPTH, -60),
     brightness: random(0.45, 1.15),
     tint: randomTint(),
@@ -730,17 +848,20 @@ const createCosmosScene = (
     speed: number,
   ): void => {
     if (meteors.length >= MAX_METEORS) return;
+    const tint = METEOR_TINTS[Math.floor(Math.random() * METEOR_TINTS.length)];
+    const glow = random(0.55, 1);
     meteors.push({
       x,
       y,
       z,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      length: random(160, 280),
-      size: random(9, 13),
+      // Like real meteors: most are faint and quick, a few long and bright
+      length: random(70, 150) * (Math.random() < 0.15 ? 1.8 : 1),
+      size: random(3.5, 6.5),
       age: 0,
-      life: random(0.7, 1.2),
-      tint: METEOR_TINTS[Math.floor(Math.random() * METEOR_TINTS.length)],
+      life: random(0.45, 1),
+      tint: [tint[0] * glow, tint[1] * glow, tint[2] * glow],
     });
   };
 
@@ -765,22 +886,23 @@ const createCosmosScene = (
     const [halfWidth, halfHeight] = viewHalf(z);
     const radiantX = random(-0.7, 0.7) * halfWidth;
     const radiantY = random(0.35, 0.9) * halfHeight;
-    const count = Math.round(lowPower ? random(9, 13) : random(16, 26));
+    const count = Math.round(random(...profile.showerSize));
     for (let i = 0; i < count; i += 1) {
       const timer = window.setTimeout(
         () => {
           showerTimers.delete(timer);
           const angle = random(190, 350) * DEG;
-          const distance = random(30, 420);
+          const distance = random(60, 420);
           addMeteor(
             radiantX + Math.cos(angle) * distance,
             radiantY + Math.sin(angle) * distance,
             z + random(-80, 80),
             angle,
-            random(800, 1250),
+            random(700, 1150),
           );
         },
-        i * random(80, 200),
+        // Spread over a few seconds, never a burst
+        i * random(250, 650),
       );
       showerTimers.add(timer);
     }
@@ -822,13 +944,23 @@ const createCosmosScene = (
   };
 
   /** Field of view: zoom on a focused object, or a slight widening while warping */
+  /** Default (not zoomed) field of view for the current screen shape */
+  const baseFov = (): number =>
+    camera.aspect >= 1
+      ? BASE_FOV
+      : clamp(
+          (2 * Math.atan(Math.tan((PORTRAIT_SPAN / 2) * DEG) / camera.aspect)) /
+            DEG,
+          BASE_FOV,
+          PORTRAIT_MAX_FOV,
+        );
   let fov = BASE_FOV;
   const updateFov = (warpIntensity: number, delta: number): void => {
     const targetFov = focused
       ? zoomFov
       : landscape
         ? landscapeFov
-        : BASE_FOV + warpIntensity * 5;
+        : baseFov() + warpIntensity * 5;
     fov +=
       (targetFov - fov) * Math.min(1, delta * (focused || landscape ? 2.2 : 4));
     const pulled = fov * pull;
@@ -838,39 +970,57 @@ const createCosmosScene = (
     }
   };
 
-  /** Subtle hyperspace: stars stream past the camera in the scroll direction */
+  /**
+   * Subtle hyperspace: stars stream past the camera in the scroll direction.
+   * The tunnel eases in fast and lingers as it fades (no popping when the scroll stops),
+   * and the light is Doppler-shifted like at relativistic speed: blue ahead when flying
+   * forward, red when backing away
+   */
+  let warpLevel = 0;
+  let warpDirection = 1;
+  const BLUE_SHIFT = [0.62, 0.78, 1] as const;
+  const RED_SHIFT = [1, 0.62, 0.48] as const;
   const updateWarp = (warp: number, delta: number): void => {
-    const intensity = Math.min(1, Math.abs(warp));
+    const target = Math.min(1, Math.abs(warp));
+    warpLevel +=
+      (target - warpLevel) *
+      Math.min(1, delta * (target > warpLevel ? 7 : 2.4));
+    if (Math.abs(warp) > 0.05) warpDirection = Math.sign(warp);
+    const intensity = warpLevel;
     tunnelStars.points.visible = intensity > 0.02;
     if (!tunnelStars.points.visible) return;
 
-    const speed = warp * 2400;
+    const speed =
+      warpDirection * Math.max(Math.abs(warp), intensity * 0.6) * 2400;
     // Streaks stretch with the speed (hyperspace), brightness stays gentle
-    const streak = 14 + Math.pow(intensity, 1.2) * 260;
-    const direction = Math.sign(warp || 1);
+    const streak = 14 + Math.pow(intensity, 1.2) * 280;
+    const shift = warpDirection > 0 ? BLUE_SHIFT : RED_SHIFT;
+    const doppler = Math.min(1, intensity * 1.1) * 0.7;
     tunnelStars.begin();
     tunnel.forEach((star) => {
       star.z += speed * delta;
-      star.angle += warp * delta * 0.1; // gentle swirl
+      star.angle += warpDirection * intensity * delta * 0.1; // gentle swirl
       if (star.z > -40) star.z -= TUNNEL_DEPTH;
       if (star.z < -TUNNEL_DEPTH) star.z += TUNNEL_DEPTH;
       const x = Math.cos(star.angle) * star.radius;
       const y = Math.sin(star.angle) * star.radius;
       // Fades in from the far distance (no popping), full brightness when close
       const depthFade = clamp((TUNNEL_DEPTH - Math.abs(star.z)) / 500, 0, 1);
-      const glow = Math.pow(intensity, 1.2) * 0.8 * star.brightness * depthFade;
-      // Head + a continuous streak behind it
+      const glow =
+        Math.pow(intensity, 1.2) * 0.85 * star.brightness * depthFade;
+      // A bright, shifted head and a tail that tapers back to the star's own colour
       for (let k = 0; k < TUNNEL_TRAIL; k += 1) {
         const t = k / (TUNNEL_TRAIL - 1);
-        const g = glow * (1 - t * 0.8);
+        const g = glow * (k === 0 ? 1.35 : 1 - t * 0.82);
+        const tint = doppler * (1 - t * 0.6);
         tunnelStars.push(
           x,
           y,
-          star.z - streak * t * direction,
-          star.tint[0] * g,
-          star.tint[1] * g,
-          star.tint[2] * g,
-          (4 + star.brightness * 2) * (1 - t * 0.5),
+          star.z - streak * t * warpDirection,
+          (star.tint[0] + (shift[0] - star.tint[0]) * tint) * g,
+          (star.tint[1] + (shift[1] - star.tint[1]) * tint) * g,
+          (star.tint[2] + (shift[2] - star.tint[2]) * tint) * g,
+          (4 + star.brightness * 2.2) * (k === 0 ? 1.25 : 1 - t * 0.55),
         );
       }
     });
@@ -990,7 +1140,7 @@ const createCosmosScene = (
       const angle = Math.acos(clamp(pointerRay.dot(direction), -1, 1));
       const reach = Math.max(
         angularRadius * 0.85,
-        (2.4 * DEG * camera.fov) / BASE_FOV,
+        (2.4 * DEG * camera.fov) / baseFov(),
       );
       const score = angle / reach;
       if (score < bestScore) {
@@ -1022,6 +1172,7 @@ const createCosmosScene = (
     baseYaw =
       cameraYaw + ((((yaw - cameraYaw) % turn) + turn * 1.5) % turn) - Math.PI;
     basePitch = Math.asin(clamp(direction.y, -1, 1));
+    resetTurnSound(); // the glide to an object is not a turn of the visitor
   };
 
   const focusOn = (object: CosmosObject): void => {
@@ -1048,7 +1199,8 @@ const createCosmosScene = (
     zoomFov = clamp(fit / DEG, minFov, maxZoomFov());
     focused = object;
     setHovered(null);
-    cosmicSound.setFocus(object.kind === "blackHole" ? "blackHole" : "galaxy");
+    cosmicSound.setFocus(object.kind);
+    cosmicSound.play("focusIn");
     window.dispatchEvent(
       new CustomEvent<CosmosObjectDetail>(COSMOS_FOCUS_EVENT, {
         detail: { object },
@@ -1061,6 +1213,7 @@ const createCosmosScene = (
     focused = null;
     lastInteraction = performance.now();
     cosmicSound.setFocus(null);
+    if (!disposed) cosmicSound.play("focusOut");
     window.dispatchEvent(
       new CustomEvent<CosmosObjectDetail>(COSMOS_FOCUS_EVENT, {
         detail: { object: null },
@@ -1072,13 +1225,15 @@ const createCosmosScene = (
     landscapeFov = clamp(
       landscapeFov * factor,
       LANDSCAPE_MIN_FOV,
-      LANDSCAPE_MAX_FOV,
+      Math.max(LANDSCAPE_MAX_FOV, baseFov()),
     );
   };
   /** Zoom in (< 1) or out (> 1): the focused object, or the whole sky in landscape mode */
   const zoomBy = (factor: number): void => {
+    if (!focused && !landscape) return;
     if (focused) zoomFov = clamp(zoomFov * factor, minZoomFov, maxZoomFov());
-    else if (landscape) zoomLandscape(factor);
+    else zoomLandscape(factor);
+    cosmicSound.play(factor < 1 ? "zoomIn" : "zoomOut");
   };
   const handleZoom = (event: Event): void => {
     zoomBy((event as CustomEvent<CosmosZoomDetail>).detail.factor);
@@ -1091,7 +1246,7 @@ const createCosmosScene = (
     const { active } = (event as CustomEvent<CosmosLandscapeDetail>).detail;
     if (active === landscape) return;
     landscape = active;
-    landscapeFov = BASE_FOV;
+    landscapeFov = baseFov();
     lastInteraction = performance.now();
   };
   const setLandscape = (active: boolean): void => {
@@ -1102,19 +1257,10 @@ const createCosmosScene = (
     );
   };
   const handleWheel = (event: WheelEvent): void => {
-    if (!focused && landscape) {
-      // Landscape mode: the wheel zooms the whole sky
-      event.preventDefault();
-      zoomLandscape(Math.exp(event.deltaY * 0.0012));
-      return;
-    }
-    if (!focused) return;
+    if (!focused && !landscape) return;
+    // Exploring: the wheel zooms the object; landscape mode: the whole sky
     event.preventDefault();
-    zoomFov = clamp(
-      zoomFov * Math.exp(event.deltaY * 0.0012),
-      minZoomFov,
-      maxZoomFov(),
-    );
+    zoomBy(Math.exp(event.deltaY * 0.0012));
   };
   const handleKey = (event: KeyboardEvent): void => {
     if (event.key !== "Escape") return;
@@ -1139,7 +1285,7 @@ const createCosmosScene = (
     if (dragging) {
       const dx = event.clientX - lastX;
       const dy = event.clientY - lastY;
-      const speed = (DRAG_SPEED * camera.fov) / BASE_FOV; // finer when zoomed in
+      const speed = (DRAG_SPEED * camera.fov) / baseFov(); // finer when zoomed in
       baseYaw += dx * speed;
       basePitch += dy * speed;
       yawVelocity = dx * speed * 60;
@@ -1219,7 +1365,9 @@ const createCosmosScene = (
     const touch = event.touches[0];
     const dx = touch.clientX - lastX;
     const dy = touch.clientY - lastY;
-    const speed = (DRAG_SPEED * 1.4 * camera.fov) / BASE_FOV; // finer when zoomed in
+    // Fingers move far more than a mouse for the same intent: a calmer rate, finer when
+    // zoomed in
+    const speed = (DRAG_SPEED * TOUCH_SPEED * camera.fov) / baseFov();
     if (Math.abs(dx) > Math.abs(dy)) {
       baseYaw += dx * speed;
       yawVelocity = dx * speed * 60;
@@ -1238,6 +1386,7 @@ const createCosmosScene = (
   let gyroYaw = 0;
   let gyroPitch = 0;
   let gyroBase: { alpha: number; beta: number } | null = null;
+  const gyroTarget = { yaw: 0, pitch: 0 };
   let lastGyro = { alpha: 0, beta: 0 };
   const handleOrientation = (event: DeviceOrientationEvent): void => {
     if (event.alpha === null || event.beta === null) return;
@@ -1247,8 +1396,14 @@ const createCosmosScene = (
       return;
     }
     const turn = ((event.alpha - gyroBase.alpha + 540) % 360) - 180;
-    gyroYaw = turn * DEG;
-    gyroPitch = clamp((event.beta - gyroBase.beta) * DEG, -1, 1);
+    // Half the device's own rotation, through a low-pass filter: the hand's tremor and the
+    // sensor noise no longer shake the sky
+    gyroTarget.yaw = turn * DEG * GYRO_SCALE;
+    gyroTarget.pitch = clamp(
+      (event.beta - gyroBase.beta) * DEG * GYRO_SCALE,
+      -0.6,
+      0.6,
+    );
     const moved =
       Math.abs(((event.alpha - lastGyro.alpha + 540) % 360) - 180) +
       Math.abs(event.beta - lastGyro.beta);
@@ -1304,11 +1459,11 @@ const createCosmosScene = (
   const forward = new Vector3();
   let frameId = 0;
   let lastTime = 0;
-  const minFrameMs = lowPower ? 1000 / 40 : 0;
+  const minFrameMs = profile.maxFps ? 1000 / profile.maxFps : 0;
   /** Next event times (ms, relative to the scene clock) */
   const next = {
     shootingStar: 600,
-    shower: 3500,
+    shower: 12000,
     wave: FIRST_WAVE_MS,
   };
   const projected = new Vector3();
@@ -1325,9 +1480,11 @@ const createCosmosScene = (
           random(0.25, 0.8),
         );
     gravitationalWave.trigger(center);
+    cosmicSound.play("wave");
   };
 
   const resize = (): void => {
+    applyObjectScale();
     const width = window.innerWidth;
     const height = window.innerHeight;
     renderer.setSize(width, height, false);
@@ -1341,19 +1498,44 @@ const createCosmosScene = (
       ? Math.sign(value) * ((Math.abs(value) - zone) / (1 - zone))
       : 0;
 
+  /**
+   * The air of the camera turning follows the visitor's own rotation (drag, swipe, its
+   * inertia, the screen edges) - never the slow automatic drift or the glide to an object
+   */
+  let turnFromYaw = 0;
+  let turnFromPitch = 0;
+  let turnLevel = 0;
+  const updateTurnSound = (delta: number): void => {
+    const yaw = baseYaw - turnFromYaw;
+    const moved = Math.abs(yaw) + Math.abs(basePitch - turnFromPitch);
+    const speed = delta > 0 ? moved / delta : 0;
+    turnLevel += (clamp(speed / 3, 0, 1) - turnLevel) * Math.min(1, delta * 8);
+    cosmicSound.setTurn(turnLevel * (yaw < 0 ? -1 : 1));
+  };
+  const resetTurnSound = (): void => {
+    turnFromYaw = baseYaw;
+    turnFromPitch = basePitch;
+  };
+
   const render = (time: number, delta: number): void => {
+    // Rotation since the last frame that came from the visitor (pointer / touch handlers)
+    const userYaw = baseYaw - turnFromYaw;
+    const userPitch = basePitch - turnFromPitch;
     const isIdle =
       !focused &&
       performance.now() - lastInteraction > IDLE_AFTER_MS &&
       !dragging;
 
     // --- Rotation: auto when idle, edge turning, drag inertia, then mouse/gyro look on top
-    if (isIdle) {
+    if (isIdle && !still) {
       baseYaw += AUTO_YAW * delta;
       // Gently drifts back towards the horizon, slowly nodding up and down
       const drift = 0.18 * Math.sin(time / 9000);
       basePitch += (drift - basePitch) * Math.min(1, delta * 0.4);
     }
+    // From here on, inertia and the screen edges count as the visitor's rotation too
+    turnFromYaw = baseYaw - userYaw;
+    turnFromPitch = basePitch - userPitch;
     if (!dragging) {
       baseYaw += yawVelocity * delta;
       basePitch += pitchVelocity * delta;
@@ -1374,6 +1556,10 @@ const createCosmosScene = (
       basePitch -= edgeY * EDGE_SPEED * 0.75 * delta;
       if (edgeX || edgeY) notifyInteraction();
     }
+    // Device tilt eases towards the sensor reading (smooth, never jittery)
+    const gyroEase = 1 - Math.exp(-delta * 3);
+    gyroYaw += (gyroTarget.yaw - gyroYaw) * gyroEase;
+    gyroPitch += (gyroTarget.pitch - gyroPitch) * gyroEase;
     // While zoomed in, the view stays on the object (no mouse look / device tilt)
     const free = focused ? 0 : 1;
     const lookYaw = pointerActive ? -pointerX * LOOK_YAW * free : 0;
@@ -1385,6 +1571,8 @@ const createCosmosScene = (
       focused && isShort()
         ? Math.atan(SHORT_SHIFT * Math.tan((fov * DEG) / 2) * camera.aspect)
         : 0;
+    if (animate) updateTurnSound(delta);
+    resetTurnSound();
     const targetYaw = baseYaw + lookYaw + gyroYaw * free + shift;
     // Phones: look slightly below the focused object, so it sits above the explore card
     const lift = focused && isCompact() ? fov * DEG * 0.5 * COMPACT_LIFT : 0;
@@ -1395,7 +1583,12 @@ const createCosmosScene = (
     );
     // Cinematic glide towards a focused object, snappier otherwise
     const ease =
-      delta > 0 ? 1 - Math.exp(-delta * (focused ? 2.4 : SMOOTHING)) : 1;
+      delta > 0
+        ? 1 -
+          Math.exp(
+            -delta * (focused ? 2.4 : lowPower ? TOUCH_SMOOTHING : SMOOTHING),
+          )
+        : 1;
     cameraYaw += (targetYaw - cameraYaw) * ease;
     cameraPitch += (targetPitch - cameraPitch) * ease;
     camera.rotation.y = cameraYaw;
@@ -1403,7 +1596,7 @@ const createCosmosScene = (
     applyShake(time / 1000, delta);
 
     // --- Scroll: fly forward (or back) through the stars + warp streaks
-    idleTravel += IDLE_DRIFT * delta;
+    if (!still) idleTravel += IDLE_DRIFT * delta;
     const targetTravel = window.scrollY * SCROLL_TRAVEL + idleTravel;
     const step = (targetTravel - travel) * Math.min(1, delta * 4);
     travel += step;
@@ -1417,13 +1610,15 @@ const createCosmosScene = (
     if (animate) cosmicSound.setWarp(Math.min(1, Math.abs(warp)));
     // Zoomed in: the Milky Way band fades, and camera-space effects (meteors)
     // are hidden - they would be magnified by the narrow field of view
-    const zoomed = fov < BASE_FOV - 1;
+    const zoomed = fov < baseFov() - 1;
     // (and disappears while the Milky Way itself is shown from outside)
     milkyWay?.setVisibility(
       focused?.key === "milkyWay"
         ? 0
-        : clamp((fov - MIN_FOV) / (BASE_FOV - MIN_FOV), 0.15, 1),
+        : clamp((fov - MIN_FOV) / (baseFov() - MIN_FOV), 0.15, 1),
     );
+    // Nebulae are vast and diffuse: they fade away in a close-up
+    nebulae?.setVisibility(clamp((fov - 20) / (baseFov() - 20), 0, 1));
     trails.points.visible = !zoomed;
 
     // Hover: which black hole / galaxy is under the mouse (over empty space only)
@@ -1433,8 +1628,10 @@ const createCosmosScene = (
         : null,
     );
 
-    const seconds = time / 1000;
+    // A still universe keeps the time of its first frame: nothing turns or twinkles
+    const seconds = still ? 0 : time / 1000;
     starMaterial.uniforms.uTime.value = seconds;
+    twinkleMaterial.uniforms.uTime.value = seconds;
     (starMaterial.uniforms.uCamera.value as Vector3).copy(cameraPosition);
     blackHoles.forEach(({ material }) => {
       material.uniforms.uTime.value = seconds;
@@ -1449,23 +1646,26 @@ const createCosmosScene = (
     );
 
     // Galaxies & clusters slowly spin
-    sky.children.forEach((child, index) => {
-      if (child instanceof Points && child !== cosmicWeb)
-        child.rotateZ(delta * (0.01 + (index % 5) * 0.004));
-    });
+    if (!still)
+      sky.children.forEach((child, index) => {
+        if (child instanceof Points && child !== cosmicWeb)
+          child.rotateZ(delta * (0.01 + (index % 5) * 0.004));
+      });
 
-    if (animate) {
+    // Sky events: full, reduced (rarer: less work for weak CPUs) or off
+    if (animate && profile.effects !== "off") {
+      const rarity = profile.effects === "reduced" ? 3 : 1;
       if (time >= next.shootingStar) {
         spawnShootingStar();
-        next.shootingStar = time + random(0.18, 0.55) * 1000;
+        next.shootingStar = time + random(1.6, 4.5) * 1000 * rarity;
       }
       if (time >= next.shower) {
         spawnMeteorShower();
-        next.shower = time + random(5, 8) * 1000;
+        next.shower = time + random(22, 40) * 1000 * rarity;
       }
       if (time >= next.wave) {
         launchWave();
-        next.wave = time + random(...WAVE_INTERVAL) * 1000;
+        next.wave = time + random(...WAVE_INTERVAL) * 1000 * rarity;
       }
       updateMeteors(delta);
       updateWarp(warp, delta);
@@ -1481,13 +1681,25 @@ const createCosmosScene = (
    */
   let currentRatio = pixelRatio;
   let slowTime = 0;
-  const slowFrame = lowPower ? 1 / 28 : 1 / 40; // phones are already capped at 40 fps
+  let struggled = false;
+  const minRatio = Math.min(0.75, pixelRatio);
+  // Capped frame rates leave room before counting a frame as slow
+  const slowFrame = profile.maxFps ? 1 / (profile.maxFps * 0.7) : 1 / 40;
   const adaptQuality = (delta: number): void => {
     slowTime =
       delta > slowFrame ? slowTime + delta : Math.max(0, slowTime - delta);
-    if (slowTime < 2 || currentRatio <= 0.75) return;
+    if (slowTime < 2) return;
     slowTime = 0;
-    currentRatio = Math.max(0.75, currentRatio - 0.25);
+    if (currentRatio <= minRatio) {
+      // Already at the lowest resolution and still too slow: the CPU / GPU cannot keep up
+      // with this many particles - ask for a lighter preset (once)
+      if (!struggled) {
+        struggled = true;
+        onStruggle?.();
+      }
+      return;
+    }
+    currentRatio = Math.max(minRatio, currentRatio - 0.25);
     renderer.setPixelRatio(currentRatio);
     resize();
   };
@@ -1590,7 +1802,9 @@ const createCosmosScene = (
     exitFocus();
     cosmicSound.setWarp(0);
     cosmicSound.setGravity(0);
+    cosmicSound.setTurn(0);
     milkyWay?.dispose();
+    nebulae?.dispose();
     gravitationalWave.dispose();
     window.removeEventListener("scroll", renderStill);
     document.removeEventListener("visibilitychange", handleVisibility);

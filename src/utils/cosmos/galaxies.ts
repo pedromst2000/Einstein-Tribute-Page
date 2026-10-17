@@ -5,7 +5,7 @@ import {
   Float32BufferAttribute,
   Group,
   OneFactor,
-  OneMinusSrcAlphaFactor,
+  OneMinusSrcColorFactor,
   Points,
   ShaderMaterial,
   Vector3,
@@ -69,23 +69,29 @@ const GALAXY_FRAGMENT = /* glsl */ `
   }
 `;
 
-/** Dark dust: soft blobs that dim whatever is behind them (dust lanes of the spiral arms) */
+/**
+ * Dust: soft blobs that dim whatever is behind them (dust lanes of the spiral arms).
+ * The colour of each blob is how much of each channel it absorbs: like real interstellar
+ * dust, it blocks blue more than red, so the lanes look reddish-brown rather than black,
+ * and every cloud has its own thickness
+ */
 export const DUST_FRAGMENT = /* glsl */ `
   varying vec3 vColor;
   varying float vAlpha;
 
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
-    gl_FragColor = vec4(0.0, 0.0, 0.0, exp(-d * d * 3.5) * vAlpha);
+    float a = exp(-d * d * 3.5) * vAlpha;
+    gl_FragColor = vec4(vColor * a, a);
   }
 `;
 
-/** Darkens the colour only; the canvas alpha (CSS sky behind) is untouched */
+/** Absorbs per channel (destination × (1 - colour)); the canvas alpha (CSS sky behind) is untouched */
 export const DUST_BLENDING = {
   blending: CustomBlending,
   blendEquation: AddEquation,
   blendSrc: ZeroFactor,
-  blendDst: OneMinusSrcAlphaFactor,
+  blendDst: OneMinusSrcColorFactor,
   blendSrcAlpha: ZeroFactor,
   blendDstAlpha: OneFactor,
 } as const;
@@ -162,7 +168,10 @@ class GalaxyBuffer {
     this.angle.push(r < 0 ? a + Math.PI : a);
     this.height.push(h);
     this.size.push(size);
-    this.color.push(color[0] * k, color[1] * k, color[2] * k);
+    // Stars (not the large soft glows) are never all alike: a few red giants and blue
+    // supergiants among them, and every star slightly warmer or cooler, brighter or fainter
+    const [red, green, blue] = size < 5 ? starVariety(color) : color;
+    this.color.push(red * k, green * k, blue * k);
   }
 
   /** Cartesian point (x, z in the disk plane) */
@@ -200,6 +209,54 @@ class GalaxyBuffer {
     return points;
   }
 }
+
+const RED_GIANT: Rgb = [1, 0.6, 0.38];
+const BLUE_SUPERGIANT: Rgb = [0.6, 0.74, 1];
+
+/** A star of the given population colour, with the natural scatter of real stars */
+const starVariety = (color: Rgb): Rgb => {
+  const roll = Math.random();
+  // Warm populations (bulges, old disks) hold red giants; blue arms hold supergiants
+  const warmth = color[0] - color[2];
+  if (roll < 0.035 + Math.max(0, warmth) * 0.06)
+    return mixRgb(color, RED_GIANT, 0.65);
+  if (roll > 0.975 - Math.max(0, -warmth) * 0.05)
+    return mixRgb(color, BLUE_SUPERGIANT, 0.6);
+  const shift = (Math.random() - 0.5) * 0.14; // warmer (+) or cooler (-)
+  const light = 0.8 + Math.random() * 0.4;
+  return [
+    Math.min(1, (color[0] + shift) * light),
+    Math.min(1, color[1] * light),
+    Math.min(1, (color[2] - shift) * light),
+  ];
+};
+
+/** Absorption of a dust cloud (blue absorbed most): reddish-brown, each cloud its own depth */
+const dustCloud = (): Rgb => {
+  const depth = random(0.5, 1.15);
+  return [depth * random(0.48, 0.66), depth * random(0.7, 0.84), depth];
+};
+
+/** Young blue clusters and old golden stars (patches across the disk) */
+const YOUNG_STARS: Rgb = [0.5, 0.7, 1];
+const OLD_STARS: Rgb = [1, 0.8, 0.56];
+/** Hydrogen-alpha nebulae: rose, pink and deep magenta-red */
+const HII_COLORS: Rgb[] = [
+  [1, 0.32, 0.55],
+  [1, 0.42, 0.66],
+  [0.95, 0.24, 0.42],
+  [0.9, 0.3, 0.7],
+];
+
+/** Pushes a colour away from grey: overlapping additive points otherwise bleach to white */
+const saturate = (color: Rgb, amount: number): Rgb => {
+  const grey = (color[0] + color[1] + color[2]) / 3;
+  return [
+    Math.max(0, Math.min(1, grey + (color[0] - grey) * amount)),
+    Math.max(0, Math.min(1, grey + (color[1] - grey) * amount)),
+    Math.max(0, Math.min(1, grey + (color[2] - grey) * amount)),
+  ];
+};
 
 const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [
   a[0] + (b[0] - a[0]) * t,
@@ -267,6 +324,23 @@ export const createSpiralGalaxy = (
     return { r, angle, h, normalized, sparsity };
   };
 
+  // Patches of young and old stars across the disk (like the knots of blue clusters and
+  // the golden stretches of old stars in Hubble images): low-frequency waves in angle and
+  // radius, each galaxy with its own pattern
+  const patchPhase = [random(0, TAU), random(0, TAU)];
+  const patchFreq = [Math.floor(random(2, 5)), random(4, 8)];
+  const patchColor = (angle: number, normalized: number, color: Rgb): Rgb => {
+    const wave =
+      Math.sin(
+        angle * patchFreq[0] + normalized * patchFreq[1] + patchPhase[0],
+      ) * Math.cos(angle * 1.7 - normalized * 5.3 + patchPhase[1]);
+    return mixRgb(
+      color,
+      wave > 0 ? YOUNG_STARS : OLD_STARS,
+      Math.min(0.55, Math.abs(wave) * 0.75),
+    );
+  };
+
   // Disk: stars along the arms, blue where dense (young), orange where sparse (old)
   const diskStars = Math.round(stars * (1 - options.bulge));
   for (let i = 0; i < diskStars; i += 1) {
@@ -286,6 +360,7 @@ export const createSpiralGalaxy = (
       core,
       Math.exp(-normalized / (options.coreBlend ?? 0.3)),
     );
+    color = saturate(patchColor(angle, normalized, color), 1.3);
     // A few much brighter stars / young clusters break the uniform grain
     const size =
       Math.random() < 0.015
@@ -407,24 +482,28 @@ export const createSpiralGalaxy = (
     );
   }
 
-  // Star-forming regions (pink HII) and young blue clusters, strung along the arms
-  for (let i = 0; i < options.hii; i += 1) {
-    const { r, angle, h } = armPoint(0.45);
-    const pink = Math.random() < 0.55;
-    light.add(
-      r,
-      angle,
-      h,
-      random(4, 8),
-      pink ? [1, 0.32, 0.55] : [0.6, 0.75, 1],
-      (pink ? 0.95 : 0.7) * brightness,
-    );
+  // Star-forming regions (pink HII nebulae, from rose to deep magenta-red) and young blue
+  // clusters, strung along the arms in knots: each knot a few nebulae around a cluster
+  for (let i = 0; i < options.hii; ) {
+    const { r, angle, h } = armPoint(0.4);
+    const members = Math.floor(random(1, 5));
+    for (let m = 0; m < members && i < options.hii; m += 1, i += 1) {
+      const pink = Math.random() < 0.6;
+      light.add(
+        r + gaussian() * R * 0.008,
+        angle + gaussian() * 0.012,
+        h,
+        pink ? random(5, 10) : random(4, 7),
+        pink ? pick(HII_COLORS) : [0.58, 0.74, 1],
+        (pink ? 1.05 : 0.75) * brightness,
+      );
+    }
   }
 
   // Dark dust lanes along the inner edge of the arms
   for (let i = 0; i < options.dust; i += 1) {
     const { r, angle, h } = armPoint(0.55);
-    dust.add(r * 0.97, angle - 0.06, h * 0.4, random(5, 11), [0, 0, 0]);
+    dust.add(r * 0.97, angle - 0.06, h * 0.4, random(6, 15), dustCloud());
   }
   // Mid-plane dust lane: a thin dark band splitting edge-on disks in two
   for (let i = 0; i < stars * (options.midplaneDust ?? 0); i += 1) {
@@ -433,7 +512,7 @@ export const createSpiralGalaxy = (
       random(0, TAU),
       gaussian() * 0.008 * R,
       random(6, 11),
-      [0, 0, 0],
+      dustCloud(),
     );
   }
   // Dust ring (Sombrero): a thin dark band seen almost edge-on
@@ -444,7 +523,7 @@ export const createSpiralGalaxy = (
       random(0, TAU),
       gaussian() * 0.012 * R,
       random(8, 15),
-      [0, 0, 0],
+      dustCloud(),
     );
   }
 
@@ -469,7 +548,8 @@ export const createSpiralGalaxy = (
     ...LIGHT_BLENDING,
   });
   const dustMaterial = new ShaderMaterial({
-    uniforms: uniforms(0.5),
+    // Reddish dust lets more red through than black did: a little denser to keep the lanes
+    uniforms: uniforms(0.62),
     vertexShader: GALAXY_VERTEX,
     fragmentShader: DUST_FRAGMENT,
     vertexColors: true,
@@ -568,8 +648,6 @@ const addElliptical = (
 
 /* ----------------------------------------------------------- famous galaxies */
 
-const WARM_CORE: Rgb = [1, 0.86, 0.62];
-
 /**
  * Andromeda (M31): large spiral seen at 77°, bright yellow bulge, ring-like dusty arms,
  * with its two satellites M32 (compact) and M110 (diffuse)
@@ -591,8 +669,12 @@ export const createAndromeda = (
       thickness: 0.05,
       bulge: 0.24,
       bulgeRadius: 0.26,
-      colors: { core: WARM_CORE, arms: [0.7, 0.8, 1], sparse: [1, 0.78, 0.6] },
-      dust: Math.round(7000 * density),
+      colors: {
+        core: [1, 0.84, 0.6],
+        arms: [0.68, 0.79, 1],
+        sparse: [1, 0.8, 0.64],
+      },
+      dust: Math.round(9500 * density),
       hii: Math.round(700 * density),
       tilt: 77 * DEG,
       roll: 38 * DEG,
@@ -705,12 +787,12 @@ export const createWhirlpool = (
       bulge: 0.14,
       bulgeRadius: 0.2,
       colors: {
-        core: WARM_CORE,
-        arms: [0.66, 0.78, 1],
-        sparse: [1, 0.8, 0.66],
+        core: [1, 0.93, 0.78],
+        arms: [0.52, 0.7, 1],
+        sparse: [0.98, 0.82, 0.7],
       },
-      dust: Math.round(5200 * density),
-      hii: Math.round(900 * density),
+      dust: Math.round(6800 * density),
+      hii: Math.round(1500 * density),
       spurs: 0.08,
       tilt: 22 * DEG,
       roll: 0,
@@ -752,8 +834,8 @@ export const createSombrero = (
       bulge: 0.5,
       bulgeRadius: 0.5,
       colors: {
-        core: [1, 0.9, 0.74],
-        arms: [0.86, 0.86, 0.92],
+        core: [1, 0.95, 0.86],
+        arms: [0.9, 0.9, 0.95],
         sparse: [1, 0.84, 0.7],
       },
       dust: 0,
@@ -808,14 +890,19 @@ export const createEllipticalGalaxy = (
   radius: number,
   stars: number,
   pixelRatio: number,
-  shape: { flattening?: number; dustLane?: number } = {},
+  shape: {
+    flattening?: number;
+    dustLane?: number;
+    core?: Rgb;
+    halo?: Rgb;
+  } = {},
 ): Galaxy => {
   const buffer = new GalaxyBuffer();
   // Shapes from round (E0) to flattened (E6)
   const flattening = shape.flattening ?? random(0.4, 0.95);
   const depth = random(0.6, 1);
-  const core: Rgb = [1, 0.92, 0.8];
-  const halo: Rgb = [1, 0.8, 0.62];
+  const core: Rgb = shape.core ?? [1, 0.92, 0.8];
+  const halo: Rgb = shape.halo ?? [1, 0.8, 0.62];
   for (let i = 0; i < stars; i += 1) {
     // Steep centre, extended faint halo
     const r = Math.pow(Math.random(), 2.4) * radius;
@@ -1063,6 +1150,8 @@ const CORE_COLORS: Rgb[] = [
   [1, 0.82, 0.58],
   [1, 0.94, 0.84],
   [1, 0.78, 0.55],
+  [1, 0.74, 0.5], // old, metal-rich: deep gold
+  [1, 0.88, 0.7],
 ];
 const ARM_COLORS: Rgb[] = [
   [0.62, 0.74, 1],
@@ -1070,6 +1159,16 @@ const ARM_COLORS: Rgb[] = [
   [0.58, 0.82, 1],
   [0.78, 0.72, 1],
   [0.86, 0.88, 1],
+  [0.55, 0.85, 0.98], // star-forming, young: cyan-blue
+  [0.82, 0.76, 0.98], // lavender, mixed populations
+  [0.94, 0.9, 0.96], // pale, quiet disks
+];
+/** Light between the arms: old disk stars, from gold to rose to neutral */
+const SPARSE_COLORS: Rgb[] = [
+  [1, 0.8, 0.65],
+  [1, 0.76, 0.7],
+  [0.96, 0.86, 0.78],
+  [0.92, 0.84, 0.86],
 ];
 const pick = <T>(items: readonly T[]): T =>
   items[Math.floor(Math.random() * items.length)];
@@ -1086,7 +1185,7 @@ const spiralOptions = (
     colors: {
       core: pick(CORE_COLORS),
       arms: pick(ARM_COLORS),
-      sparse: [1, 0.8, 0.65] as Rgb,
+      sparse: pick(SPARSE_COLORS),
     },
     thickness: 0.045,
     haze: 0.14,
@@ -1323,6 +1422,34 @@ const createRingGalaxy = (
   return galaxy;
 };
 
+/**
+ * Own luminosity and redshift of a distant galaxy: its stars dimmed or brightened, and
+ * reddened the farther it is (blue fades first). Dust (which absorbs) is left as it is
+ */
+export const tintGalaxy = (
+  galaxy: Galaxy,
+  luminosity: number,
+  redshift: number,
+): void => {
+  const red = luminosity;
+  const green = luminosity * (1 - 0.1 * redshift);
+  const blue = luminosity * (1 - 0.24 * redshift);
+  galaxy.group.traverse((object) => {
+    if (!(object instanceof Points)) return;
+    const material = object.material as ShaderMaterial;
+    if (material.blendDst === OneMinusSrcColorFactor) return;
+    const colors = object.geometry.getAttribute("color");
+    for (let i = 0; i < colors.count; i += 1)
+      colors.setXYZ(
+        i,
+        colors.getX(i) * red,
+        colors.getY(i) * green,
+        colors.getZ(i) * blue,
+      );
+    colors.needsUpdate = true;
+  });
+};
+
 /** A distant galaxy of the given archetype, randomised */
 export const createDistantGalaxy = (
   archetype: GalaxyArchetype,
@@ -1381,12 +1508,12 @@ export const createPinwheel = (
       haze: 0.15,
       coreGlow: 0.8,
       colors: {
-        core: [1, 0.93, 0.82],
-        arms: [0.66, 0.78, 1],
+        core: [1, 0.97, 0.92],
+        arms: [0.54, 0.72, 1],
         sparse: [0.9, 0.86, 0.9],
       },
       dust: Math.round(4000 * density),
-      hii: Math.round(2200 * density),
+      hii: Math.round(3000 * density),
       tilt: 18 * DEG,
       roll: 40 * DEG,
       brightness: 1.15,
@@ -1410,7 +1537,12 @@ export const createCentaurusA = (
     radius,
     Math.round(26000 * density),
     pixelRatio,
-    { flattening: 0.9, dustLane: 0.85 },
+    {
+      flattening: 0.9,
+      dustLane: 0.85,
+      core: [1, 0.84, 0.58],
+      halo: [1, 0.74, 0.52],
+    },
   );
   const warp = (x: number): number =>
     radius * 0.07 * Math.sin((x / radius) * 3.2);
@@ -1423,7 +1555,7 @@ export const createCentaurusA = (
       warp(x) + gaussian() * radius * 0.028,
       gaussian() * radius * 0.12,
       random(18, 34),
-      [0, 0, 0],
+      dustCloud(),
     );
   }
   // Its glowing edges: orange gas and young blue clusters
@@ -1437,7 +1569,7 @@ export const createCentaurusA = (
       warp(x) + side * radius * random(0.04, 0.07),
       gaussian() * radius * 0.1,
       random(2.2, 4.4),
-      blue ? [0.62, 0.76, 1] : [1, 0.58, 0.3],
+      blue ? [0.68, 0.62, 1] : [1, 0.6, 0.3],
       1,
     );
   }

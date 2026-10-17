@@ -51,6 +51,87 @@ export const createStarField = (count: number, pixelRatio: number): Points => {
   return points;
 };
 
+/**
+ * Twinkling stars on the far sky: each pulses at its own pace, flares now and then, and
+ * the brightest wear the four diffraction spikes of a telescope photograph
+ */
+const TWINKLE_VERTEX = /* glsl */ `
+  uniform float uTime;
+  uniform float uPixelRatio;
+  attribute float aSize;
+  attribute float aPhase;
+  attribute float aSpeed;
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vSpikes;
+
+  void main() {
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    float wave = 0.5 + 0.5 * sin(uTime * aSpeed + aPhase);
+    float flare = pow(max(0.0, sin(uTime * aSpeed * 0.29 + aPhase * 2.0)), 30.0);
+    vColor = color;
+    vAlpha = 0.25 + 0.75 * wave * wave + flare;
+    vSpikes = step(9.0, aSize);
+    float zoom = pow(projectionMatrix[1][1] / 1.732, 0.6);
+    gl_PointSize = max(aSize * uPixelRatio * (1.0 + flare * 0.6) * (380.0 / max(-mvPosition.z, 1.0)) * zoom, 1.0);
+  }
+`;
+
+const TWINKLE_FRAGMENT = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vSpikes;
+
+  void main() {
+    vec2 p = gl_PointCoord - 0.5;
+    float d = length(p);
+    float core = 1.0 - smoothstep(0.0, 0.12, d);
+    float halo = pow(1.0 - smoothstep(0.0, 0.5, d), 3.0) * 0.5;
+    // Diffraction spikes: thin cross, fading towards the tips
+    float spikes = (exp(-abs(p.x) * 60.0) + exp(-abs(p.y) * 60.0)) * (1.0 - smoothstep(0.1, 0.5, d)) * vSpikes * 0.55;
+    gl_FragColor = vec4(vColor, (core + halo + spikes) * vAlpha);
+  }
+`;
+
+export const createTwinklingStars = (
+  count: number,
+  pixelRatio: number,
+): Points => {
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  const phases = new Float32Array(count);
+  const speeds = new Float32Array(count);
+  for (let i = 0; i < count; i += 1) {
+    skyPoint(
+      random(0, Math.PI * 2),
+      Math.asin(random(-1, 1)),
+      SKY_RADIUS * random(0.8, 1.05),
+    ).toArray(positions, i * 3);
+    colors.set(randomTint(), i * 3);
+    sizes[i] = Math.random() < 0.06 ? random(9, 13) : random(3, 6.5);
+    phases[i] = random(0, Math.PI * 2);
+    speeds[i] = random(0.6, 2.4);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new BufferAttribute(colors, 3));
+  geometry.setAttribute("aSize", new BufferAttribute(sizes, 1));
+  geometry.setAttribute("aPhase", new BufferAttribute(phases, 1));
+  geometry.setAttribute("aSpeed", new BufferAttribute(speeds, 1));
+  const points = new Points(
+    geometry,
+    pointsMaterial(
+      TWINKLE_VERTEX,
+      { uTime: { value: 0 }, uPixelRatio: { value: pixelRatio } },
+      TWINKLE_FRAGMENT,
+    ),
+  );
+  points.frustumCulled = false;
+  return points;
+};
+
 /** Distant star dust: a tilted Milky Way band plus unresolved stars all over the sphere */
 export const createStarDust = (count: number, pixelRatio: number): Points => {
   const cloud = new PointCloud();

@@ -84,7 +84,12 @@ export const STAR_VERTEX = /* glsl */ `
 
     float dist = length(rel);
     float fade = (1.0 - smoothstep(${(HALF * 0.7).toFixed(1)}, ${HALF.toFixed(1)}, dist)) * smoothstep(20.0, 80.0, dist);
-    float twinkle = 0.7 + 0.3 * sin(uTime * aSpeed + aPhase);
+    // Atmospheric-like scintillation: about a third of the stars twinkle strongly, with a
+    // brief sparkle now and then; the others shimmer gently
+    float strong = step(0.66, fract(aPhase * 7.31));
+    float wave = 0.5 + 0.5 * sin(uTime * aSpeed + aPhase);
+    float sparkle = pow(max(0.0, sin(uTime * aSpeed * 0.37 + aPhase * 3.0)), 24.0);
+    float twinkle = mix(0.72 + 0.28 * wave, 0.35 + 0.65 * wave + sparkle * 0.9, strong);
 
     vColor = color;
     vAlpha = fade * twinkle;
