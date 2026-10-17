@@ -9,6 +9,12 @@ export type Accent = "purple" | "blue" | "amber";
 export type TimelineEvent = {
   id: number;
   image: string;
+  /** The same photo at half size (150 × 160), for the usual screens */
+  imageSmall: string;
+  /** Author and licence of the photo (shown under it, linking to the source) */
+  credit?: string;
+  /** Page the photo comes from (Wikimedia Commons) */
+  source?: string;
   year: number;
 };
 

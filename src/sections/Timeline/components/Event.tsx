@@ -12,6 +12,7 @@ import EventImage from "./EventImage";
 import type { TimelineEvent } from "../../../types/timeline";
 import { accentAt, accentStyles } from "../../../types/timeline";
 import { useBlackHoleScroll } from "../../../hooks/useBlackHoleScroll";
+import { useMotionLevel } from "../../../hooks/useMotionLevel";
 
 type EventProps = {
   event: TimelineEvent;
@@ -41,6 +42,8 @@ const Event: React.FC<EventProps> = ({ event, index }) => {
   const accent = accentAt(index);
   const styles = accentStyles[accent];
   const textOnLeft = index % 2 === 0;
+  // Graphics settings: "reduced" fades only (no blur or 3D unfolding), "off" is static
+  const motionLevel = useMotionLevel();
   const title = t(`timeline.events.${event.year}.title`);
   // Scrolling back up, the whole row is pulled into the black hole
   const blackHole = useBlackHoleScroll(rowRef, { from: { y: 0 } });
@@ -95,7 +98,13 @@ const Event: React.FC<EventProps> = ({ event, index }) => {
 
       {/* Text */}
       <motion.div
-        style={{ opacity: textOpacity, x: textX, filter: textFilter }}
+        style={
+          motionLevel === "off"
+            ? { opacity: 1, x: 0, filter: "none" }
+            : motionLevel === "reduced"
+              ? { opacity: textOpacity, x: textX, filter: "none" }
+              : { opacity: textOpacity, x: textX, filter: textFilter }
+        }
         className={`col-start-2 row-start-1 flex flex-col gap-[8px] 2xl:gap-[12px] 4xl:gap-[16px] ${
           textOnLeft
             ? "sm-md:col-start-1 sm-md:items-end sm-md:text-right"
@@ -124,18 +133,45 @@ const Event: React.FC<EventProps> = ({ event, index }) => {
         }`}
       >
         <motion.div
-          style={{
-            opacity: imageOpacity,
-            rotateY: imageRotate,
-            scale: imageScale,
-            transformOrigin: textOnLeft ? "left center" : "right center",
-          }}
+          style={
+            motionLevel !== "full"
+              ? {
+                  opacity: motionLevel === "off" ? 1 : imageOpacity,
+                  rotateY: 0,
+                  scale: 1,
+                }
+              : {
+                  opacity: imageOpacity,
+                  rotateY: imageRotate,
+                  scale: imageScale,
+                  transformOrigin: textOnLeft ? "left center" : "right center",
+                }
+          }
         >
           <EventImage
             src={event.image}
+            smallSrc={event.imageSmall}
             alt={`${title} (${event.year})`}
             accent={accent}
           />
+          {/* Where the photo comes from, right under it */}
+          {event.source && (
+            <p
+              // As wide as the photo and always read left to right, on both sides of the rail
+              className="mt-[8px] w-[100px] sm-md:w-[120px] 2xl:w-[140px] 4xl:w-[190px] 5xl:w-[260px] text-left font-manrope-regular text-[10px] leading-[14px] 4xl:text-[13px] 4xl:leading-[18px] 5xl:text-[17px] 5xl:leading-[24px] tracking-[0.02em] text-slate-500"
+            >
+              {t("timeline.photo")}:{" "}
+              <a
+                href={event.source}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-white/15 underline-offset-[3px] transition-colors duration-300 hover:text-slate-200"
+              >
+                {event.credit ?? "Wikimedia Commons"}
+                <span className="sr-only"> ({t("footer.newTab")})</span>
+              </a>
+            </p>
+          )}
         </motion.div>
       </div>
     </motion.li>
