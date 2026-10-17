@@ -10,9 +10,6 @@ import { useTranslation } from "react-i18next";
 import { Volume, Volume1, Volume2, VolumeX } from "lucide-react";
 import { cosmicSound } from "../utils/cosmos/sound";
 
-/** Browsers start audio only after one of these gestures */
-const GESTURES = ["pointerdown", "keydown", "touchend"] as const;
-
 type SoundControlProps = {
   /** "corner": large button in the bottom-left corner (≥ 1024px); "header": in the header */
   placement: "corner" | "header";
@@ -29,8 +26,8 @@ const ICON_SIZES = {
 
 /**
  * Sound of the universe: a button opening a small panel with mute and volume (0-100 %).
- * The sound starts with the visitor's first click, tap or key press; the choices are
- * remembered for the next visits.
+ * The choices are remembered for the next visits (the sound itself starts with the app,
+ * see useSoundUnlock).
  */
 const SoundControl: React.FC<SoundControlProps> = ({ placement }) => {
   const { t } = useTranslation();
@@ -50,18 +47,6 @@ const SoundControl: React.FC<SoundControlProps> = ({ placement }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
-
-  useEffect(() => {
-    const unlock = (): void => {
-      cosmicSound.unlock();
-      GESTURES.forEach((name) => window.removeEventListener(name, unlock));
-    };
-    GESTURES.forEach((name) =>
-      window.addEventListener(name, unlock, { passive: true }),
-    );
-    return () =>
-      GESTURES.forEach((name) => window.removeEventListener(name, unlock));
-  }, []);
 
   // Closes on a click outside or on Esc
   useEffect(() => {
@@ -100,89 +85,139 @@ const SoundControl: React.FC<SoundControlProps> = ({ placement }) => {
     if (value > 0 && isMuted) cosmicSound.setMuted(false);
   };
 
-  return (
-    <div ref={containerRef} className="relative">
+  const isCorner = placement === "corner";
+  const shown = isMuted ? 0 : percent;
+
+  // Panel content: the level (a button that mutes / unmutes) and the vertical slider.
+  // No speaker icon inside: the button that opened the panel already is one.
+  const controls = (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2, delay: 0.08 }}
+      className={`flex flex-col items-center ${
+        isCorner
+          ? "gap-[12px] 4xl:gap-[16px] pt-[14px] pb-[6px] 4xl:pt-[20px]"
+          : "flex-col-reverse gap-[9px] 4xl:gap-[14px] pt-[6px] pb-[12px] 4xl:pb-[16px]"
+      }`}
+    >
       <button
         type="button"
-        onClick={() => setIsOpen((open) => !open)}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        aria-label={t("sound.settings")}
-        title={t("sound.settings")}
-        className={`flex items-center justify-center rounded-full border text-slate-200 transition-colors duration-300 cursor-pointer hover:border-violet-400/70 hover:text-violet-300 ${
-          placement === "corner"
-            ? "border-white/15 bg-slate-950/60 backdrop-blur-md shadow-[0_10px_30px_-12px_rgba(2,3,15,0.9)]"
-            : "border-white/12 bg-white/5"
-        } ${BUTTON_SIZES[placement]}`}
+        onClick={() => {
+          cosmicSound.setMuted(!isMuted);
+          cosmicSound.play("toggleOn");
+        }}
+        aria-pressed={isMuted}
+        aria-label={isMuted ? t("sound.unmute") : t("sound.mute")}
+        title={isMuted ? t("sound.unmute") : t("sound.mute")}
+        className={`rounded-full px-[6px] py-[2px] font-manrope-semibold tabular-nums transition-colors hover:text-amber-300 cursor-pointer ${
+          silent ? "text-slate-500" : "text-slate-200"
+        } ${isCorner ? "text-[12px] 4xl:text-[16px]" : "text-[10px] 4xl:text-[14px]"}`}
       >
-        <Icon aria-hidden="true" className={ICON_SIZES[placement]} />
+        {shown}%
       </button>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={1}
+        value={shown}
+        onChange={(event) => changeVolume(Number(event.target.value))}
+        aria-label={t("sound.volume")}
+        aria-orientation="vertical"
+        aria-valuetext={`${shown}%`}
+        className={`volume-slider cursor-pointer ${
+          isCorner
+            ? "h-[120px] 4xl:h-[170px] 5xl:h-[200px]"
+            : "h-[96px] sm-md:h-[112px] 4xl:h-[150px]"
+        }`}
+        style={{ "--volume": `${shown}%` } as React.CSSProperties}
+      />
+    </motion.div>
+  );
 
+  const button = (
+    <button
+      type="button"
+      onClick={() => {
+        cosmicSound.play(isOpen ? "close" : "click");
+        setIsOpen((open) => !open);
+      }}
+      aria-expanded={isOpen}
+      aria-controls={panelId}
+      aria-label={t("sound.settings")}
+      title={t("sound.settings")}
+      className={`relative z-[2] flex shrink-0 items-center justify-center rounded-full transition-colors duration-300 cursor-pointer ${
+        placement === "corner"
+          ? `hover:text-amber-300 ${isOpen ? "text-amber-300" : "text-slate-200"}`
+          : isOpen
+            ? "text-amber-300"
+            : "text-slate-200 hover:text-amber-300"
+      } ${BUTTON_SIZES[placement]}`}
+    >
+      <Icon aria-hidden="true" className={ICON_SIZES[placement]} />
+    </button>
+  );
+
+  if (isCorner) {
+    // Corner (laptops / desktops): the button itself grows upwards into a pill holding
+    // the controls. It is part of the column, so the other controls above it glide up
+    // to make room, and glide back when it closes
+    return (
+      <div
+        ref={containerRef}
+        className={`cosmos-control cosmos-control-amber flex w-full flex-col items-center overflow-hidden rounded-full backdrop-blur-md ${
+          isOpen ? "is-active" : ""
+        }`}
+      >
+        <AnimatePresence initial={false}>
+          {isOpen && (
+            <motion.div
+              key="panel"
+              id={panelId}
+              role="group"
+              aria-label={t("sound.settings")}
+              initial={{ height: 0 }}
+              animate={{ height: "auto" }}
+              exit={{ height: 0 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full overflow-hidden"
+            >
+              {controls}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {button}
+      </div>
+    );
+  }
+
+  // Header (phones / tablets): the pill grows downwards from the button, over the page
+  return (
+    <div ref={containerRef} className="relative">
+      <div
+        className={`relative z-[2] rounded-full border transition-colors duration-300 ${
+          isOpen
+            ? "border-transparent"
+            : "border-white/12 bg-white/5 hover:border-amber-400/70"
+        }`}
+      >
+        {button}
+      </div>
       <AnimatePresence>
         {isOpen && (
           <motion.div
             id={panelId}
-            role="dialog"
+            role="group"
             aria-label={t("sound.settings")}
-            initial={
-              placement === "corner"
-                ? { opacity: 0, x: -8 }
-                : { opacity: 0, y: -8 }
-            }
-            animate={{ opacity: 1, x: 0, y: 0 }}
-            exit={
-              placement === "corner"
-                ? { opacity: 0, x: -8 }
-                : { opacity: 0, y: -8 }
-            }
-            transition={{ duration: 0.2 }}
-            // Vertical column: level on top, slider, mute at the bottom (smaller on phones)
-            className={`absolute z-[80] flex flex-col items-center gap-[10px] 4xl:gap-[14px] w-[54px] sm-md:w-[60px] 4xl:w-[78px] rounded-[16px] border border-white/10 bg-slate-950/95 px-[6px] py-[12px] 4xl:py-[16px] backdrop-blur-md ${
-              placement === "corner"
-                ? "left-[calc(100%+12px)] bottom-0"
-                : "right-[-8px] top-[calc(100%+10px)]"
-            }`}
+            initial={{ height: "100%", opacity: 0.6 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: "100%", opacity: 0 }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute left-0 right-0 top-0 z-[1] overflow-hidden rounded-full border border-amber-400/30 bg-slate-950/95 pt-[38px] 4xl:pt-[52px] backdrop-blur-md shadow-[0_18px_40px_-14px_rgba(245,158,11,0.35)]"
           >
-            <span className="font-manrope-semibold text-[11px] sm-md:text-[12px] 4xl:text-[16px] tabular-nums text-slate-300">
-              {isMuted ? 0 : percent}%
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={isMuted ? 0 : percent}
-              onChange={(event) => changeVolume(Number(event.target.value))}
-              aria-label={t("sound.volume")}
-              aria-orientation="vertical"
-              aria-valuetext={`${isMuted ? 0 : percent}%`}
-              className="volume-slider h-[104px] sm-md:h-[132px] 4xl:h-[180px] cursor-pointer"
-              style={
-                {
-                  "--volume": `${isMuted ? 0 : percent}%`,
-                } as React.CSSProperties
-              }
-            />
-            <button
-              type="button"
-              onClick={() => cosmicSound.setMuted(!isMuted)}
-              aria-pressed={isMuted}
-              aria-label={isMuted ? t("sound.unmute") : t("sound.mute")}
-              title={isMuted ? t("sound.unmute") : t("sound.mute")}
-              className="flex shrink-0 items-center justify-center size-[32px] sm-md:size-[36px] 4xl:size-[46px] rounded-full border border-white/12 bg-white/5 text-slate-200 transition-colors hover:border-violet-400/70 hover:text-violet-300 cursor-pointer"
-            >
-              {silent ? (
-                <VolumeX
-                  aria-hidden="true"
-                  className="size-[15px] sm-md:size-[16px] 4xl:size-[20px]"
-                />
-              ) : (
-                <Volume2
-                  aria-hidden="true"
-                  className="size-[15px] sm-md:size-[16px] 4xl:size-[20px]"
-                />
-              )}
-            </button>
+            {controls}
           </motion.div>
         )}
       </AnimatePresence>

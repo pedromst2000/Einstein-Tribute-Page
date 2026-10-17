@@ -1,4 +1,5 @@
 import { COSMOS_LANDSCAPE_EVENT, type CosmosLandscapeDetail } from "./events";
+import { cosmicSound } from "./sound";
 
 const LANDSCAPE_CLASS = "cosmos-landscape";
 const listeners = new Set<() => void>();
@@ -8,6 +9,9 @@ const apply = (next: boolean): void => {
   if (next === active) return;
   active = next;
   document.documentElement.classList.toggle(LANDSCAPE_CLASS, active);
+  // Its own ambient music, and the sound of lifting off into the universe (or back)
+  cosmicSound.setLandscape(active);
+  cosmicSound.play(active ? "enterUniverse" : "exitUniverse");
   listeners.forEach((listener) => listener());
 };
 

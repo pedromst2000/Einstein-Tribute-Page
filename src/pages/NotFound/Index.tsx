@@ -8,6 +8,7 @@ import Text from "../../components/Text";
 import Cta from "../../components/Cta";
 import System from "../../components/System";
 import LanguageSelector from "../../sections/Header/components/LanguageSelector";
+import SoundControl from "../../components/SoundControl";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 
 const fadeIn = (delay: number) => ({
@@ -23,7 +24,8 @@ const NotFound: React.FC = () => {
   return (
     <div className="relative min-h-screen universe-radial overflow-hidden">
       <StarField />
-      <div className="absolute top-[16px] right-[16px] sm-md:top-[24px] sm-md:right-[32px] z-20">
+      <div className="absolute top-[16px] right-[16px] sm-md:top-[24px] sm-md:right-[32px] z-20 flex items-center gap-[8px] sm-md:gap-[10px]">
+        <SoundControl placement="header" />
         <LanguageSelector syncUrl={false} />
       </div>
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-[16px] py-[48px] text-center">
@@ -58,7 +60,7 @@ const NotFound: React.FC = () => {
           {...fadeIn(0.45)}
           className="mt-[48px] 2xl:mt-[100px] 4xl:mt-[130px]"
         >
-          <Cta to="/" label={t("notFound.cta")} />
+          <Cta to="/" label={t("notFound.cta")} sound="home" />
         </motion.div>
 
         <motion.div

@@ -1,19 +1,22 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { cosmicSound, type SoundEffect } from "../utils/cosmos/sound";
 
 type CtaProps = {
   to: string;
   label: string;
+  /** Sound effect of the click */
+  sound?: SoundEffect;
 };
 
 /**
- * Cta Component (Figma: CTA)
  * Default: violet outline + amber label · Hover: cosmic gradient fill (Variant2)
  */
-const Cta: React.FC<CtaProps> = ({ to, label }) => {
+const Cta: React.FC<CtaProps> = ({ to, label, sound = "click" }) => {
   return (
     <Link
       to={to}
+      onClick={() => cosmicSound.play(sound)}
       className="cta group relative flex items-center justify-center w-[188px] h-[50px] 4xl:w-[250px] 4xl:h-[66px] 5xl:w-[320px] 5xl:h-[84px] rounded-[16px] border border-violet-600 overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-transparent hover:shadow-[0_0_24px_-4px_rgba(139,92,246,0.8)]"
     >
       <span
