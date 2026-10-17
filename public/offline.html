@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#02030f" />
+    <title>Einstein Tribute Page | No connection</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <style>
+      :root {
+        --violet: #8b5cf6;
+        --lilac: #c997f9;
+        --blue: #60a5fa;
+        --amber: #f59e0b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background-color: #02030f;
+      }
+
+      body {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 20px 16px;
+        overflow-x: hidden;
+        background:
+          radial-gradient(
+            ellipse at 20% 15%,
+            rgb(139 92 246 / 18%),
+            transparent 45%
+          ),
+          radial-gradient(
+            ellipse at 85% 80%,
+            rgb(59 130 246 / 16%),
+            transparent 45%
+          ),
+          radial-gradient(ellipse at 50% 50%, #0a0f2a 0%, #02030f 75%);
+        color: #cbd5e1;
+        font:
+          400 15px/1.6 system-ui,
+          sans-serif;
+      }
+
+      /* Two layers of tiny stars, twinkling out of step */
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          radial-gradient(1px 1px at 12% 22%, #fff, transparent),
+          radial-gradient(1px 1px at 32% 78%, #dbeafe, transparent),
+          radial-gradient(1.5px 1.5px at 58% 12%, #fff, transparent),
+          radial-gradient(1px 1px at 72% 48%, #ede9fe, transparent),
+          radial-gradient(1px 1px at 88% 26%, #fff, transparent),
+          radial-gradient(1.5px 1.5px at 8% 62%, #fef3c7, transparent),
+          radial-gradient(1px 1px at 46% 40%, #fff, transparent),
+          radial-gradient(1px 1px at 94% 88%, #dbeafe, transparent);
+        animation: twinkle 4s ease-in-out infinite;
+      }
+
+      body::after {
+        transform: translate(7%, 11%) scale(1.3);
+        animation-delay: -2s;
+        opacity: 0.6;
+      }
+
+      .card {
+        position: relative;
+        z-index: 1;
+        width: min(460px, 100%);
+        padding: 32px 26px 26px;
+        border: 1px solid rgb(148 163 184 / 18%);
+        border-radius: 26px;
+        background: rgb(2 6 23 / 72%);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 40px 90px -40px rgb(139 92 246 / 55%);
+        text-align: center;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 24px;
+        right: 24px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(
+          90deg,
+          var(--violet),
+          var(--lilac),
+          var(--blue),
+          var(--amber)
+        );
+      }
+
+      .brand {
+        margin: 0;
+        font:
+          800 14px/1 system-ui,
+          sans-serif;
+        letter-spacing: 0.12em;
+        background: linear-gradient(
+          90deg,
+          var(--violet),
+          var(--lilac),
+          var(--blue),
+          var(--amber)
+        );
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* The atom drifting alone: the universe is out of reach */
+      .atom {
+        position: relative;
+        width: 150px;
+        height: 150px;
+        margin: 18px auto 14px;
+        animation: drift 6s ease-in-out infinite;
+      }
+
+      .orbit {
+        position: absolute;
+        inset: 0;
+        transform: rotate(var(--angle));
+      }
+
+      .orbit-1 {
+        --angle: 0deg;
+        --color: #c997f9;
+        --speed: 1.8s;
+      }
+
+      .orbit-2 {
+        --angle: 60deg;
+        --color: #60a5fa;
+        --speed: 2.3s;
+      }
+
+      .orbit-3 {
+        --angle: 120deg;
+        --color: #f59e0b;
+        --speed: 2.8s;
+      }
+
+      .orbit span {
+        position: absolute;
+        inset: 0;
+        border: 1.5px solid var(--color);
+        border-radius: 50%;
+        transform: scaleY(0.36);
+        opacity: 0.8;
+      }
+
+      .orbit i {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--color);
+        box-shadow: 0 0 10px 2px var(--color);
+        offset-path: ellipse(75px 27px at 75px 75px);
+        animation: electron var(--speed) linear infinite;
+      }
+
+      .nucleus {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 26px;
+        height: 26px;
+        margin: -13px 0 0 -13px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          #f8fafc,
+          var(--lilac) 55%,
+          transparent 72%
+        );
+        box-shadow: 0 0 28px 8px rgb(139 92 246 / 45%);
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border: 1px solid rgb(245 158 11 / 40%);
+        border-radius: 999px;
+        background: rgb(245 158 11 / 10%);
+        font:
+          600 11px/1 system-ui,
+          sans-serif;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #fcd34d;
+      }
+
+      .status::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--amber);
+        box-shadow: 0 0 0 0 rgb(245 158 11 / 70%);
+        animation: ping 1.8s ease-out infinite;
+      }
+
+      h1 {
+        margin: 14px 0 8px;
+        font:
+          800 26px/1.2 system-ui,
+          sans-serif;
+        background: linear-gradient(90deg, #fff, #e9d5ff 55%, #bfdbfe);
+        background-clip: text;
+        color: transparent;
+      }
+
+      .message {
+        margin: 0 auto;
+        max-width: 380px;
+        color: #94a3b8;
+      }
+
+      ul {
+        display: grid;
+        gap: 10px;
+        margin: 20px 0 22px;
+        padding: 0;
+        list-style: none;
+        text-align: left;
+      }
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid rgb(148 163 184 / 12%);
+        border-radius: 14px;
+        background: rgb(255 255 255 / 3%);
+        font-size: 13.5px;
+        color: #cbd5e1;
+      }
+
+      li svg {
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        padding: 6px;
+        border-radius: 50%;
+        background: rgb(139 92 246 / 14%);
+        stroke: var(--lilac);
+      }
+
+      li:nth-child(2) svg {
+        background: rgb(59 130 246 / 14%);
+        stroke: var(--blue);
+      }
+
+      li:nth-child(3) svg {
+        background: rgb(245 158 11 / 14%);
+        stroke: var(--amber);
+      }
+
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 48px;
+        border: 1px solid rgb(245 158 11 / 50%);
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgb(245 158 11 / 22%),
+          rgb(245 158 11 / 12%)
+        );
+        color: #fcd34d;
+        font:
+          700 14px/1 system-ui,
+          sans-serif;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      button:hover,
+      button:focus-visible {
+        background: rgb(245 158 11 / 28%);
+      }
+
+      button:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 3px;
+      }
+
+      button svg {
+        width: 16px;
+        height: 16px;
+        stroke: currentcolor;
+      }
+
+      .countdown {
+        min-height: 1.6em;
+        margin: 12px 0 0;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        color: #64748b;
+      }
+
+      @keyframes drift {
+        50% {
+          transform: translateY(-10px) rotate(6deg);
+        }
+      }
+
+      @keyframes electron {
+        to {
+          offset-distance: 100%;
+        }
+      }
+
+      @keyframes pulse {
+        50% {
+          transform: scale(0.82);
+          opacity: 0.75;
+        }
+      }
+
+      @keyframes ping {
+        80%,
+        100% {
+          box-shadow: 0 0 0 8px rgb(245 158 11 / 0%);
+        }
+      }
+
+      @keyframes twinkle {
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <p class="brand">EINSTEIN</p>
+      <div class="atom" aria-hidden="true">
+        <div class="orbit orbit-1"><span></span><i></i></div>
+        <div class="orbit orbit-2"><span></span><i></i></div>
+        <div class="orbit orbit-3"><span></span><i></i></div>
+        <div class="nucleus"></div>
+      </div>
+      <p id="status" class="status">Offline</p>
+      <h1 id="title">No connection to the universe</h1>
+      <p id="message" class="message">
+        The page could not open without internet. It will reopen by itself as
+        soon as the connection is back.
+      </p>
+      <ul>
+        <li>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <path d="M12 20h.01" />
+          </svg>
+          <span id="tip1">Check your Wi-Fi or mobile data</span>
+        </li>
+        <li>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"
+            />
+          </svg>
+          <span id="tip2">Turn off airplane mode</span>
+        </li>
+        <li>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+          <span id="tip3">We reconnect automatically</span>
+        </li>
+      </ul>
+      <button id="retry" type="button">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+        <span id="retry-label">Try again</span>
+      </button>
+      <p id="countdown" class="countdown" role="status"></p>
+    </main>
+    <script src="/offline.js" defer></script>
+  </body>
+</html>
