@@ -106,6 +106,11 @@
         background-color: #02030f;
       }
 
+      /*
+       * Loading screen: the atom with Einstein's portrait
+       * floats above the title, a row of hexagon badges lights up one by one, a wide
+       * progress bar fills and playful phrases change below it
+       */
       #preloader {
         position: fixed;
         inset: 0;
@@ -114,11 +119,18 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 28px;
-        background: radial-gradient(ellipse at center, #0a0f2a 0%, #02030f 70%);
+        gap: 16px;
+        padding: 24px 16px 64px;
+        overflow: hidden;
+        background: radial-gradient(
+          ellipse at 50% 40%,
+          #121a46 0%,
+          #070b24 45%,
+          #02030f 80%
+        );
         transition:
-          opacity 0.7s ease,
-          visibility 0.7s ease;
+          opacity 0.9s ease,
+          visibility 0.9s ease;
       }
 
       #preloader.is-hidden {
@@ -126,18 +138,32 @@
         visibility: hidden;
       }
 
+      /* Faint honeycomb drifting behind everything */
+      #preloader::before {
+        content: "";
+        position: absolute;
+        inset: -60px;
+        opacity: 0.09;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 97V64' fill='none' stroke='%2393c5fd' stroke-width='1'/%3E%3C/svg%3E");
+        background-size: 56px 97px;
+        animation: pl-drift 40s linear infinite;
+        pointer-events: none;
+      }
+
       .pl-atom {
         position: relative;
         display: grid;
         place-items: center;
-        width: 220px;
-        height: 220px;
+        width: 190px;
+        height: 190px;
+        margin-bottom: 4px;
+        animation: pl-float 5s ease-in-out infinite;
       }
 
       /* Einstein portrait at the center of the atom (also the mobile LCP image) */
       .pl-portrait {
-        width: 150px;
-        height: 150px;
+        width: 128px;
+        height: 128px;
         padding: 3px;
         border-radius: 50%;
         background: linear-gradient(
@@ -149,8 +175,8 @@
           #f59e0b
         );
         box-shadow:
-          0 0 24px 4px rgb(139 92 246 / 35%),
-          0 0 60px 12px rgb(59 130 246 / 15%);
+          0 0 24px 4px rgb(139 92 246 / 40%),
+          0 0 70px 16px rgb(59 130 246 / 18%);
       }
 
       .pl-portrait img {
@@ -159,7 +185,7 @@
         height: 100%;
         border-radius: 50%;
         object-fit: cover;
-        filter: brightness(0.85);
+        filter: brightness(0.9);
       }
 
       .pl-orbit {
@@ -205,17 +231,20 @@
         border-radius: 50%;
         background: var(--pl-color);
         box-shadow: 0 0 10px 2px var(--pl-color);
-        offset-path: ellipse(110px 39.6px at 110px 110px);
+        offset-path: ellipse(95px 34.2px at 95px 95px);
         offset-rotate: 0deg;
         animation: pl-electron var(--pl-speed) linear infinite;
       }
 
-      .pl-formula {
+      /* Title block: the name, the banner and the subtitle */
+      .pl-title {
         margin: 0;
         font:
-          italic 600 22px/1 Georgia,
-          serif;
-        letter-spacing: 0.08em;
+          400 clamp(30px, 8vw, 54px) / 1 ClashDisplay-Semibold,
+          system-ui,
+          sans-serif;
+        letter-spacing: 0.04em;
+        text-align: center;
         background: linear-gradient(
           90deg,
           #8b5cf6,
@@ -226,39 +255,282 @@
         );
         background-clip: text;
         color: transparent;
+        filter: drop-shadow(0 4px 18px rgb(139 92 246 / 35%));
       }
 
-      .pl-label {
-        margin: -14px 0 0;
+      .pl-banner {
+        margin: -4px 0 0;
+        padding: 5px 18px;
+        border-radius: 6px;
         font:
-          500 12px/1.4 system-ui,
+          400 clamp(13px, 3.4vw, 18px) / 1.2 NeueMontreal-BoldItalic,
+          system-ui,
           sans-serif;
-        letter-spacing: 0.18em;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: #bbbbcb;
+        color: #f8fafc;
+        background: linear-gradient(90deg, #6d28d9, #2563eb);
+        box-shadow: 0 6px 22px -8px rgb(109 40 217 / 80%);
+        transform: skewX(-8deg);
+      }
+
+      .pl-formula {
+        margin: 0;
+        font:
+          400 19px/1 CormorantGaramond-Italic,
+          Georgia,
+          serif;
+        letter-spacing: 0.2em;
+        color: #94a3b8;
+      }
+
+      /* Row of hexagon badges (filled by Preloader.tsx, they light up one by one) */
+      .pl-hexes {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        min-height: 50px;
+        margin-top: 10px;
+        max-width: min(560px, 92vw);
+      }
+
+      .pl-badge {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0% 50%);
+        background: linear-gradient(
+          160deg,
+          rgb(30 41 59 / 90%),
+          rgb(15 23 42 / 90%)
+        );
+        color: #64748b;
+        animation: pl-badge-in 0.5s ease both;
+        animation-delay: 0.15s;
+        transition:
+          background 0.5s ease,
+          color 0.4s ease;
+      }
+
+      .pl-badge:nth-child(2) {
+        animation-delay: 0.22s;
+      }
+
+      .pl-badge:nth-child(3) {
+        animation-delay: 0.29s;
+      }
+
+      .pl-badge:nth-child(4) {
+        animation-delay: 0.36s;
+      }
+
+      .pl-badge:nth-child(5) {
+        animation-delay: 0.43s;
+      }
+
+      .pl-badge:nth-child(6) {
+        animation-delay: 0.5s;
+      }
+
+      .pl-badge:nth-child(7) {
+        animation-delay: 0.57s;
+      }
+
+      .pl-badge:nth-child(8) {
+        animation-delay: 0.64s;
+      }
+
+      .pl-badge:nth-child(9) {
+        animation-delay: 0.71s;
+      }
+
+      .pl-badge svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      .pl-badge.is-lit {
+        background: linear-gradient(160deg, #7c3aed, #2563eb 60%, #0ea5e9);
+        color: #f8fafc;
+        animation:
+          pl-badge-in 0.5s ease both,
+          pl-badge-pop 0.5s ease;
+      }
+
+      .pl-badge.is-lit svg {
+        filter: drop-shadow(0 0 6px rgb(255 255 255 / 70%));
+      }
+
+      @keyframes pl-badge-in {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+
+      @keyframes pl-badge-pop {
+        50% {
+          transform: scale(1.2);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .pl-badge {
+          width: 38px;
+          height: 38px;
+        }
+
+        .pl-badge svg {
+          width: 17px;
+          height: 17px;
+        }
       }
 
       .pl-bar {
         position: relative;
-        width: 140px;
-        height: 2px;
+        width: min(460px, 82vw);
+        height: 12px;
         overflow: hidden;
-        border-radius: 2px;
-        background: rgb(255 255 255 / 10%);
+        border: 1px solid rgb(148 163 184 / 30%);
+        border-radius: 999px;
+        background: rgb(2 6 23 / 70%);
+        box-shadow: inset 0 1px 4px rgb(0 0 0 / 60%);
       }
 
+      /*
+       * One bar from the first paint to the end: it starts filling on its own (before the
+       * app runs), then Preloader.tsx carries on from the same point with the real progress
+       */
       .pl-bar span {
         position: absolute;
         inset: 0;
-        width: 40%;
-        background: linear-gradient(
-          90deg,
-          transparent,
-          #c997f9,
-          #60a5fa,
-          transparent
-        );
-        animation: pl-bar 1.4s ease-in-out infinite;
+        width: 0;
+        border-radius: 999px;
+        background:
+          linear-gradient(180deg, rgb(255 255 255 / 35%), transparent 55%),
+          linear-gradient(90deg, #8b5cf6, #c997f9, #60a5fa, #f59e0b);
+        box-shadow: 0 0 14px rgb(201 151 249 / 70%);
+        animation: pl-bar 2.4s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+      }
+
+      .pl-bar.is-tracking span {
+        width: calc(var(--progress, 0) * 100%);
+        animation: none;
+        transition: width 0.25s linear;
+      }
+
+      .pl-label {
+        margin: 2px 0 0;
+        font:
+          400 13px/1.4 Manrope-Medium,
+          system-ui,
+          sans-serif;
+        letter-spacing: 0.08em;
+        color: #cbd5e1;
+        text-align: center;
+      }
+
+      .pl-label,
+      .pl-tip {
+        transition:
+          opacity 0.35s ease,
+          transform 0.35s ease;
+      }
+
+      .pl-label.is-changing,
+      .pl-tip.is-changing {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      .pl-tip {
+        max-width: min(440px, calc(100vw - 48px));
+        min-height: 3em;
+        margin: 2px 0 0;
+        font:
+          400 13px/1.55 Manrope-Regular,
+          system-ui,
+          sans-serif;
+        text-align: center;
+        color: #94a3b8;
+      }
+
+      .pl-tip strong {
+        display: block;
+        margin-bottom: 2px;
+        font-family: Manrope-SemiBold, system-ui, sans-serif;
+        font-weight: 400;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #c997f9;
+      }
+
+      .pl-footer {
+        position: absolute;
+        bottom: 20px;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 0 16px;
+        opacity: 0;
+        animation: pl-appear 0.5s ease 0.8s forwards;
+      }
+
+      @keyframes pl-appear {
+        to {
+          opacity: 1;
+        }
+      }
+
+      .pl-hint {
+        margin: 0;
+        font:
+          400 11px/1 Manrope-Medium,
+          system-ui,
+          sans-serif;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+
+      /* Only shown when the browser blocks the sound until a tap */
+      .pl-hint[hidden] {
+        display: none;
+      }
+
+      .pl-skip {
+        padding: 8px 16px;
+        border: 1px solid rgb(148 163 184 / 30%);
+        border-radius: 999px;
+        background: rgb(2 6 23 / 60%);
+        font:
+          400 11px/1 Manrope-SemiBold,
+          system-ui,
+          sans-serif;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #cbd5e1;
+        cursor: pointer;
+      }
+
+      .pl-skip:hover,
+      .pl-skip:focus-visible {
+        border-color: #c997f9;
+        color: #f8fafc;
+      }
+
+      .pl-icons {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
       }
 
       @keyframes pl-electron {
@@ -272,12 +544,36 @@
       }
 
       @keyframes pl-bar {
-        from {
-          transform: translateX(-100%);
+        to {
+          width: 26%;
+        }
+      }
+
+      @keyframes pl-float {
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      @keyframes pl-drift {
+        to {
+          transform: translate(56px, 97px);
+        }
+      }
+
+      @media (max-height: 640px) {
+        #preloader {
+          gap: 10px;
         }
 
-        to {
-          transform: translateX(350%);
+        .pl-atom {
+          width: 150px;
+          height: 150px;
+          transform: scale(0.8);
+        }
+
+        .pl-tip {
+          display: none;
         }
       }
 
@@ -297,7 +593,8 @@
 
       @media (prefers-reduced-motion: reduce) {
         .pl-electron,
-        .pl-bar span {
+        .pl-atom,
+        #preloader::before {
           animation: none;
         }
       }
@@ -379,7 +676,7 @@
     </script>
   </head>
   <body>
-    <!-- Loader: atom with three orbits (removed by src/components/Preloader.tsx) -->
+    <!-- Loading screen (texts and badges completed by src/components/Preloader.tsx) -->
     <div id="preloader" role="status" aria-label="Loading">
       <div class="pl-atom">
         <span class="pl-orbit pl-orbit-1">
@@ -398,17 +695,37 @@
               /assets/images/Einstein-Avatar-300.webp 300w,
               /assets/images/Einstein-Avatar.webp     500w
             "
-            sizes="150px"
+            sizes="128px"
             alt="Albert Einstein"
-            width="150"
-            height="150"
+            width="128"
+            height="128"
             fetchpriority="high"
           />
         </div>
       </div>
+      <p class="pl-title">ALBERT EINSTEIN</p>
+      <p id="preloader-banner" class="pl-banner">
+        A Journey Through Space-Time
+      </p>
       <p class="pl-formula">E = mc²</p>
+      <div id="preloader-hexes" class="pl-hexes" aria-hidden="true">
+        <span class="pl-badge"></span><span class="pl-badge"></span
+        ><span class="pl-badge"></span><span class="pl-badge"></span
+        ><span class="pl-badge"></span><span class="pl-badge"></span
+        ><span class="pl-badge"></span><span class="pl-badge"></span
+        ><span class="pl-badge"></span>
+      </div>
+      <div id="preloader-bar" class="pl-bar" aria-hidden="true">
+        <span></span>
+      </div>
       <p id="preloader-label" class="pl-label">Bending space-time…</p>
-      <div class="pl-bar" aria-hidden="true"><span></span></div>
+      <p id="preloader-tip" class="pl-tip" aria-live="polite"></p>
+      <div id="preloader-footer" class="pl-footer">
+        <p id="preloader-hint" class="pl-hint" hidden></p>
+        <button id="preloader-skip" class="pl-skip" type="button">Skip</button>
+      </div>
+      <!-- Icons of the universe and of Einstein pop up here while loading -->
+      <div id="preloader-icons" class="pl-icons" aria-hidden="true"></div>
     </div>
 
     <div id="root">
