@@ -114,7 +114,7 @@ push to master ──► CI (lint, tests, build) ──► Render deploys ──
 
 ## :handshake: Contributing
 
-Only collaborators invited by the author can work on the original repository (branches and Pull Requests).
+Only collaborators invited can work on the original repository (branches and Pull Requests).
 Anyone can still help by [reporting a bug](https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=bug&template=bug_report.md) or
 [suggesting a feature](https://github.com/pedromst2000/Einstein-Tribute-Page/issues/new?labels=enhancement&template=feature_request.md).
 
