@@ -52,6 +52,11 @@ const BLACK_HOLE_FRAGMENT = /* glsl */ `
   uniform float uJetLength;     // how far the jets reach before fading into space
   uniform float uJetWidth;      // opening of the jets (collimation)
   uniform float uGrain;         // size of the clumps of hot gas in the disk
+  // Raymarching steps: a uniform (WebGL2 / GLSL ES 3.0 allows it as a loop bound), not a
+  // constant - a constant bound makes Direct3D (Chrome / Edge on Windows) unroll all the
+  // steps and compile for seconds, and every quality level would need its own program
+  uniform int uSteps;
+  uniform float uStepScale;     // longer steps when there are fewer (every ray still reaches the hole)
   varying vec2 vUv;
 
   const float CAM_DIST = 20.6;
@@ -170,10 +175,9 @@ const BLACK_HOLE_FRAGMENT = /* glsl */ `
     float captured = 0.0;
     // Up to 3 disk crossings (direct image + lensed images), shaded after the march:
     // keeping the loop free of noise calls keeps shader compilation fast on every GPU
-    vec3 hit0 = vec3(0.0); vec3 dir0 = vec3(0.0);
-    vec3 hit1 = vec3(0.0); vec3 dir1 = vec3(0.0);
-    vec3 hit2 = vec3(0.0); vec3 dir2 = vec3(0.0);
-    float hits = 0.0;
+    vec3 hitPos[3];
+    vec3 hitDir[3];
+    int hits = 0;
     float closest = CAM_DIST; // closest approach to the hole (how strongly the ray was lensed)
     vec3 glow = vec3(0.0);    // light scattered by the hot gas around the disk plane
     float torus = 0.0;        // warm dust of a quasar's torus
@@ -182,7 +186,7 @@ const BLACK_HOLE_FRAGMENT = /* glsl */ `
     // no march at all - the quad is wide, and most of its pixels are empty space
     float impact = length(cross(camPos, startDir));
     bool far = impact > max(uDiskOut * 1.25, uRs * 6.0) + uTorus * uDiskOut * 0.6;
-    for (int i = 0; i < STEPS; i++) {
+    for (int i = 0; i < uSteps; i++) {
       if (far) { closest = impact; break; }
       float r = length(rayPos);
       closest = min(closest, r);
@@ -191,7 +195,7 @@ const BLACK_HOLE_FRAGMENT = /* glsl */ `
 
       // Adaptive step: small near the hole, large far away - and longer when the quality
       // preset allows fewer steps, so every ray still reaches the hole (coarser, never cut)
-      float h = clamp(r * 0.08, 0.04, 1.4) * STEP_SCALE;
+      float h = clamp(r * 0.08, 0.04, 1.4) * uStepScale;
       rayDir = normalize(rayDir - rayPos / r * (uRs / (r * r)) * h * LENSING);
       vec3 prevPos = rayPos;
       rayPos += rayDir * h;
@@ -212,30 +216,21 @@ const BLACK_HOLE_FRAGMENT = /* glsl */ `
         vec3 hit = mix(prevPos, rayPos, prevPos.y / (prevPos.y - rayPos.y));
         float hitR = length(hit.xz);
         if (hitR > uDiskIn && hitR < uDiskOut) {
-          if (hits < 0.5) { hit0 = hit; dir0 = rayDir; }
-          else if (hits < 1.5) { hit1 = hit; dir1 = rayDir; }
-          else { hit2 = hit; dir2 = rayDir; }
-          hits += 1.0;
-          if (hits > 2.5) break;
+          hitPos[hits] = hit;
+          hitDir[hits] = rayDir;
+          hits++;
+          if (hits > 2) break;
         }
       }
     }
 
-    // Front-to-back compositing of the disk crossings
+    // Front-to-back compositing of the disk crossings. A loop with a dynamic bound: the
+    // (large) disk shading is compiled once instead of three times, which keeps the
+    // shader compiling in a moment on Direct3D (Windows) and Metal (Apple) as well
     vec3 color = vec3(0.0);
     float alpha = 0.0;
-    if (hits > 0.5) {
-      vec4 disk = accretionDisk(hit0, dir0);
-      color += disk.rgb;
-      alpha = disk.a;
-    }
-    if (hits > 1.5) {
-      vec4 disk = accretionDisk(hit1, dir1);
-      color += disk.rgb * (1.0 - alpha);
-      alpha += (1.0 - alpha) * disk.a;
-    }
-    if (hits > 2.5) {
-      vec4 disk = accretionDisk(hit2, dir2);
+    for (int k = 0; k < hits; k++) {
+      vec4 disk = accretionDisk(hitPos[k], hitDir[k]);
       color += disk.rgb * (1.0 - alpha);
       alpha += (1.0 - alpha) * disk.a;
     }
@@ -300,7 +295,7 @@ const BLACK_HOLE_FRAGMENT = /* glsl */ `
       // Knots at irregular intervals, each its own brightness, all moving outwards
       float travel = height * 0.42 - uTime * 0.9;
       float knots = 0.42 + 0.58 * smoothstep(0.42, 0.95, noise3(vec3(travel, uSeed, uSeed * 0.5)));
-      float swirl = atan(nearest.z, nearest.x);
+      float swirl = angleOf(nearest.z, nearest.x);
       float threads = 0.55 + 0.45 * noise3(vec3(height * 0.55 - uTime * 0.9, swirl * 1.6 + height * 0.25, uSeed));
       float helix = 0.78 + 0.22 * sin(height * 0.7 + swirl * 2.0 - uTime * 1.3);
       // Born at a few horizon radii, fading with height, gone well inside the quad
@@ -483,8 +478,9 @@ export const createBlackHole = (
       uJetLength: { value: profile.jetLength ?? 8 },
       uJetWidth: { value: profile.jetWidth ?? 1 },
       uGrain: { value: profile.grain ?? 1 },
+      uSteps: { value: steps },
+      uStepScale: { value: 80 / steps },
     },
-    defines: { STEPS: steps, STEP_SCALE: (80 / steps).toFixed(3) },
     vertexShader: QUAD_VERTEX,
     fragmentShader: BLACK_HOLE_FRAGMENT,
     transparent: true,

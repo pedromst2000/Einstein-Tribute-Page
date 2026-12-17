@@ -11,6 +11,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { GRAVITATIONAL_WAVE_EVENT } from "./events";
+import { SAFE_MATH_GLSL } from "./shared";
 
 const DURATION = 5.5; // seconds
 
@@ -21,6 +22,7 @@ const DURATION = 5.5; // seconds
  * Only while a wave is running is the scene rendered into a texture and distorted.
  */
 const RIPPLE_FRAGMENT = /* glsl */ `
+  ${SAFE_MATH_GLSL}
   uniform sampler2D uScene;
   uniform vec2 uCenter;
   uniform float uAspect;
@@ -34,7 +36,7 @@ const RIPPLE_FRAGMENT = /* glsl */ `
     d.x *= uAspect;
     float dist = length(d);
     vec2 dir = dist > 0.0001 ? d / dist : vec2(0.0);
-    float angle = atan(d.y, d.x);
+    float angle = angleOf(d.y, d.x);
 
     // Wave packet around the expanding front, quadrupolar (stretch one axis, squeeze the other)
     float x = dist - uRadius;

@@ -5,7 +5,7 @@ import {
   ShaderMaterial,
   type IUniform,
 } from "three";
-import { LIGHT_BLENDING } from "./shared";
+import { LIGHT_BLENDING, SAFE_MATH_GLSL } from "./shared";
 
 /**
  * Smooth light of a galaxy - what photographs show between (and under) the resolved stars:
@@ -42,6 +42,7 @@ const DISK_VERTEX = /* glsl */ `
 `;
 
 const DISK_FRAGMENT = /* glsl */ `
+  ${SAFE_MATH_GLSL}
   uniform float uTime;
   uniform float uSpin;
   uniform float uArms;
@@ -62,7 +63,7 @@ const DISK_FRAGMENT = /* glsl */ `
     float r = length(vDisk);
     if (r > 1.3) discard;
     // Same frame as the stars: the pattern turns with them
-    float theta = atan(vDisk.y, vDisk.x) - uTime * uSpin;
+    float theta = angleOf(vDisk.y, vDisk.x) - uTime * uSpin;
 
     // Exponential disk, fading out at the rim
     float disk = exp(-r / uScale) * (1.0 - smoothstep(0.85, 1.25, r));
@@ -76,11 +77,11 @@ const DISK_FRAGMENT = /* glsl */ `
     // Bar along the axis the arms start from, and an optional ring
     vec2 local = r * vec2(cos(theta), sin(theta));
     float bar = uBar > 0.0
-      ? exp(-pow(local.x / uBar, 2.0) * 1.6 - pow(local.y / max(uBarWidth, 0.06), 2.0)) * 0.9
+      ? exp(-sq(local.x / uBar) * 1.6 - sq(local.y / max(uBarWidth, 0.06))) * 0.9
       : 0.0;
     // Lumpy ring: knots of star formation, never a perfect circle
-    float knots = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(theta * 7.0 + 1.6 * sin(theta * 3.0)), 2.0);
-    float ring = uRing > 0.0 ? exp(-pow((r - uRing) / 0.035, 2.0)) * 0.7 * knots : 0.0;
+    float knots = 0.35 + 0.65 * sq(0.5 + 0.5 * sin(theta * 7.0 + 1.6 * sin(theta * 3.0)));
+    float ring = uRing > 0.0 ? exp(-sq((r - uRing) / 0.035)) * 0.7 * knots : 0.0;
 
     // Barred galaxies: the bar has swept the inner disk, so the bar stands out
     // against a darker zone around it (NGC 1300, the Milky Way)
@@ -112,6 +113,7 @@ const BULGE_VERTEX = /* glsl */ `
 `;
 
 const BULGE_FRAGMENT = /* glsl */ `
+  ${SAFE_MATH_GLSL}
   uniform float uEffective;
   uniform float uSersic;
   uniform float uFlattening;
@@ -139,7 +141,7 @@ const BULGE_FRAGMENT = /* glsl */ `
     float light = (1.0 - exp(-sersic * 0.5)) * (1.0 - smoothstep(0.6, 1.0, d));
 
     // Dust lane across the middle, only when the disk is seen (nearly) edge-on
-    float lane = exp(-pow(across / 0.035, 2.0)) * pow(edgeOn, 6.0) * uDustLane;
+    float lane = exp(-sq(across / 0.035)) * pow(edgeOn, 6.0) * uDustLane;
     light *= 1.0 - clamp(lane, 0.0, 0.92);
 
     gl_FragColor = vec4(uColor, light * uBrightness * vVisibility);

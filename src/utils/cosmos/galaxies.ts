@@ -49,7 +49,10 @@ const GALAXY_VERTEX = /* glsl */ `
     // Discreet behind the page, full brightness once the visitor zooms in
     vAlpha = uOpacity * clamp(0.6 + (zoom - 1.0) * 0.4, 0.6, 1.0);
     // Stars twinkle, each at its own pace and phase (large soft glows stay steady)
-    float seed = fract(sin(aAngle * 12.9898 + aRadius * 78.233) * 43758.5453);
+    // Sine-free hash (the same on every GPU, see NOISE_GLSL)
+    vec3 h3 = fract(vec3(aAngle, aRadius, aAngle + aRadius) * 0.1031);
+    h3 += dot(h3, h3.zyx + 31.32);
+    float seed = fract((h3.x + h3.y) * h3.z);
     float twinkle = 0.62 + 0.38 * sin(uTime * (0.9 + seed * 2.8) + seed * 6.2832);
     vAlpha *= aSize < 4.0 ? twinkle : 1.0;
     gl_PointSize = max(aSize * uPixelRatio * (380.0 / max(-mvPosition.z, 1.0)) * zoom, 1.0);

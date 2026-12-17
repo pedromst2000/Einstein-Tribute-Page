@@ -5,7 +5,10 @@ import {
   BufferGeometry,
   CustomBlending,
   Float32BufferAttribute,
+  Mesh,
+  NoBlending,
   OneFactor,
+  PlaneGeometry,
   Points,
   ShaderMaterial,
   SrcAlphaFactor,
@@ -147,13 +150,41 @@ export const QUAD_VERTEX = /* glsl */ `
   }
 `;
 
-/** Shared hash / value-noise helpers */
+/**
+ * Math that gives the same result on every GPU. GLSL leaves pow(x, y) undefined for x < 0
+ * and atan(0, 0) undefined: Windows drivers happen to turn pow(x, 2.0) into x * x, but
+ * Apple GPUs (Safari's Metal backend) return NaN, which draws black or garbage pixels.
+ * Squares of signed values and angles of vectors that can be zero always go through these
+ */
+export const SAFE_MATH_GLSL = /* glsl */ `
+  float sq(float x) { return x * x; }
+  float angleOf(float y, float x) { return abs(x) + abs(y) < 1e-6 ? 0.0 : atan(y, x); }
+`;
+
+/**
+ * Shared hash / value-noise helpers. The hashes are sine-free ("Hash without Sine",
+ * Dave Hoskins): the classic fract(sin(x) * 43758.5) breaks into stripes and blocks on
+ * GPUs that compute sin() with fast, low-precision math for large x (Apple GPUs through
+ * Safari's Metal backend, many mobile GPUs). Multiplications and fract() give the same
+ * result everywhere
+ */
 export const NOISE_GLSL = /* glsl */ `
-  float hash21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  vec2 hash22(vec2 p) {
-    return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453);
+  ${SAFE_MATH_GLSL}
+  float hash21(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
   }
-  float hash31(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+  vec2 hash22(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+  }
+  float hash31(vec3 p) {
+    vec3 p3 = fract(p * 0.1031);
+    p3 += dot(p3, p3.zyx + 31.32);
+    return fract((p3.x + p3.y) * p3.z);
+  }
   float noise2(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -188,7 +219,48 @@ export const NOISE_GLSL = /* glsl */ `
   }
 `;
 
-/** Additive light that never touches the canvas alpha (the CSS sky behind stays visible) */
+/**
+ * The sky behind everything, painted first and opaque: the same radial gradient as the CSS
+ * `.universe-radial` behind the canvas (#0a0f2a in the middle, #02030f at the edge of an
+ * ellipse of 50% × 70% of the screen), so nothing changes when the canvas fades in.
+ * An opaque canvas matters for Safari: the additive light of stars and galaxies would
+ * otherwise leave pixels brighter than their alpha (invalid premultiplied colours), which
+ * WebKit composites differently from Chrome (washed out, dark or flickering areas)
+ */
+export const createSkyBackdrop = (): Mesh => {
+  const mesh = new Mesh(
+    new PlaneGeometry(2, 2),
+    new ShaderMaterial({
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          float t = clamp(length((vUv - 0.5) / vec2(0.5, 0.7)), 0.0, 1.0);
+          vec3 color = mix(vec3(0.0392, 0.0588, 0.1647), vec3(0.0078, 0.0118, 0.0588), t);
+          // A touch of dither: no banding in such a dark gradient
+          vec3 p3 = fract(vec3(gl_FragCoord.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          color += (fract((p3.x + p3.y) * p3.z) - 0.5) / 255.0;
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `,
+      depthTest: false,
+      depthWrite: false,
+      blending: NoBlending,
+    }),
+  );
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -1000;
+  return mesh;
+};
+
+/** Additive light that never touches the canvas alpha (the opaque sky backdrop keeps it at 1) */
 export const LIGHT_BLENDING = {
   blending: CustomBlending,
   blendEquation: AddEquation,
