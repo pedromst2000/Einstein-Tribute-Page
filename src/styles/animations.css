@@ -176,6 +176,14 @@ footer,
   pointer-events: none;
 }
 
+/* Landscape mode (phones/tablets): the corner controls rise above the bottom toolbar
+   (44px buttons + 8px padding, 20px from the bottom) so they never overlap it */
+@media (width < 1024px) {
+  .cosmos-landscape .cosmos-compact-controls {
+    bottom: 96px;
+  }
+}
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   .avatar-in,

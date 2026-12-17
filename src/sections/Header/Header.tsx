@@ -10,7 +10,6 @@ import { Menu, X } from "lucide-react";
 import LanguageSelector from "./components/LanguageSelector";
 import InstallButton from "./components/InstallButton";
 import SoundControl from "../../components/SoundControl";
-import LandscapeToggle from "../../components/LandscapeToggle";
 import { handleSectionLink } from "../../utils/scrollToSection";
 import { FRAME, FRAME_PADDING, PAGE_GUTTER } from "../../utils/layout";
 
@@ -121,8 +120,9 @@ const Header: React.FC = () => {
           </nav>
 
           <div className="flex items-center gap-[8px] sm-md:gap-[10px]">
-            {/* Phones / tablets: sound here, "install" and the universe view in the menu;
-                ≥ 1024px: the universe controls sit in the bottom-right corner */}
+            {/* Phones / tablets: sound here, "install" in the menu, the gallery view and the
+                graphics settings in the bottom-left corner; ≥ 1024px: all universe controls
+                sit in that corner */}
             <div className="hidden lg:block">
               <InstallButton />
             </div>
@@ -191,12 +191,6 @@ const Header: React.FC = () => {
                     </a>
                   </motion.li>
                 ))}
-                <li>
-                  <LandscapeToggle
-                    placement="menu"
-                    onEnter={() => setIsMenuOpen(false)}
-                  />
-                </li>
                 <InstallButton variant="menu" />
               </ul>
             </motion.nav>

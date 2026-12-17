@@ -4,51 +4,30 @@ import { Telescope } from "lucide-react";
 import { landscape } from "../utils/cosmos/landscape";
 
 type LandscapeToggleProps = {
-  placement: "corner" | "header" | "menu";
-  /** Called after entering the landscape mode (closes the mobile menu) */
-  onEnter?: () => void;
+  /** "corner": laptops+ · "compact": phones/tablets (smaller, same corner) · "header" */
+  placement: "corner" | "compact" | "header";
 };
 
-/** Enters (or, from the corner, also leaves) the landscape mode: only the universe, free zoom */
-const LandscapeToggle: React.FC<LandscapeToggleProps> = ({
-  placement,
-  onEnter,
-}) => {
+/** Enters or leaves the landscape mode (the gallery view): only the universe, free zoom */
+const LandscapeToggle: React.FC<LandscapeToggleProps> = ({ placement }) => {
   const { t } = useTranslation();
   const isActive = useSyncExternalStore(
     landscape.subscribe,
     landscape.isActive,
   );
-  const enter = (): void => {
-    landscape.set(true);
-    onEnter?.();
-  };
-
-  if (placement === "menu") {
-    return (
-      <button
-        type="button"
-        onClick={enter}
-        className="flex w-full items-center gap-[12px] py-[13px] font-manrope-medium text-[16px] text-slate-300 border-t border-white/6 cursor-pointer"
-      >
-        <Telescope aria-hidden="true" className="size-[16px] text-blue-300" />
-        {t("landscape.enter")}
-      </button>
-    );
-  }
-
   const isCorner = placement === "corner";
+  const isCompact = placement === "compact";
   const label = isActive ? t("landscape.exit") : t("landscape.enter");
   return (
     <button
       type="button"
-      onClick={() => (isActive ? landscape.set(false) : enter())}
+      onClick={() => landscape.set(!isActive)}
       aria-pressed={isActive}
       aria-label={label}
       title={label}
       className={`flex items-center justify-center rounded-full transition-colors duration-300 cursor-pointer ${
-        isCorner
-          ? `cosmos-control cosmos-control-blue size-[52px] 4xl:size-[68px] 5xl:size-[84px] backdrop-blur-md hover:text-blue-300 ${isActive ? "is-active text-blue-300" : "text-slate-200"}`
+        isCorner || isCompact
+          ? `cosmos-control cosmos-control-blue backdrop-blur-md hover:text-blue-300 ${isActive ? "is-active text-blue-300" : "text-slate-200"} ${isCorner ? "size-[52px] 4xl:size-[68px] 5xl:size-[84px]" : "size-[42px]"}`
           : `size-[38px] 4xl:size-[52px] border hover:border-blue-400/70 hover:text-blue-300 ${isActive ? "text-blue-300 border-blue-400/70" : "text-slate-200 border-white/12 bg-white/5"}`
       }`}
     >
@@ -57,7 +36,9 @@ const LandscapeToggle: React.FC<LandscapeToggleProps> = ({
         className={
           isCorner
             ? "size-[22px] 4xl:size-[28px] 5xl:size-[34px]"
-            : "size-[17px] 4xl:size-[22px]"
+            : isCompact
+              ? "size-[19px]"
+              : "size-[17px] 4xl:size-[22px]"
         }
       />
     </button>
