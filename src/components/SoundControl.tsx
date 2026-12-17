@@ -113,7 +113,7 @@ const SoundControl: React.FC<SoundControlProps> = ({ placement }) => {
         title={isMuted ? t("sound.unmute") : t("sound.mute")}
         className={`rounded-full px-[6px] py-[2px] font-manrope-semibold tabular-nums transition-colors hover:text-amber-300 cursor-pointer ${
           silent ? "text-slate-500" : "text-slate-200"
-        } ${isCorner ? "text-[12px] 4xl:text-[16px]" : "text-[10px] 4xl:text-[14px]"}`}
+        } ${isCorner ? "text-[12px] 4xl:text-[16px]" : "text-[11px] 4xl:text-[14px]"}`}
       >
         {shown}%
       </button>

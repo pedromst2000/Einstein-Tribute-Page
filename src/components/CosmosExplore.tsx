@@ -144,7 +144,7 @@ const CosmosExplore: React.FC = () => {
             >
               <ZoomOut aria-hidden="true" className="size-[18px]" />
             </button>
-            <span className="ml-auto hidden lg:inline font-manrope-medium text-[11px] text-slate-500">
+            <span className="ml-auto hidden lg:inline font-manrope-medium text-[11px] text-slate-400">
               {t("cosmos.explore.escape")}
             </span>
           </div>

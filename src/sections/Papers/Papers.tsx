@@ -84,7 +84,7 @@ const Milestones: React.FC<{ paper: Paper }> = ({ paper }) => {
           >
             <Icon className="size-[13px] 4xl:size-[17px]" strokeWidth={1.8} />
           </span>
-          <span className="mt-[8px] font-manrope-semibold text-[10.5px] 4xl:text-[13px] 5xl:text-[17px] uppercase tracking-[0.14em] text-slate-500">
+          <span className="mt-[8px] font-manrope-semibold text-[11px] 4xl:text-[13px] 5xl:text-[17px] uppercase tracking-[0.14em] text-slate-400">
             {label}
           </span>
           <time
@@ -168,13 +168,13 @@ const Exhibit: React.FC<{ paper: Paper; index: number }> = ({
         <Formula
           as="p"
           value={t(`papers.items.${paper.key}.note`)}
-          className="mt-[10px] border-t border-white/6 pt-[8px] font-manrope-regular text-[11.5px] leading-[17px] 4xl:text-[14.5px] 4xl:leading-[22px] 5xl:text-[19px] 5xl:leading-[28px] text-slate-500"
+          className="mt-[10px] border-t border-white/6 pt-[8px] font-manrope-regular text-[11.5px] leading-[17px] 4xl:text-[14.5px] 4xl:leading-[22px] 5xl:text-[19px] 5xl:leading-[28px] text-slate-400"
         />
       </div>
 
       {/* Sources: the theory (Einstein's paper) and its first confirmation */}
       <div className="mt-auto border-t border-white/6 pt-[12px]">
-        <p className="flex items-center gap-[6px] font-manrope-semibold text-[10.5px] 4xl:text-[13px] 5xl:text-[17px] uppercase tracking-[0.16em] text-slate-500">
+        <p className="flex items-center gap-[6px] font-manrope-semibold text-[11px] 4xl:text-[13px] 5xl:text-[17px] uppercase tracking-[0.16em] text-slate-400">
           <BookOpen
             aria-hidden="true"
             className="size-[12px] 4xl:size-[16px] shrink-0"
@@ -194,15 +194,15 @@ const Exhibit: React.FC<{ paper: Paper; index: number }> = ({
                 >
                   <span className="min-w-0 flex-1">
                     <span
-                      className={`block font-manrope-semibold text-[10px] 4xl:text-[12.5px] 5xl:text-[16px] uppercase tracking-[0.12em] ${accent.label}`}
+                      className={`block font-manrope-semibold text-[11px] 4xl:text-[12.5px] 5xl:text-[16px] uppercase tracking-[0.12em] ${accent.label}`}
                     >
                       {t(
                         role === "theory"
                           ? "papers.sourceTheory"
                           : "papers.sourceConfirmation",
                       )}
-                      <span className="text-slate-600"> · </span>
-                      <span className="text-slate-500">{source.site}</span>
+                      <span className="text-slate-400"> · </span>
+                      <span className="text-slate-400">{source.site}</span>
                     </span>
                     <span className="mt-[2px] block font-manrope-regular text-[12px] leading-[17px] 4xl:text-[15px] 4xl:leading-[22px] 5xl:text-[20px] 5xl:leading-[28px] text-slate-300 transition-colors group-hover/source:text-white">
                       {source.label}

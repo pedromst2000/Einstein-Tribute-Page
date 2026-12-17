@@ -270,7 +270,7 @@ const Epilogue: React.FC = () => {
                     href={source.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-[10px] inline-flex max-w-full items-center gap-[6px] font-manrope-regular text-[11px] leading-[16px] 4xl:text-[14px] 4xl:leading-[20px] 5xl:text-[18px] 5xl:leading-[26px] text-slate-500 transition-colors duration-300 hover:text-slate-200"
+                    className="mt-[10px] inline-flex max-w-full items-center gap-[6px] font-manrope-regular text-[11px] leading-[16px] 4xl:text-[14px] 4xl:leading-[20px] 5xl:text-[18px] 5xl:leading-[26px] text-slate-400 transition-colors duration-300 hover:text-slate-200"
                   >
                     <span className="shrink-0 uppercase tracking-[0.12em]">
                       {t("epilogue.source")}:

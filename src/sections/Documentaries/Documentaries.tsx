@@ -76,7 +76,7 @@ const Documentaries: React.FC = () => {
       >
         <p className="flex flex-wrap items-center gap-[8px] font-manrope-semibold text-[11px] 2xl:text-[12px] 4xl:text-[16px] tracking-[0.14em] uppercase">
           <span className="text-blue-300">{video.channel}</span>
-          <span aria-hidden="true" className="text-slate-600">
+          <span aria-hidden="true" className="text-slate-400">
             •
           </span>
           <span className="text-violet-300">
@@ -186,7 +186,7 @@ const Documentaries: React.FC = () => {
                   {/* Phones / tablets (the panel sits below): what is on show, on the thumbnail */}
                   {!isPlaying && (
                     <span className="pointer-events-none absolute left-[14px] right-[14px] bottom-[12px] sm-md:left-[20px] sm-md:bottom-[18px] flex lg:hidden flex-col items-start gap-[4px] text-left">
-                      <span className="rounded-full bg-slate-950/70 px-[10px] py-[3px] font-manrope-semibold text-[10px] sm-md:text-[11px] 4xl:text-[15px] uppercase tracking-[0.14em] text-blue-300">
+                      <span className="rounded-full bg-slate-950/70 px-[10px] py-[3px] font-manrope-semibold text-[11px] 4xl:text-[15px] uppercase tracking-[0.14em] text-blue-300">
                         {video.channel}
                       </span>
                       <span className="line-clamp-2 max-w-[90%] font-neue-montreal-bold text-[15px] leading-[20px] sm-md:text-[19px] sm-md:leading-[25px] 4xl:text-[28px] 4xl:leading-[36px] text-white [text-shadow:0_2px_12px_rgba(2,3,15,0.9)]">
@@ -208,7 +208,7 @@ const Documentaries: React.FC = () => {
                   />
                   {t("documentaries.nowShowing")}
                 </p>
-                <p className="font-neue-montreal-bold text-[15px] 4xl:text-[20px] tabular-nums text-slate-500">
+                <p className="font-neue-montreal-bold text-[15px] 4xl:text-[20px] tabular-nums text-slate-400">
                   <span className="text-white">{pad(index + 1)}</span> /{" "}
                   {pad(videos.length)}
                 </p>

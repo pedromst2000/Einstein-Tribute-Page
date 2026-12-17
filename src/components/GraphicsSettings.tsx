@@ -62,7 +62,7 @@ const ImpactBadge: React.FC<{ impact: Impact }> = ({ impact }) => {
   const { t } = useTranslation();
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-[6px] rounded-full border px-[8px] py-[2px] font-manrope-semibold text-[10px] 4xl:text-[13px] uppercase tracking-[0.08em] ${IMPACT_STYLES[impact]}`}
+      className={`inline-flex shrink-0 items-center gap-[6px] rounded-full border px-[8px] py-[2px] font-manrope-semibold text-[11px] 4xl:text-[13px] uppercase tracking-[0.08em] ${IMPACT_STYLES[impact]}`}
       title={t("graphics.impact.label")}
     >
       <span aria-hidden="true" className="flex items-end gap-[2px]">
@@ -467,7 +467,7 @@ const GraphicsSettings: React.FC<GraphicsSettingsProps> = ({ placement }) => {
                         <span className={fps ? fpsColor(fps) : ""}>
                           {fps || "–"}
                         </span>{" "}
-                        <span className="text-[11px] 4xl:text-[14px] text-slate-500">
+                        <span className="text-[11px] 4xl:text-[14px] text-slate-400">
                           FPS
                         </span>
                       </p>
