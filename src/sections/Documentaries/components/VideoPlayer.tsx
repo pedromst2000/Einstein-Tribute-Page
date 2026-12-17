@@ -103,6 +103,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     >
       <img
         src={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`}
+        // The 480px poster alone looks soft in a stage this wide (and on high-density
+        // phones): the browser picks the copy that fits. The 4:3 copies carry black bars,
+        // which object-cover crops away in the 16:9 frame
+        srcSet={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg 480w, https://i.ytimg.com/vi/${video.youtubeId}/sddefault.jpg 640w, https://i.ytimg.com/vi/${video.youtubeId}/maxresdefault.jpg 1280w`}
+        sizes="(min-width: 1024px) 60vw, 100vw"
         alt=""
         width={480}
         height={360}
