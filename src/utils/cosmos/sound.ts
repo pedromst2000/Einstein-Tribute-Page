@@ -13,8 +13,10 @@
  * Music: licensed recordings (MUSIC_TRACKS, public/audio/); the black hole theme falls back
  * to an organ synthesised live if its file is missing.
  *
- * Browsers only allow audio after a user gesture: `start()` tries right away (the dust of
- * the loading screen) and `unlock()` runs on the first click, tap or key press. The mute
+ * Browsers only allow audio after a user gesture: `start()` begins right away when the
+ * browser allows it (the dust of the loading screen), otherwise it waits, without creating
+ * an AudioContext (that would log "The AudioContext was not allowed to start"), and
+ * `unlock()` starts it on the first click, tap or key press. The mute
  * choice is remembered (localStorage). While a YouTube documentary plays, the universe and
  * every sound effect go quiet (`setExternalAudio`).
  * Kept free of three.js imports: the header's sound button never pulls the 3D bundle.
@@ -128,6 +130,22 @@ const noiseBuffer = (
   return buffer;
 };
 
+/**
+ * Whether an AudioContext may start without a gesture. Firefox says so directly
+ * (getAutoplayPolicy); Chrome and Safari 16.4+ tell whether the visitor has interacted yet
+ * (userActivation). Older browsers: try, as before
+ */
+const autoplayAllowed = (): boolean => {
+  const nav = navigator as Navigator & {
+    getAutoplayPolicy?: (type: "audiocontext") => string;
+    userActivation?: { hasBeenActive: boolean };
+  };
+  if (typeof nav.getAutoplayPolicy === "function")
+    return nav.getAutoplayPolicy("audiocontext") === "allowed";
+  if (nav.userActivation) return nav.userActivation.hasBeenActive;
+  return true;
+};
+
 class CosmicSound {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
@@ -168,6 +186,8 @@ class CosmicSound {
   private tracks: Partial<Record<Music, Promise<AudioBuffer | null>>> = {};
   private playing: Partial<Record<Music, AudioBufferSourceNode>> = {};
   private synthOrgan = false;
+  /** start() was asked for, but the browser allows sound only after a gesture */
+  private waiting = false;
 
   /** The browser can play Web Audio (hidden button otherwise) */
   readonly supported =
@@ -183,7 +203,8 @@ class CosmicSound {
 
   /** The browser holds the sound back until the visitor interacts (autoplay policy) */
   isBlocked = (): boolean =>
-    !this.muted && this.ctx !== null && this.ctx.state === "suspended";
+    !this.muted &&
+    (this.waiting || (this.ctx !== null && this.ctx.state === "suspended"));
 
   /** Volume chosen by the visitor (0..1), remembered for the next visits */
   getVolume = (): number => this.volume;
@@ -211,15 +232,25 @@ class CosmicSound {
    */
   start = (): void => {
     if (!this.supported || this.muted || this.ctx) return;
+    if (!autoplayAllowed()) {
+      this.waiting = true;
+      this.listeners.forEach((listener) => listener());
+      return;
+    }
     this.build();
     this.resume();
   };
 
   /** Creates (or resumes) the audio graph - inside a user gesture it always works */
   unlock = (): void => {
-    if (!this.supported || this.muted) return;
+    // A scroll (wheel) is no gesture for the browser: wait for a real one
+    if (!this.supported || this.muted || !autoplayAllowed()) return;
     if (!this.ctx) this.build();
     this.resume();
+    if (this.waiting) {
+      this.waiting = false;
+      this.listeners.forEach((listener) => listener());
+    }
   };
 
   setMuted = (muted: boolean): void => {
@@ -379,7 +410,13 @@ class CosmicSound {
       window.AudioContext ??
       (window as unknown as { webkitAudioContext: typeof AudioContext })
         .webkitAudioContext;
-    const ctx = new AudioCtx();
+    // Phones and tablets: larger audio buffers ("playback" latency) so a busy or weak CPU
+    // never starves the audio thread (crackles and dropouts); a few more milliseconds of
+    // latency do not matter for an ambient soundscape
+    const handheld = window.matchMedia("(pointer: coarse)").matches;
+    const ctx = new AudioCtx({
+      latencyHint: handheld ? "playback" : "interactive",
+    });
     this.ctx = ctx;
     this.brown = noiseBuffer(ctx, "brown");
     this.white = noiseBuffer(ctx, "white", 2);
@@ -396,9 +433,19 @@ class CosmicSound {
     this.master.gain.value = MASTER_VOLUME * this.volume;
     this.master.connect(this.silence);
 
-    // Long, dark reverb: the vastness of space
+    // Long, dark reverb: the vastness of space. Its 5 s impulse is the costliest part of
+    // the whole engine (~0.5 s of main thread on a phone, more at 96 kHz): it is filled
+    // in once the browser is idle, so the loading screen never freezes. Until then the
+    // reverb is just silent - the sounds themselves start right away
     this.reverb = ctx.createConvolver();
-    this.reverb.buffer = this.impulse(5);
+    const fillReverb = (): void => {
+      // A shorter tail on phones: convolving it is the heaviest work of the audio thread
+      if (this.ctx === ctx)
+        this.reverb.buffer = this.impulse(handheld ? 2.5 : 5);
+    };
+    if (typeof window.requestIdleCallback === "function")
+      window.requestIdleCallback(fillReverb, { timeout: 3000 });
+    else window.setTimeout(fillReverb, 1500);
     const wet = ctx.createGain();
     wet.gain.value = 0.5;
     this.reverb.connect(wet).connect(this.master);
