@@ -387,111 +387,142 @@ const vendorChunk = (id: string): string | undefined => {
   return "v-libs";
 };
 
-/** Generates sitemap.xml, robots.txt, llms.txt, humans.txt and security.txt for the production URL */
+/** The contents of sitemap.xml, robots.txt, llms.txt, humans.txt, security.txt and version.json */
+const buildSeoFiles = (siteUrl: string): Record<string, string> => {
+  const today = new Date().toISOString().slice(0, 10);
+  const alternates = [
+    ...LANGUAGES.map(
+      (lang) =>
+        `    <xhtml:link rel="alternate" hreflang="${lang}" href="${siteUrl}/${lang}"/>`,
+    ),
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/en"/>`,
+  ];
+  const sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...LANGUAGES.flatMap((lang) => [
+      "  <url>",
+      `    <loc>${siteUrl}/${lang}</loc>`,
+      `    <lastmod>${today}</lastmod>`,
+      ...alternates,
+      "  </url>",
+    ]),
+    "</urlset>",
+    "",
+  ];
+  const robots = [
+    "User-agent: *",
+    "Allow: /",
+    "",
+    `Sitemap: ${siteUrl}/sitemap.xml`,
+    "",
+  ];
+  const llms = [
+    "# Albert Einstein — A Tribute",
+    "",
+    "> An animated tribute to Albert Einstein (1879–1955): biography, a timeline of the milestones that reshaped physics, documentaries and his legacy.",
+    "",
+    "## Pages",
+    "",
+    ...LANGUAGES.map(
+      (lang) => `- [Einstein tribute (${lang})](${siteUrl}/${lang})`,
+    ),
+    "",
+    "## References",
+    "",
+    "- [Albert Einstein on Wikipedia](https://en.wikipedia.org/wiki/Albert_Einstein)",
+    `- [Source code](${REPOSITORY_URL})`,
+    "",
+    "## Author",
+    "",
+    `Designed and developed by ${AUTHOR} (${AUTHOR_URL}). ${COPYRIGHT}`,
+    "",
+  ];
+  // humanstxt.org: who made this website
+  const humans = [
+    "/* TEAM */",
+    `  Designer & developer: ${AUTHOR}`,
+    "  Handle: @pedromst2000",
+    `  GitHub: ${AUTHOR_URL}`,
+    "  LinkedIn: https://www.linkedin.com/in/pedromst2000",
+    "",
+    "/* SITE */",
+    `  Official URL: ${siteUrl}`,
+    `  Source: ${REPOSITORY_URL}`,
+    `  Copyright: ${COPYRIGHT}`,
+    `  Last update: ${today}`,
+    "",
+  ];
+  // RFC 9116: where to report a vulnerability
+  const expires = new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString();
+  const security = [
+    `Contact: ${REPOSITORY_URL}/security/advisories/new`,
+    `Expires: ${expires}`,
+    "Preferred-Languages: en, pt",
+    `Canonical: ${siteUrl}/.well-known/security.txt`,
+    "",
+  ];
+
+  // Which commit is live: the deploy workflow waits for it (smoke test)
+  const version = [
+    JSON.stringify({
+      commit:
+        process.env.RENDER_GIT_COMMIT ?? process.env.GITHUB_SHA ?? "local",
+      builtAt: new Date().toISOString(),
+    }),
+    "",
+  ];
+
+  const files = {
+    "sitemap.xml": sitemap,
+    "robots.txt": robots,
+    "llms.txt": llms,
+    "humans.txt": humans,
+    ".well-known/security.txt": security,
+    "version.json": version,
+  };
+  return Object.fromEntries(
+    Object.entries(files).map(([fileName, lines]) => [
+      fileName,
+      lines.join("\n"),
+    ]),
+  );
+};
+
+const SEO_FILE_TYPES: Record<string, string> = {
+  ".xml": "application/xml; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+/**
+ * Writes the SEO files into the build, and serves the same files from the dev server - without
+ * it the SPA fallback answers /robots.txt with index.html, and Lighthouse reports every HTML
+ * line as an invalid robots.txt rule
+ */
 const seoFiles = (siteUrl: string): Plugin => ({
   name: "seo-files",
-  apply: "build",
   generateBundle() {
-    const today = new Date().toISOString().slice(0, 10);
-    const alternates = [
-      ...LANGUAGES.map(
-        (lang) =>
-          `    <xhtml:link rel="alternate" hreflang="${lang}" href="${siteUrl}/${lang}"/>`,
-      ),
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/en"/>`,
-    ];
-    const sitemap = [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-      ...LANGUAGES.flatMap((lang) => [
-        "  <url>",
-        `    <loc>${siteUrl}/${lang}</loc>`,
-        `    <lastmod>${today}</lastmod>`,
-        ...alternates,
-        "  </url>",
-      ]),
-      "</urlset>",
-      "",
-    ];
-    const robots = [
-      "User-agent: *",
-      "Allow: /",
-      "",
-      `Sitemap: ${siteUrl}/sitemap.xml`,
-      "",
-    ];
-    const llms = [
-      "# Albert Einstein — A Tribute",
-      "",
-      "> An animated tribute to Albert Einstein (1879–1955): biography, a timeline of the milestones that reshaped physics, documentaries and his legacy.",
-      "",
-      "## Pages",
-      "",
-      ...LANGUAGES.map(
-        (lang) => `- [Einstein tribute (${lang})](${siteUrl}/${lang})`,
-      ),
-      "",
-      "## References",
-      "",
-      "- [Albert Einstein on Wikipedia](https://en.wikipedia.org/wiki/Albert_Einstein)",
-      `- [Source code](${REPOSITORY_URL})`,
-      "",
-      "## Author",
-      "",
-      `Designed and developed by ${AUTHOR} (${AUTHOR_URL}). ${COPYRIGHT}`,
-      "",
-    ];
-    // humanstxt.org: who made this website
-    const humans = [
-      "/* TEAM */",
-      `  Designer & developer: ${AUTHOR}`,
-      "  Handle: @pedromst2000",
-      `  GitHub: ${AUTHOR_URL}`,
-      "  LinkedIn: https://www.linkedin.com/in/pedromst2000",
-      "",
-      "/* SITE */",
-      `  Official URL: ${siteUrl}`,
-      `  Source: ${REPOSITORY_URL}`,
-      `  Copyright: ${COPYRIGHT}`,
-      `  Last update: ${today}`,
-      "",
-    ];
-    // RFC 9116: where to report a vulnerability
-    const expires = new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString();
-    const security = [
-      `Contact: ${REPOSITORY_URL}/security/advisories/new`,
-      `Expires: ${expires}`,
-      "Preferred-Languages: en, pt",
-      `Canonical: ${siteUrl}/.well-known/security.txt`,
-      "",
-    ];
-
-    // Which commit is live: the deploy workflow waits for it (smoke test)
-    const version = [
-      JSON.stringify({
-        commit:
-          process.env.RENDER_GIT_COMMIT ?? process.env.GITHUB_SHA ?? "local",
-        builtAt: new Date().toISOString(),
-      }),
-      "",
-    ];
-
-    const files = {
-      "sitemap.xml": sitemap,
-      "robots.txt": robots,
-      "llms.txt": llms,
-      "humans.txt": humans,
-      ".well-known/security.txt": security,
-      "version.json": version,
-    };
-    for (const [fileName, lines] of Object.entries(files)) {
-      this.emitFile({ type: "asset", fileName, source: lines.join("\n") });
+    for (const [fileName, source] of Object.entries(buildSeoFiles(siteUrl))) {
+      this.emitFile({ type: "asset", fileName, source });
     }
+  },
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const path = req.url?.split("?")[0].replace(/^\//, "") ?? "";
+      const source = buildSeoFiles(siteUrl)[path];
+      if (source === undefined) return next();
+      res.setHeader(
+        "Content-Type",
+        SEO_FILE_TYPES[path.slice(path.lastIndexOf("."))] ?? "text/plain",
+      );
+      res.end(source);
+    });
   },
 });
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   // Production URL (canonical links, sitemap, social cards) - set VITE_SITE_URL in .env
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const siteUrl = (
@@ -555,8 +586,10 @@ export default defineConfig(({ mode }) => {
             // No Workbox debug logs in the console (in dev they list every Vite module it does not cache)
             disableDevLogs: true,
             // No offline copy of the site: only the "no connection" page (and its icon)
-            // is stored, so it can be shown when the network is gone
-            globPatterns: ["favicon.ico"],
+            // is stored, so it can be shown when the network is gone. Only in builds: the
+            // dev service worker is generated in dev-dist, which has no public files
+            // (a glob there matches nothing and Workbox warns on every start)
+            globPatterns: command === "build" ? ["favicon.ico"] : [],
             // Listed explicitly (with a content revision) so it is stored in development
             // too, where file globs are not used
             additionalManifestEntries: OFFLINE_FILES.map((url) => ({
