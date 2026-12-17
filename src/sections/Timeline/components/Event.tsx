@@ -1,6 +1,7 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
   motion,
+  useInView,
   useScroll,
   useSpring,
   useTransform,
@@ -41,17 +42,32 @@ const Event: React.FC<EventProps> = ({ event, index }) => {
   const rowRef = useRef<HTMLLIElement>(null);
   const accent = accentAt(index);
   const styles = accentStyles[accent];
+  // Layout (tablets+): the rows alternate sides of the centered rail
   const textOnLeft = index % 2 === 0;
+  // Animation direction. Phones: the rail is on the left, so the text and the photo are always
+  // to its right - sliding in from the left would cross the atom. Read once on mount.
+  const [railCentered] = useState(
+    () => window.matchMedia("(min-width: 768px)").matches,
+  );
+  const textEntersFromLeft = railCentered && textOnLeft;
+  const imageOnRight = !railCentered || textOnLeft;
   // Graphics settings: "reduced" fades only (no blur or 3D unfolding), "off" is static
   const motionLevel = useMotionLevel();
   const title = t(`timeline.events.${event.year}.title`);
   // Scrolling back up, the whole row is pulled into the black hole
   const blackHole = useBlackHoleScroll(rowRef, { from: { y: 0 } });
 
+  // Only the full level is scroll-linked (tracking the row measures it on every scrolled
+  // frame). "reduced" plays a short reveal once the row comes into view (an
+  // IntersectionObserver, nothing measured while scrolling): light for phones
+  const full = motionLevel === "full";
+  const reduced = motionLevel === "reduced";
   const { scrollYProgress } = useScroll({
-    target: rowRef,
+    target: full ? rowRef : undefined,
     offset: ["start 85%", "center 52%"],
   });
+  const seen = useInView(rowRef, { once: true, margin: "0px 0px -15% 0px" });
+  const reveal = { duration: 0.6, ease: "easeOut" } as const;
   const progress = useSpring(scrollYProgress, {
     stiffness: 130,
     damping: 26,
@@ -66,13 +82,21 @@ const Event: React.FC<EventProps> = ({ event, index }) => {
 
   // Text: materialises from a blur, sliding from its side
   const textOpacity = useRange(progress, [0.25, 0.85], [0, 1]);
-  const textX = useRange(progress, [0.25, 1], [textOnLeft ? -36 : 36, 0]);
+  const textX = useRange(
+    progress,
+    [0.25, 1],
+    [textEntersFromLeft ? -36 : 36, 0],
+  );
   const textBlur = useRange(progress, [0.25, 0.9], [8, 0]);
   const textFilter = useTransform(textBlur, (value) => `blur(${value}px)`);
 
   // Image: unfolds in 3D from the rail
   const imageOpacity = useRange(progress, [0.35, 0.9], [0, 1]);
-  const imageRotate = useRange(progress, [0.35, 1], [textOnLeft ? -70 : 70, 0]);
+  const imageRotate = useRange(
+    progress,
+    [0.35, 1],
+    [imageOnRight ? -70 : 70, 0],
+  );
   const imageScale = useRange(progress, [0.35, 1], [0.8, 1]);
 
   return (
@@ -81,16 +105,33 @@ const Event: React.FC<EventProps> = ({ event, index }) => {
       style={blackHole}
       className="relative grid grid-cols-[24px_1fr] gap-x-[16px] gap-y-[16px] sm-md:grid-cols-[1fr_32px_1fr] sm-md:gap-x-[32px] 2xl:gap-x-[43px] 4xl:grid-cols-[1fr_42px_1fr] 4xl:gap-x-[60px] 5xl:grid-cols-[1fr_56px_1fr] 5xl:gap-x-[80px] sm-md:items-center"
     >
-      {/* Atom on the rail */}
-      <div className="col-start-1 row-start-1 row-span-2 sm-md:row-span-1 sm-md:col-start-2 flex justify-center pt-[4px] sm-md:pt-0">
+      {/* Atom on the rail (items-start: on phones the cell spans two rows - a stretched
+          wrapper would turn the shock-wave ring into a tall pill) */}
+      <div className="col-start-1 row-start-1 row-span-2 sm-md:row-span-1 sm-md:col-start-2 flex items-start justify-center pt-[4px] sm-md:items-center sm-md:pt-0">
         <motion.div
           className="relative"
-          style={{ scale: atomScale, opacity: atomOpacity }}
+          style={
+            full
+              ? { scale: atomScale, opacity: atomOpacity }
+              : reduced
+                ? undefined
+                : { scale: 1, opacity: 1 }
+          }
+          animate={
+            reduced
+              ? { scale: seen ? 1 : 0.5, opacity: seen ? 1 : 0.2 }
+              : undefined
+          }
+          transition={reveal}
         >
           <motion.span
             aria-hidden="true"
             className={`absolute inset-0 rounded-full border-2 ${styles.ripple}`}
-            style={{ scale: rippleScale, opacity: rippleOpacity }}
+            style={
+              full
+                ? { scale: rippleScale, opacity: rippleOpacity }
+                : { opacity: 0 }
+            }
           />
           <NodeAtom accent={accent} />
         </motion.div>
@@ -99,12 +140,21 @@ const Event: React.FC<EventProps> = ({ event, index }) => {
       {/* Text */}
       <motion.div
         style={
-          motionLevel === "off"
-            ? { opacity: 1, x: 0, filter: "none" }
-            : motionLevel === "reduced"
-              ? { opacity: textOpacity, x: textX, filter: "none" }
-              : { opacity: textOpacity, x: textX, filter: textFilter }
+          full
+            ? { opacity: textOpacity, x: textX, filter: textFilter }
+            : reduced
+              ? { filter: "none" }
+              : { opacity: 1, x: 0, filter: "none" }
         }
+        animate={
+          reduced
+            ? {
+                opacity: seen ? 1 : 0,
+                x: seen ? 0 : textEntersFromLeft ? -36 : 36,
+              }
+            : undefined
+        }
+        transition={reveal}
         className={`col-start-2 row-start-1 flex flex-col gap-[8px] 2xl:gap-[12px] 4xl:gap-[16px] ${
           textOnLeft
             ? "sm-md:col-start-1 sm-md:items-end sm-md:text-right"
@@ -133,18 +183,20 @@ const Event: React.FC<EventProps> = ({ event, index }) => {
         }`}
       >
         <motion.div
+          animate={reduced ? { opacity: seen ? 1 : 0 } : undefined}
+          transition={reveal}
           style={
-            motionLevel !== "full"
-              ? {
-                  opacity: motionLevel === "off" ? 1 : imageOpacity,
-                  rotateY: 0,
-                  scale: 1,
-                }
+            !full
+              ? reduced
+                ? { rotateY: 0, scale: 1 }
+                : { opacity: 1, rotateY: 0, scale: 1 }
               : {
                   opacity: imageOpacity,
                   rotateY: imageRotate,
                   scale: imageScale,
-                  transformOrigin: textOnLeft ? "left center" : "right center",
+                  transformOrigin: imageOnRight
+                    ? "left center"
+                    : "right center",
                 }
           }
         >
@@ -158,7 +210,7 @@ const Event: React.FC<EventProps> = ({ event, index }) => {
           {event.source && (
             <p
               // As wide as the photo and always read left to right, on both sides of the rail
-              className="mt-[8px] w-[100px] sm-md:w-[120px] 2xl:w-[140px] 4xl:w-[190px] 5xl:w-[260px] text-left font-manrope-regular text-[10px] leading-[14px] 4xl:text-[13px] 4xl:leading-[18px] 5xl:text-[17px] 5xl:leading-[24px] tracking-[0.02em] text-slate-500"
+              className="mt-[8px] w-[100px] sm-md:w-[120px] 2xl:w-[140px] 4xl:w-[190px] 5xl:w-[260px] text-left font-manrope-regular text-[11px] leading-[16px] 4xl:text-[13px] 4xl:leading-[18px] 5xl:text-[17px] 5xl:leading-[24px] tracking-[0.02em] text-slate-400"
             >
               {t("timeline.photo")}:{" "}
               <a

@@ -29,9 +29,13 @@ const Footer: React.FC = () => {
 
   return (
     <footer
-      className={`relative z-10 pt-[32px] pb-[24px] 4xl:pt-[48px] 4xl:pb-[36px] ${PAGE_GUTTER}`}
+      // Phones/tablets: the bottom padding clears the fixed corner controls (2 × 42px + 10px gap, 16px from the bottom)
+      className={`relative z-10 pt-[32px] pb-[124px] lg:pb-[24px] 4xl:pt-[48px] 4xl:pb-[36px] ${PAGE_GUTTER}`}
     >
-      <div className={`${FRAME} flex flex-col gap-[20px] 4xl:gap-[28px]`}>
+      <div
+        // Laptops below 1440px: indented so the line and the copyright clear the fixed corner controls
+        className={`${FRAME} flex flex-col gap-[20px] 4xl:gap-[28px] lg:pl-[64px] 2xl:pl-0`}
+      >
         <div
           aria-hidden="true"
           className="cosmic-line-horizontal h-[3px] w-full rounded-[16px] opacity-50"
