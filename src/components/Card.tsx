@@ -10,6 +10,7 @@ import {
 import type { CardProps, CardState } from "../types/card";
 import { cardAccentStyles } from "../types/card";
 import { useIsTouchDevice } from "../hooks/useIsTouchDevice";
+import { useMotionLevel } from "../hooks/useMotionLevel";
 
 const SPRING = { stiffness: 220, damping: 22, mass: 0.6 };
 const MAX_TILT = 10; // degrees
@@ -54,10 +55,14 @@ const Card: React.FC<CardProps> = ({
   const glareY = useTransform(pointerY, (value) => `${value * 100}%`);
   const glare = useMotionTemplate`radial-gradient(circle at ${glareX} ${glareY}, rgba(255, 255, 255, 0.12), transparent 55%)`;
 
-  // Touch devices: scroll-driven 3D focus
+  // Touch devices: scroll-driven 3D focus - on the full page-animation level only. It
+  // measures the card and turns it (with its glass blur) in 3D on every scrolled frame,
+  // too heavy for the lighter levels phones use by default; there the card stays still
   const isTouch = useIsTouchDevice();
+  const motionLevel = useMotionLevel();
+  const touch3d = isTouch && motionLevel === "full";
   const { scrollYProgress } = useScroll({
-    target: cardRef,
+    target: touch3d ? cardRef : undefined,
     offset: ["start end", "end start"],
   });
   const scrollProgress = useSpring(scrollYProgress, SPRING);
@@ -109,14 +114,16 @@ const Card: React.FC<CardProps> = ({
       animate={isTouch ? undefined : STATE_ANIMATION[state]}
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
       style={
-        isTouch
+        touch3d
           ? {
               rotateX: touchRotateX,
               scale: touchScale,
               opacity: touchOpacity,
               transformStyle: "preserve-3d",
             }
-          : { rotateX, rotateY, transformStyle: "preserve-3d" }
+          : isTouch
+            ? { rotateX: 0, scale: 1, opacity: 1 }
+            : { rotateX, rotateY, transformStyle: "preserve-3d" }
       }
       className={`card-gradient relative flex flex-col items-center justify-center gap-[16px] w-full h-full min-h-[200px] 2xl:min-h-[250px] 4xl:min-h-[320px] 5xl:min-h-[420px] p-[24px] 2xl:p-[28px] 4xl:p-[36px] 5xl:p-[48px] rounded-[16px] text-center ${
         state === "active"
@@ -129,9 +136,11 @@ const Card: React.FC<CardProps> = ({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-[16px] transition-opacity duration-300"
         style={
-          isTouch
+          touch3d
             ? { background: touchGlare, opacity: touchGlareOpacity }
-            : { background: glare, opacity: state === "active" ? 1 : 0 }
+            : isTouch
+              ? { opacity: 0 }
+              : { background: glare, opacity: state === "active" ? 1 : 0 }
         }
       />
 

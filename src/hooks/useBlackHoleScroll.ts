@@ -49,9 +49,13 @@ export const useBlackHoleScroll = (
   { order = 0, from = { y: 40 }, tilt = 0 }: BlackHoleOptions = {},
 ): BlackHoleStyle => {
   const start = 98 - order * 6;
-
+  // Graphics settings: only the full level is scroll-linked. Tracking an element costs a
+  // measure of its position on every scrolled frame (dozens of them on the page): the
+  // lighter levels track nothing (the page scroll alone, never read) and their consumers
+  // use a one-shot reveal when the element comes into view instead (ScrollReveal)
+  const motion = useMotionLevel();
   const { scrollYProgress } = useScroll({
-    target: ref,
+    target: motion === "full" ? ref : undefined,
     offset: [`start ${start}%`, `start ${start - 24}%`],
   });
   const entered = useSpring(scrollYProgress, SPRING);
@@ -70,11 +74,8 @@ export const useBlackHoleScroll = (
   );
 
   const rotateX = useTransform(entered, [0, 1], [tilt, 0]);
-  // Graphics settings: "reduced" keeps the fade and slide only (no blur filter, no
-  // squeeze or 3D turn to repaint), "off" leaves everything in place
-  const motion = useMotionLevel();
-  if (motion === "off") return { ...STILL, opacity: 1, x: 0, y: 0 };
-  if (motion === "reduced") return { ...STILL, opacity, x, y };
+  // "reduced" and "off": nothing scroll-linked here (see above)
+  if (motion !== "full") return { ...STILL, opacity: 1, x: 0, y: 0 };
   const style = { opacity, x, y, scaleX, scaleY, rotate, filter };
 
   // Perspective only when there is a 3D entrance (no permanent transform otherwise)
