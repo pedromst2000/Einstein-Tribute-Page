@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { startTransition, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslation } from "react-i18next";
@@ -272,9 +272,11 @@ const Preloader: React.FC<PreloaderProps> = ({ children }) => {
       if (cancelled) return;
       bar?.style.setProperty("--progress", "1");
       setLitBadges(BADGES.length);
-      // A breath at 100 % before the universe opens
+      // A breath at 100 % before the universe opens. The page behind is prepared as a
+      // transition: React renders it in small slices while the loader keeps animating
+      // (one long freeze on slow phones otherwise), then the loader fades out
       window.setTimeout(() => {
-        if (!cancelled) setIsReady(true);
+        if (!cancelled) startTransition(() => setIsReady(true));
       }, 450);
     });
 
