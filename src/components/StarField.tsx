@@ -10,12 +10,25 @@ import CosmosCursor from "./CosmosCursor";
 import CosmosHint from "./CosmosHint";
 import CosmosExplore from "./CosmosExplore";
 import CosmosWaveToast from "./CosmosWaveToast";
-import { currentOptions, profileFor, quality } from "../utils/cosmos/quality";
+import {
+  classifyGpu,
+  currentOptions,
+  profileFor,
+  quality,
+} from "../utils/cosmos/quality";
 
+/**
+ * Whether WebGL works here. The same probe classifies the GPU for the automatic graphics
+ * preset (a weak or software GPU gets a lighter universe), then frees its context
+ */
 const supportsWebGL = (): boolean => {
   try {
     const probe = document.createElement("canvas");
-    return Boolean(probe.getContext("webgl2") ?? probe.getContext("webgl"));
+    const gl = probe.getContext("webgl2") ?? probe.getContext("webgl");
+    if (!gl) return false;
+    classifyGpu(gl);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
   } catch {
     return false;
   }
@@ -42,7 +55,7 @@ const StarField: React.FC = () => {
   const { universe, resolution, effects, fps } = options;
 
   useEffect(() => {
-    if (!isAppReady || !canvasRef.current || !supportsWebGL()) return;
+    if (!isAppReady || !canvasRef.current) return;
 
     const canvas = canvasRef.current;
     let cleanup: (() => void) | undefined;
@@ -57,6 +70,10 @@ const StarField: React.FC = () => {
 
     // three.js lives in its own chunk, loaded when the browser is idle
     const load = (): void => {
+      // Probed here, in idle time (a WebGL context is costly). If the GPU turns out to be
+      // weak, the automatic preset steps down and this effect runs again with it
+      const before = currentOptions();
+      if (!supportsWebGL() || cancelled || currentOptions() !== before) return;
       import("../utils/cosmosScene").then(({ default: createCosmosScene }) => {
         if (cancelled) return;
         cleanup = createCosmosScene(canvas, {

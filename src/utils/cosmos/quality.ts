@@ -165,27 +165,95 @@ const NO_GLASS_CLASS = "no-glass";
 const MOTION_OFF_CLASS = "motion-off";
 const LEVELS: Level[] = ["high", "balanced", "low"];
 
-type Hardware = Navigator & { deviceMemory?: number };
+type Hardware = Navigator & {
+  deviceMemory?: number;
+  connection?: { saveData?: boolean };
+};
 
 /** Steps the automatic preset down this visit (not saved) */
 let downgrades = 0;
 
+type Gpu = "software" | "weak" | "capable" | "unknown";
+
+/** Drawn on the CPU (no graphics driver, a remote desktop, a virtual machine) */
+const SOFTWARE_GPU =
+  /swiftshader|llvmpipe|softpipe|software|basic render driver|mesa offscreen/i;
+/** Entry-level and older phone / laptop GPUs: the raytraced black holes are too heavy */
+const WEAK_GPU =
+  /mali-(4\d\d|t[6-8]\d\d|g31|g51|g52)|adreno \(tm\) [2-5]\d\d|powervr|intel.*\bhd graphics( [2-5]\d{2,3})?\b|gma \d/i;
+
+const GPU_KEY = "einstein:gpu";
+const GPUS: Gpu[] = ["software", "weak", "capable", "unknown"];
+
+/**
+ * The class of the GPU, remembered from an earlier visit (asking the driver costs a
+ * WebGL context: never done while the page loads, see `classifyGpu`)
+ */
+let gpu: Gpu = ((): Gpu => {
+  try {
+    const saved = window.localStorage.getItem(GPU_KEY);
+    return GPUS.includes(saved as Gpu) ? (saved as Gpu) : "unknown";
+  } catch {
+    return "unknown";
+  }
+})();
+
+/**
+ * Classifies the GPU from a WebGL context the caller already made (the 3D sky checks for
+ * WebGL anyway, once the page is shown and the browser is idle), remembers it for the
+ * next visits and, on the automatic preset, applies a lower level right away
+ */
+export const classifyGpu = (
+  gl: WebGLRenderingContext | WebGL2RenderingContext,
+): void => {
+  let found: Gpu = "unknown";
+  try {
+    let name = String(gl.getParameter(gl.RENDERER) ?? "");
+    // Chrome and Safari only name the GPU through this extension (Firefox in RENDERER)
+    if (/^webkit webgl$/i.test(name)) {
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      if (info) name = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    }
+    found = SOFTWARE_GPU.test(name)
+      ? "software"
+      : WEAK_GPU.test(name)
+        ? "weak"
+        : "capable";
+  } catch {
+    return; // decide from the CPU and memory alone
+  }
+  if (found === gpu) return;
+  gpu = found;
+  try {
+    window.localStorage.setItem(GPU_KEY, found);
+  } catch {
+    // Not remembered (storage blocked): classified again next visit
+  }
+  if (settings.preset === "auto") notify();
+};
+
 /**
  * Automatic preset from the device: laptops and desktops get the full universe, phones and
- * tablets the balanced one, and weak hardware (few CPU cores or little memory, like
- * entry-level Android phones) the light one. Then, while the page runs, a device that
- * still cannot keep up steps down further (`degrade`) for the rest of the visit.
+ * tablets the balanced one, and weak hardware (few CPU cores, little memory or an
+ * entry-level GPU, like budget Android phones and old laptops) one level lower. Software
+ * rendering (no GPU) and the browser's data saver go straight to the light one. Then,
+ * while the page runs, a device that still cannot keep up steps down further (`degrade`)
+ * for the rest of the visit.
  */
 export const autoPreset = (): Level => {
   if (typeof window === "undefined") return "balanced";
   const hardware = navigator as Hardware;
-  const weak =
+  const weakCpu =
     (hardware.hardwareConcurrency ?? 8) <= 4 ||
     (hardware.deviceMemory ?? 8) <= 3;
+  const graphics = gpu;
   const desktop = window.matchMedia(
     "(min-width: 1024px) and (pointer: fine)",
   ).matches;
-  const start = Math.min(LEVELS.length - 1, (desktop ? 0 : 1) + (weak ? 1 : 0));
+  const start =
+    graphics === "software" || hardware.connection?.saveData
+      ? LEVELS.length - 1
+      : (desktop ? 0 : 1) + (weakCpu ? 1 : 0) + (graphics === "weak" ? 1 : 0);
   return LEVELS[Math.min(LEVELS.length - 1, start + downgrades)];
 };
 
