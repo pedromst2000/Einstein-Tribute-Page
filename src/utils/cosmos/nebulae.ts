@@ -46,11 +46,16 @@ const BAKE_FRAGMENT = /* glsl */ `
   uniform vec3 uCentres[NEBULAE];
   uniform vec4 uShapes[NEBULAE]; // x: size (rad), y: seed, z: kind, w: brightness
   uniform vec2 uForms[NEBULAE];  // x: orientation (rad), y: elongation (>= 1)
+  // Loop counts as uniforms, not constants: Direct3D (Chrome / Edge on Windows) unrolls
+  // constant loops - 11 nebulae x a dozen noise sums, seconds of compiling during which
+  // the page is frozen. Kept as real loops, the shader compiles in a moment everywhere
+  uniform int uCount;
+  uniform int uOctaves;
 
   float fbm(vec3 p) {
     float value = 0.0;
     float amplitude = 0.5;
-    for (int i = 0; i < OCTAVES; i++) {
+    for (int i = 0; i < uOctaves; i++) {
       value += amplitude * noise3(p);
       p = p * 2.03 + vec3(1.7, 9.2, 4.1);
       amplitude *= 0.5;
@@ -78,7 +83,7 @@ const BAKE_FRAGMENT = /* glsl */ `
     const vec3 REFLECTION_PALE = vec3(0.62, 0.74, 1.0);
 
     vec3 color = vec3(0.0);
-    for (int i = 0; i < NEBULAE; i++) {
+    for (int i = 0; i < uCount; i++) {
       vec4 shape = uShapes[i];
       vec3 centre = uCentres[i];
       float cosAngle = dot(dir, centre);
@@ -133,7 +138,7 @@ const BAKE_FRAGMENT = /* glsl */ `
         light = tint * (smoothstep(0.3, 0.85, streaks) * 0.75 + glow * 0.35) * (0.6 + 0.4 * clouds);
       } else if (kind < 2.5) {
         // Supernova remnant: a broken shell of filaments (teal outside, red inside)
-        float shell = exp(-pow((edge - 0.85) / 0.22, 2.0));
+        float shell = exp(-sq((edge - 0.85) / 0.22));
         float threads = filaments(p * 2.2 + warp * 2.0, 10.0);
         float broken = smoothstep(0.3, 0.6, fbm(p * 0.9 + 3.0));
         float outside = smoothstep(0.7, 1.0, edge);
@@ -144,9 +149,9 @@ const BAKE_FRAGMENT = /* glsl */ `
         // Planetary nebula: red shell, teal-blue core, a white dwarf at the centre
         // (a thick, clumpy shell fading into a faint outer halo, like JWST's Ring Nebula)
         float clumps = 0.55 + 0.9 * smoothstep(0.3, 0.8, clouds);
-        float shell = exp(-pow((edge - 0.6) / 0.24, 2.0));
-        float halo = exp(-pow((edge - 0.95) / 0.35, 2.0)) * 0.25;
-        float inner = exp(-pow(edge / 0.5, 2.0));
+        float shell = exp(-sq((edge - 0.6) / 0.24));
+        float halo = exp(-sq((edge - 0.95) / 0.35)) * 0.25;
+        float inner = exp(-sq(edge / 0.5));
         float dwarf = exp(-r * r * 900.0);
         light = mix(H_ALPHA_DEEP, H_ALPHA, clumps * 0.6) * (shell * clumps + halo) * 1.1;
         light += mix(OIII, REFLECTION, 0.3) * inner * (0.45 + 0.4 * clouds);
@@ -201,10 +206,10 @@ export type Nebulae = {
   dispose: () => void;
 };
 
-export const createNebulae = (
+export const createNebulae = async (
   renderer: WebGLRenderer,
   width: number,
-): Nebulae => {
+): Promise<Nebulae> => {
   // Mipmaps: seen small on screen, the clouds stay smooth instead of shimmering into
   // grain; the texture wraps around, so there is no seam where the sky closes
   const target = new WebGLRenderTarget(width, width / 2, {
@@ -219,8 +224,10 @@ export const createNebulae = (
   const bakeMaterial = new ShaderMaterial({
     // Finer detail on bigger textures (more octaves are only worth it there)
     // Few octaves: soft clouds rather than fine grain
-    defines: { NEBULAE: NEBULAE.length, OCTAVES: width >= 2048 ? 5 : 4 },
+    defines: { NEBULAE: NEBULAE.length },
     uniforms: {
+      uCount: { value: NEBULAE.length },
+      uOctaves: { value: width >= 2048 ? 5 : 4 },
       uCentres: {
         value: NEBULAE.flatMap(([yaw, pitch]) =>
           skyPoint(yaw, pitch, 1).toArray(),
@@ -253,9 +260,13 @@ export const createNebulae = (
   const bakeQuad = new Mesh(new PlaneGeometry(2, 2), bakeMaterial);
   bakeQuad.frustumCulled = false;
   bakeScene.add(bakeQuad);
+  const bakeCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  // Its shader is compiled in the background first: compiled on the spot, it would
+  // freeze the page (seconds on a phone or behind another compile)
+  await renderer.compileAsync(bakeScene, bakeCamera).catch(() => undefined);
   const previous = renderer.getRenderTarget();
   renderer.setRenderTarget(target);
-  renderer.render(bakeScene, new OrthographicCamera(-1, 1, 1, -1, 0, 1));
+  renderer.render(bakeScene, bakeCamera);
   renderer.setRenderTarget(previous);
   bakeQuad.geometry.dispose();
   bakeMaterial.dispose();

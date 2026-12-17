@@ -16,6 +16,7 @@ import {
   DynamicPoints,
   SKY_RADIUS,
   clamp,
+  createSkyBackdrop,
   gaussian,
   random,
   randomTint,
@@ -329,6 +330,8 @@ const createCosmosScene = (
   const camera = new PerspectiveCamera(60, 1, 1, 4500);
   camera.rotation.order = "YXZ";
   scene.add(camera);
+  // Opaque sky first: the canvas never holds half-transparent light (see createSkyBackdrop)
+  scene.add(createSkyBackdrop());
 
   /* --------------------------------------------------- ordinary matter */
 
@@ -347,7 +350,7 @@ const createCosmosScene = (
 
   // Heavy point clouds are built progressively (one per task) after the first frame,
   // so creating the universe never blocks the main thread in one long task
-  const buildQueue: (() => void)[] = [
+  const buildQueue: (() => unknown)[] = [
     () => sky.add(createStarDust(Math.round(16000 * density), pixelRatio)),
     () => {
       sky.add(createConstellations(pixelRatio));
@@ -524,15 +527,56 @@ const createCosmosScene = (
     sky.add(cosmicWeb);
   });
 
+  // Each new object waits off-stage until its shaders are compiled (in parallel where the
+  // driver allows): drawing it before would compile them synchronously in the frame,
+  // a long freeze on phones and software GPUs
+  const stage = new Group();
   let buildTimer = 0;
+  const scheduleBuild = (): void => {
+    buildTimer =
+      typeof window.requestIdleCallback === "function"
+        ? // Real idle time only (not forced in the middle of a scroll on a phone)
+          window.requestIdleCallback(buildNext, { timeout: 2500 })
+        : window.setTimeout(buildNext, 16);
+  };
+  const cancelBuild = (): void => {
+    if (typeof window.cancelIdleCallback === "function")
+      window.cancelIdleCallback(buildTimer);
+    window.clearTimeout(buildTimer);
+  };
   const buildNext = (): void => {
     const job = buildQueue.shift();
     if (!job) {
       if (!animate) renderStill(); // reduced motion: one last still frame, complete
       return;
     }
-    job();
-    buildTimer = window.setTimeout(buildNext, 16);
+    const before = new Set([...sky.children, ...scene.children]);
+    let fresh: { parent: Object3D; child: Object3D }[] = [];
+    Promise.resolve(job())
+      .then(() => {
+        fresh = [sky, scene].flatMap((parent) =>
+          parent.children
+            .filter((child) => !before.has(child))
+            .map((child) => ({ parent, child })),
+        );
+        fresh.forEach(({ child }) => stage.add(child));
+        return renderer.compileAsync(stage, camera, scene);
+      })
+      .catch(() => undefined)
+      .then(() => {
+        fresh.forEach(({ parent, child }) => parent.add(child));
+        if (!disposed) scheduleBuild();
+        else
+          // Closed while compiling: the scene was already freed without these
+          fresh.forEach(({ child }) =>
+            child.traverse((object) => {
+              if (object instanceof Points || object instanceof Mesh) {
+                object.geometry.dispose();
+                (object.material as { dispose: () => void }).dispose();
+              }
+            }),
+          );
+      });
   };
 
   /* ------------------------------------------------------- black holes */
@@ -596,10 +640,14 @@ const createCosmosScene = (
       BLACK_HOLE_PROFILES[id],
     );
   });
+  // The raytraced black holes have by far the largest shader (seconds to compile on some
+  // GPUs): they compile on their own and join the sky when ready, so the rest of the
+  // universe never waits for them
+  const blackHoleStage = new Group();
   blackHoles.forEach(({ mesh }) => {
     mesh.scale.setScalar(objectScale);
     scalables.push(mesh);
-    sky.add(mesh);
+    blackHoleStage.add(mesh);
   });
   scene.add(sky);
 
@@ -791,13 +839,21 @@ const createCosmosScene = (
   let milkyWay: MilkyWay | null = null;
   let nebulae: Nebulae | null = null;
   buildQueue.unshift(
-    () => {
-      milkyWay = createMilkyWay(renderer, profile.skyTexture, lowPower);
-      scene.add(milkyWay.mesh);
+    async () => {
+      const created = await createMilkyWay(
+        renderer,
+        profile.skyTexture,
+        lowPower,
+      );
+      if (disposed) return created.dispose();
+      milkyWay = created;
+      scene.add(created.mesh);
     },
-    () => {
-      nebulae = createNebulae(renderer, profile.nebulaTexture);
-      scene.add(nebulae.mesh);
+    async () => {
+      const created = await createNebulae(renderer, profile.nebulaTexture);
+      if (disposed) return created.dispose();
+      nebulae = created;
+      scene.add(created.mesh);
     },
   );
 
@@ -1741,6 +1797,14 @@ const createCosmosScene = (
   tunnelStars.points.visible = true;
   resize();
   renderer
+    .compileAsync(blackHoleStage, camera, scene)
+    .catch(() => undefined)
+    .then(() => {
+      if (disposed) return;
+      blackHoles.forEach(({ mesh }) => sky.add(mesh));
+      if (!animate) renderStill();
+    });
+  renderer
     .compileAsync(scene, camera)
     .catch(() => undefined)
     .then(() => {
@@ -1777,7 +1841,7 @@ const createCosmosScene = (
   return () => {
     disposed = true;
     stop();
-    window.clearTimeout(buildTimer);
+    cancelBuild();
     showerTimers.forEach((timer) => window.clearTimeout(timer));
     window.removeEventListener("resize", handleResize);
     window.removeEventListener("pointermove", handlePointerMove);

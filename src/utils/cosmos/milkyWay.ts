@@ -25,11 +25,14 @@ import { LIGHT_BLENDING, NOISE_GLSL, QUAD_VERTEX, SKY_RADIUS } from "./shared";
 const BAKE_FRAGMENT = /* glsl */ `
   varying vec2 vUv;
   ${NOISE_GLSL}
+  // A uniform loop count (5): kept as a real loop, not unrolled, it compiles fast on
+  // Direct3D (Windows) too - see the nebulae
+  uniform int uOctaves;
 
   float fbm5(vec3 p) {
     float value = 0.0;
     float amplitude = 0.5;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < uOctaves; i++) {
       value += amplitude * noise3(p);
       p *= 2.03;
       amplitude *= 0.5;
@@ -44,9 +47,9 @@ const BAKE_FRAGMENT = /* glsl */ `
     vec3 ring = vec3(cos(lon), sin(lon), 0.0);
 
     float clouds = fbm5(vec3(ring.xy * 3.0, lat * 10.0));
-    float band = exp(-pow(lat / (0.1 + 0.05 * clouds), 2.0));
-    float halo = exp(-pow(lat / 0.32, 2.0)) * 0.22;
-    float bulge = exp(-(pow(lon / 0.55, 2.0) + pow(lat / 0.16, 2.0)));
+    float band = exp(-sq(lat / (0.1 + 0.05 * clouds)));
+    float halo = exp(-sq(lat / 0.32)) * 0.22;
+    float bulge = exp(-(sq(lon / 0.55) + sq(lat / 0.16)));
 
     float light = (band * (0.35 + 0.95 * clouds) + halo * clouds) * (0.6 + 1.1 * bulge) + bulge * 0.55;
 
@@ -56,7 +59,7 @@ const BAKE_FRAGMENT = /* glsl */ `
     vec3 q = vec3(ring.xy * 6.0, lat * 18.0) + 11.0;
     q += vec3(fbm5(q * 0.7), fbm5(q * 0.7 + 4.3), 0.0) * 1.6;
     float rift = smoothstep(0.44, 0.72, fbm5(q));
-    light *= 1.0 - 0.75 * rift * exp(-pow((lat - 0.012) / 0.055, 2.0));
+    light *= 1.0 - 0.75 * rift * exp(-sq((lat - 0.012) / 0.055));
 
     // Grain of unresolved stars, denser in the band
     float grain = pow(hash21(floor(vUv * vec2(2048.0, 1024.0))), 40.0) * band * 0.35;
@@ -84,11 +87,11 @@ export type MilkyWay = {
   dispose: () => void;
 };
 
-export const createMilkyWay = (
+export const createMilkyWay = async (
   renderer: WebGLRenderer,
   width: number,
   lowPower: boolean,
-): MilkyWay => {
+): Promise<MilkyWay> => {
   // Mipmaps (smooth, never grainy when small on screen) and no seam where the sky closes
   const target = new WebGLRenderTarget(width, width / 2, {
     minFilter: LinearMipmapLinearFilter,
@@ -101,6 +104,7 @@ export const createMilkyWay = (
   // Bake once
   const bakeScene = new Scene();
   const bakeMaterial = new ShaderMaterial({
+    uniforms: { uOctaves: { value: 5 } },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
@@ -112,9 +116,13 @@ export const createMilkyWay = (
   const bakeQuad = new Mesh(new PlaneGeometry(2, 2), bakeMaterial);
   bakeQuad.frustumCulled = false;
   bakeScene.add(bakeQuad);
+  const bakeCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  // Its shader is compiled in the background first: compiled on the spot, it would
+  // freeze the page (seconds on a phone or behind another compile)
+  await renderer.compileAsync(bakeScene, bakeCamera).catch(() => undefined);
   const previous = renderer.getRenderTarget();
   renderer.setRenderTarget(target);
-  renderer.render(bakeScene, new OrthographicCamera(-1, 1, 1, -1, 0, 1));
+  renderer.render(bakeScene, bakeCamera);
   renderer.setRenderTarget(previous);
   bakeQuad.geometry.dispose();
   bakeMaterial.dispose();
