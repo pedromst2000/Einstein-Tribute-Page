@@ -8,6 +8,11 @@ on:
 
 # Formatting, linting, tests and production build. Render deploys a push to master only
 # once these checks pass (Render › Settings › Auto-Deploy: "After CI Checks Pass")
+
+# The checks only read the code: the job token cannot push, comment or change settings
+permissions:
+  contents: read
+
 jobs:
   checks:
     name: Lint, test & build
@@ -16,10 +21,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           # Full history needed to compute changed files against the base branch
           fetch-depth: 0
+          # The token is not kept in .git/config, where later steps (npm scripts) could read it
+          persist-credentials: false
 
       # Determine whether to run checks globally (push to main) or per-changed-files (PRs)
       - name: Determine run mode
@@ -37,7 +44,9 @@ jobs:
       - name: Get changed files
         if: steps.run_mode.outputs.run_globally == 'false'
         id: changed-files
-        uses: tj-actions/changed-files@v46
+        # Pinned to a commit, not a tag: this action's tags were rewritten in a 2025
+        # supply-chain attack (CVE-2025-30066); a commit cannot be moved
+        uses: tj-actions/changed-files@ed68ef82c095e0d48ec87eccea555d944a631a4c # v46.0.5
         with:
           files_yaml: |
             ts_tsx:
@@ -62,27 +71,44 @@ jobs:
               - 'package.json'
               - 'package-lock.json'
 
-      # Short debug log: show which groups changed (helps troubleshooting CI runs)
+      # Short debug log: show which groups changed (helps troubleshooting CI runs).
+      # File names come from the pull request: passed as environment variables, never
+      # written into the script, so a crafted file name cannot run shell commands
       - name: Log changed-files summary
         if: steps.run_mode.outputs.run_globally == 'false'
+        env:
+          TS_TSX_CHANGED: ${{ steps.changed-files.outputs.ts_tsx_any_changed }}
+          TS_TSX_FILES: ${{ steps.changed-files.outputs.ts_tsx_all_changed_files }}
+          CSS_CHANGED: ${{ steps.changed-files.outputs.css_any_changed }}
+          CSS_FILES: ${{ steps.changed-files.outputs.css_all_changed_files }}
+          HTML_CHANGED: ${{ steps.changed-files.outputs.html_any_changed }}
+          HTML_FILES: ${{ steps.changed-files.outputs.html_all_changed_files }}
+          MD_CHANGED: ${{ steps.changed-files.outputs.md_any_changed }}
+          MD_FILES: ${{ steps.changed-files.outputs.md_all_changed_files }}
+          YAML_CHANGED: ${{ steps.changed-files.outputs.yaml_any_changed }}
+          YAML_FILES: ${{ steps.changed-files.outputs.yaml_all_changed_files }}
+          JSON_CHANGED: ${{ steps.changed-files.outputs.json_any_changed }}
+          JSON_FILES: ${{ steps.changed-files.outputs.json_all_changed_files }}
+          CONFIGS_CHANGED: ${{ steps.changed-files.outputs.configs_any_changed }}
+          CONFIGS_FILES: ${{ steps.changed-files.outputs.configs_all_changed_files }}
         run: |
-          echo "changed: ts_tsx=${{ steps.changed-files.outputs.ts_tsx_any_changed }}"
-          echo "files:   ts_tsx=${{ steps.changed-files.outputs.ts_tsx_all_changed_files }}"
-          echo "changed: css=${{ steps.changed-files.outputs.css_any_changed }}"
-          echo "files:   css=${{ steps.changed-files.outputs.css_all_changed_files }}"
-          echo "changed: html=${{ steps.changed-files.outputs.html_any_changed }}"
-          echo "files:   html=${{ steps.changed-files.outputs.html_all_changed_files }}"
-          echo "changed: md=${{ steps.changed-files.outputs.md_any_changed }}"
-          echo "files:   md=${{ steps.changed-files.outputs.md_all_changed_files }}"
-          echo "changed: yaml=${{ steps.changed-files.outputs.yaml_any_changed }}"
-          echo "files:   yaml=${{ steps.changed-files.outputs.yaml_all_changed_files }}"
-          echo "changed: json=${{ steps.changed-files.outputs.json_any_changed }}"
-          echo "files:   json=${{ steps.changed-files.outputs.json_all_changed_files }}"
-          echo "changed: configs=${{ steps.changed-files.outputs.configs_any_changed }}"
-          echo "files:   configs=${{ steps.changed-files.outputs.configs_all_changed_files }}"
+          echo "changed: ts_tsx=$TS_TSX_CHANGED"
+          echo "files:   ts_tsx=$TS_TSX_FILES"
+          echo "changed: css=$CSS_CHANGED"
+          echo "files:   css=$CSS_FILES"
+          echo "changed: html=$HTML_CHANGED"
+          echo "files:   html=$HTML_FILES"
+          echo "changed: md=$MD_CHANGED"
+          echo "files:   md=$MD_FILES"
+          echo "changed: yaml=$YAML_CHANGED"
+          echo "files:   yaml=$YAML_FILES"
+          echo "changed: json=$JSON_CHANGED"
+          echo "files:   json=$JSON_FILES"
+          echo "changed: configs=$CONFIGS_CHANGED"
+          echo "files:   configs=$CONFIGS_FILES"
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
